@@ -71,10 +71,11 @@ def finder(text):
 
 
 SHARP = {'maxlange', 'marshall', 'traxler', 'hillbilly'}         # give material without being called gambit
+ANSWERS = {'valbin', 'vbenko', 'vbudapest', 'venglund', 'vevans', 'vbdg'}     # take the material of a gambit instead of giving some
 
 
 def gambit(course):
-    return 'ambit' in course['title'] or course['id'] in SHARP
+    return course['id'] in SHARP or 'ambit' in course['title'] and course['id'] not in ANSWERS
 
 
 def san(s):

@@ -62,7 +62,7 @@ With PyQt6 (including QtSvg) on the system this is enough:
 
 ## What is in it
 
-- **Openings**: 130 courses for White and Black, 59 of them gambits, found by name, moves or ECO code, filtered by color, first move or the opening you want to meet, split into variations and sub-variations, with ideas, plans, traps, book tips and videos.
+- **Openings**: 148 courses for White and Black, 59 of them gambits, found by name, moves or ECO code, filtered by color, first move or the opening you want to meet, split into variations and sub-variations, with ideas, plans, traps, book tips and videos.
   Missed moves come back at the end of the lesson and are repeated at growing intervals.
 - **A level for everything**: every course, every line and all 12,323 named variations carry the rating from which they make sense.
   Ouverture offers what suits your rating first and greys out the rest.
