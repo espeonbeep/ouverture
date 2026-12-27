@@ -575,8 +575,9 @@ class Course(QWidget):
         self.go_btn = button('', self.next, 'primary')
         self.var_btn = button('Learn variation', self.learn_variation)
         r.addLayout(row(self.go_btn, self.var_btn, button('Explorer', self.explore, tip='Look at the opening move by move'), spacing=10))
-        self.tree = tree(['Variation', 'Level', 'New moves', 'Status'], (0, 70, 90, 90), on=self.pick)
+        self.tree = tree(['Variation', 'Level', 'Moves', 'Status'], (0, 70, 90, 90), on=self.pick)
         self.tree.headerItem().setToolTip(1, 'Rating from which the line is worth learning')
+        self.tree.setTextElideMode(Qt.TextElideMode.ElideMiddle)     # the end tells the lines apart
         self.tree.currentItemChanged.connect(lambda it, _: self.selected(it))
         r.addWidget(self.tree, 1)
         self.note = label('', 'muted')
@@ -642,14 +643,14 @@ class Course(QWidget):
                     top.addChild(parent)
                 prev = None
                 for l in x:
-                    at = l.start            # show only where the line differs from the one above
+                    at = 0                  # from the first move; after that only where the line differs from the one above
                     while prev and at < min(len(l.uci), len(prev.uci)) - 1 and l.uci[at] == prev.uci[at]:
                         at += 1
                     prev = l
-                    text = ('… ' if at > l.start else '') + names.san_line(l.san[at:], at)
+                    text = ('… ' if at else '') + names.san_line(l.san[at:], at)
                     if sub and parent is top:
                         text = f'{sub}:  {text}'
-                    mine = sum(1 for i in range(l.start, len(l.san)) if (i % 2 == 0) == (side == 'w'))
+                    mine = sum(1 for i in range(len(l.san)) if (i % 2 == 0) == (side == 'w'))
                     it = QTreeWidgetItem([text, levels.show(l.level), str(mine), STATES[done[l.id][0]] if l.id in done else ''])
                     it.setIcon(0, tick(l.id in done))
                     it.setToolTip(0, (names.pretty(l.name) + '\n' if l.name else '') + names.san_line(l.san))

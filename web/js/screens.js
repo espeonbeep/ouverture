@@ -82,11 +82,12 @@ export class Lesson extends Screen {
     this.enter();
   }
   static forLine(app, course, title, side, line, back) {
-    const me = side === 'w' ? 0 : 1, teach = [], quiz = [];
+    const me = side === 'w' ? 0 : 1, teach = [], quiz = [], begun = Object.keys(app.store.lessons(course.id)).length > 0;
     line.uci.forEach((u, i) => {
-      if (i % 2 !== me || i < line.start) return;
-      const key = i ? line.keys[i - 1] : new Pos().key, c = app.store.card(key, side), s = { before: line.uci.slice(0, i), uci: u, side, line: line.id };
-      teach.push({ ...s, teach: !(c && c.uci === u && c.reps > 0) }); quiz.push(s);
+      if (i % 2 !== me) return;
+      const lead = i < line.start;      // on the way to the opening: part of every lesson, explained once per course and never part of the review
+      const key = i ? line.keys[i - 1] : new Pos().key, c = app.store.card(key, side), s = { before: line.uci.slice(0, i), uci: u, side, line: line.id, lead }, known = lead ? begun : !!c && c.uci === u && c.reps > 0;
+      teach.push({ ...s, teach: !known }); if (!lead || !known) quiz.push(s);
     });
     return new Lesson(app, title, teach.some(s => s.teach) ? [...teach, ...quiz] : teach, back, course, line);
   }
@@ -141,7 +142,7 @@ export class Lesson extends Screen {
       this.view.badge(m.to, kind);
       if (!st.teach) {
         mood.judge(true);
-        if (!this.failed) { if (!st.retry) this.right++; this.store.grade(before.key, st.side, st.uci, st.line, !st.retry); }
+        if (!this.failed) { if (!st.retry) this.right++; if (!st.lead) this.store.grade(before.key, st.side, st.uci, st.line, !st.retry); }
         this.coach.lesson(kind, praise(), coach.lines('You ' + coach.does(before, m))); sound.right(mood.streak);
       }
       this.progress((this.i + 1) / this.steps.length);
@@ -151,7 +152,7 @@ export class Lesson extends Screen {
     if (e && e.cp != null && cp != null && classify(before, m, cp, e.cp, b, null, true)[1] < .06) {
       this.view.show(before); this.view.badge(m.from, 'book');
       this.coach.say('book', `${names.san(e.san)} is book too`, 'I like it, but in this course we play something else here. Can you find it?');
-      return this.adopt.replaceChildren(link(`Use ${names.san(e.san)} in my repertoire`, () => {
+      return st.lead || this.adopt.replaceChildren(link(`Use ${names.san(e.san)} in my repertoire`, () => {
         this.store.setOverride(before.key, st.side, u); this.app.courses.clear(); this.adopt.replaceChildren();
         this.coach.say('book', 'Done', 'Agreed. From the next lesson on I will ask you for your move here. This lesson still uses the old one.');
       }));
@@ -162,7 +163,7 @@ export class Lesson extends Screen {
     const st = this.step, want = fromUci(st.uci), head = `The move was ${names.san(before.san(want))}`, [text, asks] = coach.comment(before, want, null, null, null, this.detail, { learner: this.white }), why = [...coach.lines((m ? '' : 'No problem, I will show you. ') + 'With it you ' + coach.does(before, want)), ...text.slice(1)];
     if (!this.failed) {
       this.failed = true;
-      if (!st.teach) { if (!st.retry) this.wrong++; this.store.grade(before.key, st.side, st.uci, st.line, false); this.steps.push({ ...st, retry: true, teach: false }); }
+      if (!st.teach) { if (!st.retry) this.wrong++; if (!st.lead) this.store.grade(before.key, st.side, st.uci, st.line, false); this.steps.push({ ...st, retry: true, teach: false }); }
     }
     this.phase = 'wrong'; this.view.free = false; this.hint.hidden = true; sound.play('wrong'); if (m) mood.judge(false);
     if (m && mood.level >= 2) asks.unshift(coach.sorry(before, m));

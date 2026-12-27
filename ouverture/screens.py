@@ -33,10 +33,11 @@ def push_all(ucis):
 # ---------------------------------------------------------------- lesson
 
 class Step:
-    __slots__ = ('before', 'uci', 'teach', 'line', 'retry')
+    __slots__ = ('before', 'uci', 'teach', 'line', 'retry', 'lead')
 
-    def __init__(self, before, uci, teach, line, retry=False):
-        self.before, self.uci, self.teach, self.line, self.retry = before, uci, teach, line, retry
+    def __init__(self, before, uci, teach, line, retry=False, lead=False):
+        """lead: a move on the way to the opening. It belongs to every lesson, but not to the review: other courses may play something else there."""
+        self.before, self.uci, self.teach, self.line, self.retry, self.lead = before, uci, teach, line, retry, lead
 
 
 class LessonScreen(BoardScreen):
@@ -64,13 +65,16 @@ class LessonScreen(BoardScreen):
         """course: id, line: book.Line"""
         me = 0 if side == 'w' else 1
         store, steps, quiz = self.app.store, [], []
+        begun = bool(store.lessons(course))         # the first moves are explained once per course, later only asked
         b = chess.Board()
         for i, u in enumerate(line.uci):
-            if i % 2 == me and i >= line.start:
+            if i % 2 == me:
+                lead = i < line.start
                 c = store.card(key(b), side)
-                known = bool(c and c[0] == u and c[4] > 0)
-                steps.append(Step(line.uci[:i], u, not known, line.id))
-                quiz.append(Step(line.uci[:i], u, False, line.id))
+                known = begun if lead else bool(c and c[0] == u and c[4] > 0)
+                steps.append(Step(line.uci[:i], u, not known, line.id, lead=lead))
+                if not (lead and known):
+                    quiz.append(Step(line.uci[:i], u, False, line.id, lead=lead))
             b.push_uci(u)
         if any(s.teach for s in steps):
             steps += quiz
@@ -200,7 +204,8 @@ class LessonScreen(BoardScreen):
                 Mood.judge(True)
                 if not self.failed:
                     self.right += not st.retry
-                    self.app.store.grade(key(before), self.me, st.uci, st.line, not st.retry)
+                    if not st.lead:
+                        self.app.store.grade(key(before), self.me, st.uci, st.line, not st.retry)
                 self.verdict.show_lesson(kind, praise(), coach.lines('You ' + coach.you(coach.explain(before, move))))
                 sound.right(Mood.streak)
             self.progress.set((self.i + 1) / len(self.steps))
@@ -219,7 +224,7 @@ class LessonScreen(BoardScreen):
                                        'I like it, but in this course we play something else here. Can you find it?')
                 self.other = move.uci()
                 self.adopt.setText(f'Use {names.san(e.san)} in my repertoire')
-                self.adopt.show()
+                self.adopt.setVisible(not st.lead)
                 return
         self.miss(before, move, cp, best)
 
@@ -230,8 +235,9 @@ class LessonScreen(BoardScreen):
             self.failed = True
             if not st.teach:
                 self.wrong += not st.retry
-                self.app.store.grade(key(before), self.me, st.uci, st.line, False)
-                self.steps.append(Step(st.before, st.uci, False, st.line, True))
+                if not st.lead:
+                    self.app.store.grade(key(before), self.me, st.uci, st.line, False)
+                self.steps.append(Step(st.before, st.uci, False, st.line, True, st.lead))
                 self.sides.append(self.me)
         self.phase = 'wrong'
         self.view.free = False

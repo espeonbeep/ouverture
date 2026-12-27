@@ -3,7 +3,7 @@ import { Pos, uci as toUci } from './rules.js';
 import * as names from './names.js';
 
 export const LICHESS = 1, USER = 8;
-const MIN_SHARE = .02, MIN_CLUB = .04, MAX_DEPTH = 26;
+const MIN_SHARE = .02, MIN_CLUB = .04, MAX_DEPTH = 26, MIN_OWN = 3;
 const START = new Pos().key;
 export const games = e => e.w + e.d + e.l;
 const plain = s => s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f'’]/g, '').replaceAll('-', ' ');
@@ -100,11 +100,21 @@ export class Book {
 
   /** Lines of a course: one move for the learner, all important replies of the opponent. root: long moves */
   course(root, side, level = null, via = [], max = 400) {
-    const start = root.length, me = side === 'w', stack = [], lines = new Map(), seen = new Set(), fixed = this.keyMoves(root, via, side);
+    const start = root.length, me = side === 'w', stack = [], lines = new Map(), short = new Set(), seen = new Set(), fixed = this.keyMoves(root, via, side);
     let k = START, rootLevel = null;
     for (const [i, san] of this.sans(root).entries()) { const p = this.moves(k).find(e => e.uci === root[i]); k = p ? p.child : root.slice(0, i + 1).reduce((q, x) => q.push(x), new Pos()).key; stack.push([root[i], san, k]); rootLevel = this.byKey.get(k)?.level ?? rootLevel; }
     const leaf = weight => {
-      const st = stack.slice();
+      const st = stack.slice(), count = () => st.filter((_, i) => (i % 2 === 0) === me).length;
+      let own = count();
+      if (own < MIN_OWN) {              // too short: go on with the main moves
+        let p = st.reduce((q, x) => q.push(x[0]), new Pos());
+        while (own < MIN_OWN && !p.over()) {
+          const e = p.white === me ? this.pick(p.key, side, fixed) : this.moves(p.key).reduce((a, x) => !a || games(x) + x.li > games(a) + a.li ? x : a, null);
+          if (!e) break;
+          st.push([e.uci, e.san, e.child]); p = p.push(e.uci); own = count();
+        }
+        if (p.over()) own = MIN_OWN;
+      }
       while (st.length > start && (st.length % 2 === 1) !== me) st.pop();
       if (st.length <= start) return;
       const id = st.map(x => x[0]).join(' ');
@@ -112,6 +122,7 @@ export class Book {
       let name = '';
       for (const x of st) name = this.byKey.get(x[2])?.name ?? name;
       lines.set(id, { id, uci: st.map(x => x[0]), san: st.map(x => x[1]), keys: st.map(x => x[2]), weight, name, start, level: 0 });
+      if (own < MIN_OWN) short.add(id);
     };
     const walk = (k, weight) => {
       const mine = (stack.length % 2 === 0) === me;
@@ -132,7 +143,9 @@ export class Book {
     };
     walk(k, 1);
     const ids = [...lines.keys()].sort(), extra = new Set(ids.filter((a, i) => ids[i + 1]?.startsWith(a + ' ')));
-    const out = [...lines.values()].sort((a, b) => b.weight - a.weight).filter(l => !extra.has(l.id)).slice(0, max);
+    let out = [...lines.values()].sort((a, b) => b.weight - a.weight).filter(l => !extra.has(l.id));
+    const full = out.filter(l => !short.has(l.id));
+    out = (full.length ? full : out).slice(0, max);
     for (const l of out) l.level = names.lineLevel(level ?? rootLevel ?? 900, l.uci.length - start, l.weight / out[0].weight);
     return out;
   }

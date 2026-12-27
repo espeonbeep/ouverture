@@ -235,6 +235,15 @@ class BookTest(unittest.TestCase):
                     b.push_uci(u)
                 self.assertEqual(len(l.uci) % 2 == 1, side == 'w')
 
+    def test_no_short_lines(self):
+        """Every line has at least three moves of the learner, counted from the first move, unless it is mate before."""
+        for c in content.COURSES:
+            stuck = []
+            for l in self.b.course(c['line'].split(), c['side'], via=c['via'], stuck=stuck):
+                n = sum((i % 2 == 0) == (c['side'] == 'w') for i in range(len(l.uci)))
+                self.assertTrue(n >= 3 or l.san[-1].endswith('#'), (c['id'], l.san))
+            self.assertFalse(stuck, c['id'])
+
     def test_key_moves(self):
         """Every course teaches the opening it is named after."""
         for c in content.COURSES:

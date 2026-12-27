@@ -15,6 +15,7 @@ SRC_LICHESS, SRC_ECOJSON, SRC_GAMES, SRC_USER = 1, 2, 4, 8
 MIN_SHARE = 0.02        # opponent's replies from this share on become part of a course
 MIN_CLUB = 0.04         # likewise if club players on Lichess play it this often
 MAX_DEPTH = 26          # plies
+MIN_OWN = 3             # a line has at least this many moves of the learner, counted from the start of the game
 
 
 def key(board):
@@ -218,15 +219,30 @@ class Book:
         tm, tl = sum(map(games, ms)) or 1, sum(e.li for e in ms) or 1
         return max(ms, key=lambda e: (games(e) / tm + .3 * e.li / tl, s * (e.cp or 0)))
 
-    def course(self, root, side, max_lines=400, level=None, via=()):
-        """Lines of a course: one move for the learner, all important replies of the opponent."""
+    def course(self, root, side, max_lines=400, level=None, via=(), stuck=None):
+        """Lines of a course: one move for the learner, all important replies of the opponent.
+        Every line has at least MIN_OWN moves of the learner, counted from the first move. stuck: collects the positions where the book ends too early."""
         b = _push(root)
         start = b.ply()
         me = side == 'w'
-        lines, seen, fixed = [], set(), self.keymoves(root, via, side)
+        lines, short, seen, fixed = [], set(), set(), self.keymoves(root, via, side)
 
         def leaf(weight):
             stack = list(b.move_stack)
+            own = sum((i % 2 == 0) == me for i in range(len(stack)))
+            if own < MIN_OWN:           # too short: go on with the main moves
+                c = b.copy()
+                while own < MIN_OWN and not c.is_game_over():
+                    ms = self.moves(c)
+                    e = self.pick(c, side, fixed) if c.turn == me else max(ms, key=lambda e: games(e) + e.li, default=None)
+                    if not e:
+                        if stuck is not None:
+                            stuck.append(c)
+                        break
+                    own += c.turn == me
+                    c.push_uci(e.uci)
+                stack = list(c.move_stack)
+                own = MIN_OWN if c.is_game_over() else own
             while len(stack) > start and (len(stack) % 2 == 1) != me:
                 stack.pop()             # a line ends with a move of the learner
             if len(stack) <= start:
@@ -237,6 +253,8 @@ class Book:
                 c.push(m)
                 nm = self._names.get(key(c)) or nm
             lines.append(Line([m.uci() for m in stack], sans, weight, nm[1] if nm else '', start))
+            if own < MIN_OWN:
+                short.add(lines[-1].id)
 
         def walk(weight):
             k = key(b)
@@ -273,7 +291,8 @@ class Book:
         # lines that are only the start of another one teach nothing new
         ids = sorted(uniq)
         redundant = {a for a, z in zip(ids, ids[1:]) if z.startswith(a + ' ')}
-        out = [l for l in out if l.id not in redundant][:max_lines]
+        out = [l for l in out if l.id not in redundant]
+        out = ([l for l in out if l.id not in short] or out)[:max_lines]
         base = level if level is not None else (self.level_for(_push(root)) or (900,))[0]
         top = out[0].weight if out else 1
         for l in out:

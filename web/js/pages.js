@@ -57,8 +57,8 @@ export function dashboard(app) {
   const s = app.store, due = s.due().length, mine = s.courses(), list = mine.length ? mine.slice(0, 5) : app.suggestions();
   const top = list.find(c => app.nextLine(c)) || list[0], line = app.nextLine(top), [dn] = app.progressOf(top);
   const demo = new Board(); demo.loud = false; demo.setFlip(top.side === 'b');
-  const path = line ? play(line.uci).path() : [new Pos()]; let i = line ? line.start : 0; demo.show(path[i]);
-  if (conf.speed && s.get('motion') && !matchMedia('(prefers-reduced-motion: reduce)').matches && line) app.every(1500, () => { i = i + 1 < path.length ? i + 1 : line.start; demo.show(path[i]); });
+  const path = line ? play(line.uci).path() : [new Pos()]; let i = 0; demo.show(path[i]);
+  if (conf.speed && s.get('motion') && !matchMedia('(prefers-reduced-motion: reduce)').matches && line) app.every(1500, () => { i = i + 1 < path.length ? i + 1 : 0; demo.show(path[i]); });
   const hero = h('div', { class: 'hero' }, h('div', { class: 'demo' }, demo.el), h('div', null, h('p', null, dn ? 'Next line' : 'Start here'), h('h2', { class: 'big' }, top.title),
     h('p', null, line ? (line.name && names.split(line.name)[1] || `Your moves as ${SIDE[top.side]}`) : 'Every line learned.'), h('p', { class: 'mono' }, line ? names.sanLine(line.san.slice(0, 10)) : ''),
     row(button(dn ? 'Continue' : 'Start lesson', () => app.nextLesson(top), 'primary'), button('See the course', () => app.openCourse(top)))));
@@ -178,9 +178,9 @@ export function course(app, c) {
   const start = lines[0]?.start || 0, first = lines[0] ? names.sanLine(lines[0].san.slice(0, start)) : '', prefix = lines[0] ? lines[0].uci.slice(0, start) : [];
   const count = ls => `${ls.filter(l => done[l.id]).length} / ${ls.length}`, mark = (t, ls) => ticked(t, ls.filter(l => done[l.id]).length, ls.length), low = ls => names.show(Math.min(...ls.map(l => l.level)));
   const rowsOf = (ls, sub) => { let prev = null; return ls.map(l => {
-    let at = l.start; while (prev && at < Math.min(l.uci.length, prev.uci.length) - 1 && l.uci[at] === prev.uci[at]) at++;
-    prev = l; const n = l.san.filter((_, i) => i >= l.start && (i % 2 === 0) === (c.side === 'w')).length;
-    return item('ln', [ticked((sub ? sub + ':  ' : '') + (at > l.start ? '… ' : '') + names.sanLine(l.san.slice(at), at), done[l.id] ? 1 : 0), names.show(l.level), `${n} move${n === 1 ? '' : 's'}`, STATES[done[l.id]?.n || 0]], () => app.lesson(c, l, 'course'), l.level > elo + names.STRETCH);
+    let at = 0; while (prev && at < Math.min(l.uci.length, prev.uci.length) - 1 && l.uci[at] === prev.uci[at]) at++;
+    prev = l; const n = l.san.filter((_, i) => (i % 2 === 0) === (c.side === 'w')).length;
+    return item('ln', [ticked((sub ? sub + ':  ' : '') + (at ? '… ' : '') + names.sanLine(l.san.slice(at), at), done[l.id] ? 1 : 0), names.show(l.level), `${n} move${n === 1 ? '' : 's'}`, STATES[done[l.id]?.n || 0]], () => app.lesson(c, l, 'course'), l.level > elo + names.STRETCH);
   }); };
   const unit = ([name, subs]) => { const ls = subs.flatMap(x => x[1]); return fold([mark(name, ls), low(ls), count(ls)], () => [
     row(button('Learn this variation', () => app.lesson(c, ls.find(l => !done[l.id]) || ls.reduce((a, l) => done[l.id].n < done[a.id].n ? l : a), 'course')), button('Open on the board', () => { let n = Math.min(...ls.map(l => l.uci.length)); while (ls.some(l => l.uci.slice(0, n).join() !== ls[0].uci.slice(0, n).join())) n--; app.explore(ls[0].uci.slice(0, n), c.title, c.side === 'b', 'course'); })),
