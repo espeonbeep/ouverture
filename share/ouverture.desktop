@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Ouverture
+GenericName=Chess trainer
+Comment=Learn openings, practise the middlegame and endgame
+Exec=ouverture
+Icon=ouverture
+Terminal=false
+Categories=Game;BoardGame;Education;
+Keywords=chess;opening;endgame;puzzle;coach;

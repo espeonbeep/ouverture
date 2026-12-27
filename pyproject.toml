@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ouverture"
+dynamic = ["version"]
+description = "Chess trainer for openings, middlegame and endgame, with a coach"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "GPL-3.0-or-later" }
+dependencies = ["PyQt6>=6.4"]
+
+[project.gui-scripts]
+ouverture = "ouverture.launch:main"
+
+[tool.setuptools]
+packages = ["ouverture", "ouverture.vendor", "ouverture.vendor.chess"]
+
+[tool.setuptools.dynamic]
+version = { attr = "ouverture.version.__version__" }
+
+[tool.setuptools.package-data]
+ouverture = ["channel.txt", "data/*.sqlite", "icons/*.svg", "coach_faces/*.svg", "data/sounds/*/*.wav", "pieces/*/*.svg", "pieces/LICENSES.md"]
+"ouverture.vendor.chess" = ["py.typed"]

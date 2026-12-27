@@ -1,0 +1,414 @@
+"""Chessboard: drag or click, arrows, highlights, move ratings, animation, piece sets."""
+import math
+import os
+
+import chess
+from PyQt6.QtCore import QEasingCurve, QPointF, QRectF, QSize, Qt, QVariantAnimation, pyqtSignal
+from PyQt6.QtGui import QColor, QFont, QPainter, QPainterPath, QPen, QPixmap, QPolygonF
+from PyQt6.QtSvg import QSvgRenderer
+from PyQt6.QtWidgets import QSizePolicy, QWidget
+
+from . import sound
+from .rating import KINDS, expected, fmt
+from .style import T
+
+PIECES = os.path.join(os.path.dirname(__file__), 'pieces')
+SETS = [('Classic', 'cburnett'), ('Merida', 'merida'), ('Chessnut', 'chessnut'), ('Fantasy', 'fantasy'), ('Celtic', 'celtic'), ('Spatial', 'spatial'),
+        ('Block', 'mpchess'), ('Rhos', 'rhosgfx'), ('Papercut', 'papercut'), ('Totoy', 'totoy'), ('Pixel', 'pixel'), ('Letters', 'letter')]
+SPEEDS = [('Off', 0), ('Fast', 110), ('Normal', 190), ('Slow', 380)]
+_svg = {}
+_set = 'cburnett'
+_mini = {}
+
+
+def use_set(name):
+    global _set
+    if name != _set and os.path.isdir(os.path.join(PIECES, name)):
+        _set = name
+
+
+def piece_renderer(sym, name=None):
+    k = (name or _set, sym)
+    if k not in _svg:
+        _svg[k] = QSvgRenderer(os.path.join(PIECES, k[0], ('w' if sym.isupper() else 'b') + sym.upper() + '.svg'))
+    return _svg[k]
+
+
+def mini(position, size, flip=False, ratio=1.0, last=None):
+    """Small picture of a position, kept until the look of the board changes."""
+    n = round(size * ratio / 8) * 8
+    k = (position.board_fen(), last, n, flip, _set, T['sq_l'], T['sq_d'], T['mark'])
+    if k not in _mini:
+        if len(_mini) > 600:
+            _mini.clear()
+        pm, s = QPixmap(n, n), n // 8
+        p = QPainter(pm)
+        for sq in chess.SQUARES:
+            x, y = chess.square_file(sq), 7 - chess.square_rank(sq)
+            r = QRectF((7 - x if flip else x) * s, (7 - y if flip else y) * s, s, s)
+            p.fillRect(r, QColor(T['sq_d' if (x + y) % 2 else 'sq_l']))
+            if last and sq in (last.from_square, last.to_square):
+                c = QColor(T['mark']); c.setAlphaF(.55)
+                p.fillRect(r, c)
+            piece = position.piece_at(sq)
+            if piece:
+                piece_renderer(piece.symbol()).render(p, r)
+        p.end()
+        _mini[k] = pm
+    pm = _mini[k]
+    pm.setDevicePixelRatio(n / size)
+    return pm
+
+
+def draw_mark(p, kind, r):
+    """Draw the round badge of a move rating into the rectangle r."""
+    color = QColor(KINDS[kind][2])
+    p.setPen(QPen(QColor(255, 255, 255, 230), r.width() * .07))
+    p.setBrush(color)
+    p.drawEllipse(r)
+    c, u = r.center(), r.width()
+    white = QColor('white')
+    if kind == 'best':
+        pts = [QPointF(c.x() + math.sin(i * math.pi / 5) * u * (.33 if i % 2 == 0 else .14),
+                       c.y() - math.cos(i * math.pi / 5) * u * (.33 if i % 2 == 0 else .14)) for i in range(10)]
+        p.setPen(Qt.PenStyle.NoPen); p.setBrush(white); p.drawPolygon(QPolygonF(pts))
+    elif kind in ('excellent', 'good'):
+        p.setPen(QPen(white, u * .11, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
+        p.setBrush(Qt.BrushStyle.NoBrush)
+        p.drawPolyline(QPolygonF([QPointF(c.x() - u * .2, c.y() + u * .02), QPointF(c.x() - u * .05, c.y() + u * .17), QPointF(c.x() + u * .22, c.y() - u * .16)]))
+    elif kind == 'book':
+        p.setPen(Qt.PenStyle.NoPen); p.setBrush(white)
+        for d in (-1, 1):
+            p.drawPolygon(QPolygonF([QPointF(c.x() + d * u * .03, c.y() - u * .14), QPointF(c.x() + d * u * .27, c.y() - u * .2),
+                                     QPointF(c.x() + d * u * .27, c.y() + u * .15), QPointF(c.x() + d * u * .03, c.y() + u * .22)]))
+    else:
+        f = QFont(p.font()); f.setPixelSize(max(6, int(u * .62))); f.setBold(True)
+        p.setFont(f); p.setPen(white)
+        p.drawText(r, Qt.AlignmentFlag.AlignCenter, KINDS[kind][1])
+
+
+def mark_pixmap(kind, size=18):
+    pm = QPixmap(size * 2, size * 2)
+    pm.fill(Qt.GlobalColor.transparent)
+    p = QPainter(pm)
+    p.setRenderHint(QPainter.RenderHint.Antialiasing)
+    draw_mark(p, kind, QRectF(2, 2, size * 2 - 4, size * 2 - 4))
+    p.end()
+    pm.setDevicePixelRatio(2)
+    return pm
+
+
+class Board(QWidget):
+    moved = pyqtSignal(object)      # chess.Move played by the user (already legal)
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.board = chess.Board()
+        self.flip = False
+        self.free = False           # may the user move?
+        self.side = None            # only this color (None = both)
+        self.speed, self.coords, self.dots, self.loud = 190, True, True, True
+        self.last = None
+        self.arrows = []            # (from, to, color)
+        self.badge = None           # (square, kind)
+        self.sel = self.drag = self.press = None
+        self.promo = None
+        self.anim = self.pop = None
+        self.t = self.pop_t = 1.0
+        self.slides, self.fades = {}, []    # square -> origin, [(symbol, square)]
+        self.dropped = None                 # square a piece was just dropped on by hand
+        self.cache = {}
+        self.setMinimumSize(320, 320)
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+        self.setAccessibleName('Chessboard')
+
+    def sizeHint(self):
+        return QSize(620, 620)
+
+    # --- state
+    def show_board(self, board, last=None, animate=None):
+        old = self.board
+        if last is not None and self.loud and board.move_stack and old.fen() != board.fen():
+            prev = board.copy()
+            if prev.pop() == last and prev.board_fen() == old.board_fen():
+                sound.play(sound.for_move(prev, last, board))
+        self.board = board.copy()
+        self.last = last
+        self.sel = self.drag = self.press = self.promo = None
+        self.badge = None
+        if self.anim:
+            self.anim.stop()
+        self.slides, self.fades, self.t = {}, [], 1.0
+        if self.speed and animate is not False and self.isVisible():
+            self._diff(old, board)
+        self.dropped = None
+        if self.slides or self.fades:
+            self.t = 0.0
+            self.anim = self._animation(self.speed, self._tick, QEasingCurve.Type.InOutCubic)
+        self.update()
+
+    def _diff(self, old, new):
+        """Match vanished and appeared pieces so that any change of position can slide."""
+        a, b = old.piece_map(), new.piece_map()
+        gone = [s for s, p in a.items() if b.get(s) != p]
+        came = [s for s, p in b.items() if a.get(s) != p]
+        if len(came) > 4:                   # a different position altogether
+            return
+        for s in sorted(came, key=lambda s: s != getattr(self.last, 'to_square', None)):
+            p = b[s]
+            src = [g for g in gone if a[g] == p]
+            if not src and self.last and self.last.promotion and s == self.last.to_square and self.last.from_square in gone:
+                src = [self.last.from_square]
+            if src:
+                g = min(src, key=lambda g: (self.last is not None and g != self.last.from_square, chess.square_distance(g, s)))
+                gone.remove(g)
+                if s != self.dropped:
+                    self.slides[s] = g
+        self.fades = [(a[g].symbol(), g) for g in gone]
+
+    def _animation(self, ms, fn, curve):
+        an = QVariantAnimation(self)
+        an.setDuration(ms)
+        an.setEasingCurve(curve)
+        an.setStartValue(0.0); an.setEndValue(1.0)
+        an.valueChanged.connect(fn)
+        an.start()
+        return an
+
+    def _tick(self, v):
+        self.t = v
+        self.update()
+
+    def _pop(self, v):
+        self.pop_t = v
+        self.update()
+
+    def set_arrows(self, arrows):
+        self.arrows = arrows
+        self.update()
+
+    def set_badge(self, sq, kind):
+        new = (sq, kind) if kind else None
+        if new != self.badge:
+            self.badge, self.pop_t = new, 1.0
+            if new and self.speed and kind in ('inaccuracy', 'miss', 'mistake', 'blunder'):
+                self.pop = self._animation(260, self._pop, QEasingCurve.Type.OutBack)
+        self.update()
+
+    # --- geometry
+    def geo(self):
+        s = min(self.width(), self.height()) // 8
+        return 0, 0, s
+
+    def rect_of(self, sq):
+        x0, y0, s = self.geo()
+        f, r = chess.square_file(sq), chess.square_rank(sq)
+        if self.flip:
+            f, r = 7 - f, 7 - r
+        return QRectF(x0 + f * s, y0 + (7 - r) * s, s, s)
+
+    def square_at(self, pos):
+        x0, y0, s = self.geo()
+        f, r = int((pos.x() - x0) // s), 7 - int((pos.y() - y0) // s)
+        if not (0 <= f < 8 and 0 <= r < 8):
+            return None
+        return chess.square(7 - f, 7 - r) if self.flip else chess.square(f, r)
+
+    # --- painting
+    def pix(self, sym, s):
+        k = (sym, s, self.devicePixelRatioF(), _set)
+        if k not in self.cache:
+            if len(self.cache) > 60:
+                self.cache.clear()
+            pm = QPixmap(int(s * k[2]), int(s * k[2]))
+            pm.fill(Qt.GlobalColor.transparent)
+            q = QPainter(pm)
+            piece_renderer(sym).render(q)
+            q.end()
+            pm.setDevicePixelRatio(k[2])
+            self.cache[k] = pm
+        return self.cache[k]
+
+    def paintEvent(self, _):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        x0, y0, s = self.geo()
+        light, dark, mark = QColor(T['sq_l']), QColor(T['sq_d']), QColor(T['mark'])
+        for sq in chess.SQUARES:
+            r = self.rect_of(sq)
+            lt = (chess.square_file(sq) + chess.square_rank(sq)) % 2
+            p.fillRect(r, light if lt else dark)
+            if (self.last and sq in (self.last.from_square, self.last.to_square)) or sq == self.sel:
+                m = QColor(mark); m.setAlpha(130 if sq != self.sel else 180)
+                p.fillRect(r, m)
+        if self.board.is_check():
+            c = QColor(T['bad']); c.setAlpha(140)
+            p.fillRect(self.rect_of(self.board.king(self.board.turn)), c)
+        if self.coords:
+            f = QFont(self.font()); f.setPixelSize(max(9, s // 7)); f.setBold(True); p.setFont(f)
+            for i in range(8):
+                rank, file = (i if self.flip else 7 - i), (7 - i if self.flip else i)
+                p.setPen(dark if (0 + i) % 2 == 0 else light)
+                p.drawText(QRectF(x0 + 3, y0 + i * s + 1, s, s), Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop, str(rank + 1))
+                p.setPen(light if i % 2 == 0 else dark)
+                p.drawText(QRectF(x0 + i * s, y0 + 7 * s, s - 3, s - 1), Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignBottom, 'abcdefgh'[file])
+        for sq, pc in self.board.piece_map().items():
+            if (sq in self.slides and self.t < 1) or (self.drag is not None and sq == self.press):
+                continue
+            p.drawPixmap(self.rect_of(sq).topLeft(), self.pix(pc.symbol(), s))
+        if self.t < 1:
+            p.setOpacity(1 - self.t)
+            for sym, sq in self.fades:
+                p.drawPixmap(self.rect_of(sq).topLeft(), self.pix(sym, s))
+            p.setOpacity(1)
+        if self.sel is not None and self.free and self.dots:
+            p.setPen(Qt.PenStyle.NoPen)
+            for m in self.board.legal_moves:
+                if m.from_square == self.sel:
+                    r = self.rect_of(m.to_square)
+                    dot = QColor(20, 28, 30, 70)
+                    if self.board.piece_at(m.to_square):
+                        p.setBrush(Qt.BrushStyle.NoBrush); p.setPen(QPen(dot, s * .08))
+                        p.drawEllipse(r.adjusted(s * .07, s * .07, -s * .07, -s * .07)); p.setPen(Qt.PenStyle.NoPen)
+                    else:
+                        p.setBrush(dot); p.drawEllipse(r.center(), s * .14, s * .14)
+        for a in self.arrows:
+            self._arrow(p, *a, s)
+        if self.t < 1:
+            for sq, src in self.slides.items():
+                a, b = self.rect_of(src).topLeft(), self.rect_of(sq).topLeft()
+                pc = self.board.piece_at(sq)
+                if pc:
+                    p.drawPixmap(a + (b - a) * self.t, self.pix(pc.symbol(), s))
+        if self.badge and self.t >= 1:
+            r = self.rect_of(self.badge[0])
+            d = s * .4
+            x = min(r.right() - d * .62, x0 + 8 * s - d)
+            y = max(r.top() - d * .38, y0)
+            z = d * max(.05, self.pop_t)
+            draw_mark(p, self.badge[1], QRectF(x + (d - z) / 2, y + (d - z) / 2, z, z))
+        if self.drag is not None and self.board.piece_at(self.press):
+            p.drawPixmap(self.drag - QPointF(s / 2, s / 2), self.pix(self.board.piece_at(self.press).symbol(), s))
+        if self.promo:
+            p.fillRect(QRectF(x0, y0, 8 * s, 8 * s), QColor(0, 0, 0, 90))
+            for r, pt in self.promo_rects():
+                p.fillRect(r, QColor(T['pop']))
+                p.setPen(QPen(QColor(T['line']), 1)); p.setBrush(Qt.BrushStyle.NoBrush); p.drawRect(r)
+                p.drawPixmap(r.topLeft(), self.pix(chess.Piece(pt, self.board.turn).symbol(), s))
+
+    def _arrow(self, p, a, b, color, s):
+        A, B = self.rect_of(a).center(), self.rect_of(b).center()
+        c = QColor(color); c.setAlpha(200)
+        d = B - A
+        n = math.hypot(d.x(), d.y())
+        if n < 1:
+            p.setPen(QPen(c, s * .06)); p.setBrush(Qt.BrushStyle.NoBrush)
+            p.drawEllipse(A, s * .43, s * .43)
+            return
+        u, v = d / n, QPointF(-d.y() / n, d.x() / n)
+        w, h, st = s * .085, s * .32, A + u * s * .3
+        nk = B - u * h
+        path = QPainterPath()
+        path.addPolygon(QPolygonF([st + v * w, nk + v * w, nk + v * h * .62, B, nk - v * h * .62, nk - v * w, st - v * w]))
+        path.closeSubpath()
+        p.setPen(Qt.PenStyle.NoPen); p.setBrush(c); p.drawPath(path)
+
+    # --- input
+    def promo_rects(self):
+        r = self.rect_of(self.promo[0].to_square)
+        down = r.top() < self.height() / 2
+        return [(r.translated(0, (i if down else -i) * r.height()), pt) for i, pt in enumerate((chess.QUEEN, chess.KNIGHT, chess.ROOK, chess.BISHOP))]
+
+    def mine(self, sq):
+        pc = self.board.piece_at(sq) if sq is not None else None
+        return pc is not None and pc.color == self.board.turn and (self.side is None or self.side == pc.color)
+
+    def attempt(self, a, b):
+        ms = [m for m in self.board.legal_moves if m.from_square == a and m.to_square == b]
+        if not ms:
+            return False
+        if len(ms) > 1:
+            self.promo = ms
+            self.update()
+            return True
+        self.sel = None
+        self.moved.emit(ms[0])
+        return True
+
+    def mousePressEvent(self, e):
+        if not self.free or e.button() != Qt.MouseButton.LeftButton:
+            return
+        if self.promo:
+            for r, pt in self.promo_rects():
+                if r.contains(e.position()):
+                    m = next(m for m in self.promo if m.promotion == pt)
+                    self.promo = self.sel = None
+                    self.moved.emit(m)
+                    return
+            self.promo = self.sel = None
+            self.update()
+            return
+        sq = self.square_at(e.position())
+        if self.sel is not None and sq is not None and sq != self.sel and self.attempt(self.sel, sq):
+            return
+        self.was = self.sel == sq
+        self.sel = self.press = sq if self.mine(sq) else None
+        self.update()
+
+    def mouseMoveEvent(self, e):
+        if self.press is not None and e.buttons() & Qt.MouseButton.LeftButton:
+            self.drag = e.position()
+            self.update()
+
+    def mouseReleaseEvent(self, e):
+        if self.press is None:
+            return
+        a, dragged, self.press, self.drag = self.press, self.drag is not None, None, None
+        sq = self.square_at(e.position())
+        if dragged and sq is not None and sq != a:
+            self.dropped = sq
+            if not self.attempt(a, sq):
+                self.dropped = None
+        elif not dragged and getattr(self, 'was', False):
+            self.sel = None
+        self.update()
+
+
+class EvalBar(QWidget):
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.cp, self.flip, self.ref, self.share, self.anim, self.smooth = None, False, None, .5, None, True
+        self.setFixedWidth(22)
+
+    def set(self, cp, flip=False):
+        self.cp, self.flip = cp, flip
+        self.setToolTip('Evaluation: ' + fmt(cp) if cp is not None else '')
+        goal = expected(cp) if cp is not None else .5
+        if self.anim:
+            self.anim.stop()
+        if self.smooth and self.isVisible():
+            self.anim = QVariantAnimation(self)
+            self.anim.setDuration(260)
+            self.anim.setEasingCurve(QEasingCurve.Type.OutCubic)
+            self.anim.setStartValue(float(self.share)); self.anim.setEndValue(float(goal))
+            self.anim.valueChanged.connect(self._tick)
+            self.anim.start()
+        else:
+            self.share = goal
+        self.update()
+
+    def _tick(self, v):
+        self.share = v
+        self.update()
+
+    def paintEvent(self, _):
+        p = QPainter(self)
+        h = self.ref.geo()[2] * 8 if self.ref else self.height()
+        wh = h * self.share
+        p.fillRect(0, 0, self.width(), h, QColor('#3a4144'))
+        p.fillRect(QRectF(0, 0 if self.flip else h - wh, self.width(), wh), QColor('#f3f3ee'))
+        if self.cp is not None:
+            f = QFont(self.font()); f.setPixelSize(9); f.setBold(True); p.setFont(f)
+            white = expected(self.cp) >= .5
+            p.setPen(QColor('#3a4144') if white else QColor('#f3f3ee'))
+            p.drawText(QRectF(0, h - 16 if white != self.flip else 2, self.width(), 14), Qt.AlignmentFlag.AlignCenter, fmt(abs(self.cp)).lstrip('+'))

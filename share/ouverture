@@ -1,0 +1,10 @@
+#!/bin/sh
+# Start Ouverture with a python that has PyQt6.
+export PYTHONPATH="/usr/share/ouverture${PYTHONPATH:+:$PYTHONPATH}"
+for py in python3 python3.15 python3.14 python3.13 python3.12; do
+	if command -v "$py" >/dev/null 2>&1 && "$py" -P -c 'import sys, importlib.util as u; sys.exit(not u.find_spec("PyQt6"))' 2>/dev/null; then
+		exec "$py" -P -m ouverture "$@"
+	fi
+done
+echo "Ouverture needs PyQt6 (Gentoo: dev-python/pyqt6, Arch: python-pyqt6)." >&2
+exit 1

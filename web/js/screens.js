@@ -1,0 +1,587 @@
+// Screens with a board: lesson, puzzles, game, explorer, guess the move, principles.
+import { Pos, play, playSan, fromUci, uci, same, QUEEN } from './rules.js';
+import { KINDS, classify, expected, accuracy, fmt, isSacrifice } from './rating.js';
+import { terminal } from './engine.js';
+import { games, USER } from './book.js';
+import { Board } from './board.js';
+import { h, button, link, out, row, Coach, Moves, mood, praise } from './ui.js';
+import * as names from './names.js';
+import * as coach from './coach.js';
+import * as sound from './sound.js';
+
+const BLUE = '#3b73b5', GREEN = '#5f9440', NOENGINE = 'The engine could not start in this browser. Moves are not rated.';
+const short = n => !n ? '–' : n < 10000 ? String(n) : `${Math.floor(n / 1000)}k`;
+const loss = (white, a, b) => { const s = white ? 1 : -1; return Math.max(0, expected(s * a.cp) - expected(s * b.cp)); };
+
+export class Screen {
+  constructor(app, title, back) {
+    mood.enter(this.place = `${this.constructor.name} ${title}`);
+    this.app = app; this.back = back; this.store = app.store; this.engine = app.engine; this.book = app.book; this.token = {};
+    this.view = new Board(m => this.onMove(m)); this.coach = new Coach(app); this.detail = app.store.get('coach');
+    this.side = h('div', { class: 'side' }); this.meter = h('div', { class: 'meter', hidden: true }, h('i'), h('span'));
+    this.bar = h('div', { class: 'bar thin', hidden: true }, h('i'));
+    this.el = h('section', { class: 'play' }, h('header', null, link('‹ Back', () => this.leave()), h('h1', null, title), h('span', { class: 'steps' }, button('−', () => this.grow(-10), '', { 'aria-label': 'Smaller board', title: 'Smaller board' }), button('+', () => this.grow(10), '', { 'aria-label': 'Larger board', title: 'Larger board' }))), this.bar,
+      h('div', { class: 'table' }, h('div', { class: 'boardbox' }, this.meter, this.view.el, this.grip()), this.side));
+  }
+  // --- size of the board
+  grow(step) { this.resize(Math.round(this.store.get('boardsize') / 10) * 10 + step); }
+  resize(n, keep = true) {
+    n = Math.max(40, Math.min(100, Math.round(n))); document.documentElement.style.setProperty('--size', n / 100);
+    this.handle.setAttribute('aria-valuenow', n); this.size = n;
+    if (keep) this.store.set('boardsize', n);
+  }
+  /** The strip between board and column: drag it, use the arrow keys, or double click for the full size. */
+  grip() {
+    const g = this.handle = h('div', { class: 'grip', role: 'separator', tabIndex: 0, title: 'Drag to resize the board, double click for full size', 'aria-label': 'Board size', 'aria-orientation': 'vertical', 'aria-valuemin': 40, 'aria-valuemax': 100, 'aria-valuenow': this.store.get('boardsize') });
+    g.onpointerdown = e => { e.preventDefault(); g.setPointerCapture(e.pointerId); this.size = this.store.get('boardsize'); this.pulling = true; };
+    g.onpointermove = e => {
+      if (!this.pulling) return;
+      for (let i = 0; i < 6; i++) { const r = g.getBoundingClientRect(), full = r.height / (this.size / 100), off = e.clientX - (r.left + r.width / 2); if (Math.abs(off) < 3) break; const was = this.size; this.resize(this.size + 100 * off / full, false); if (was === this.size) break; }
+    };
+    g.onpointerup = g.onpointercancel = () => { if (this.pulling) { this.pulling = false; this.resize(this.size); } };
+    g.ondblclick = () => this.resize(100);
+    g.onkeydown = e => { const d = { ArrowLeft: -5, ArrowRight: 5 }[e.key]; if (d) { e.preventDefault(); e.stopPropagation(); this.resize(this.store.get('boardsize') + d); } };
+    return g;
+  }
+  onMove() {}
+  resume() {}
+  key() {}
+  progress(v) { this.bar.hidden = v == null; this.bar.firstChild.style.width = `${100 * v}%`; }
+  score(cp) {
+    if (!this.store.get('evalbar')) return;
+    const [fill, text] = this.meter.children, e = expected(cp);
+    this.meter.hidden = false; fill.style.height = `${100 * e}%`; text.textContent = Math.abs(cp) > 9000 ? fmt(cp).replace('-', '') || '#' : (Math.abs(cp) / 100).toFixed(1);
+    this.meter.classList.toggle('flip', this.view.flip); text.className = cp >= 0 ? 'w' : 'b';
+  }
+  stop() { clearTimeout(this.timer); this.engine.cancel(this); }
+  after(ms, fn) { clearTimeout(this.timer); this.timer = setTimeout(fn, ms); }
+  leave() { this.stop(); this.app.back(this.back); }
+  ask(pos, sec, multi, fn) { return this.engine.ask(pos, sec, multi, this).then(r => r && fn(r)); }
+  get think() { return this.store.get('think'); }
+  /** Help in three steps: in words, the piece, the move. at: tells one position from the next */
+  giveHint(at, pos, m) {
+    const step = this.hinted?.[0] === at ? this.hinted[1] + 1 : 1; this.hinted = [at, step];
+    sound.play('hint');
+    if (step === 1) this.coach.say(null, 'Hint', coach.hint(pos, m));
+    else this.view.arrows([[m.from, step === 2 ? m.from : m.to, BLUE]]);
+    this.hint.textContent = step === 1 ? 'Show the piece' : 'Show the move'; this.hint.disabled = step > 2;
+  }
+  noHint() { this.hinted = null; this.hint.textContent = 'Hint'; this.hint.disabled = false; }
+}
+
+// ---------------------------------------------------------------- lesson
+
+export class Lesson extends Screen {
+  /** steps: [{before, uci, side, line, teach, retry}] */
+  constructor(app, title, steps, back, course = null, line = null) {
+    super(app, title, back);
+    Object.assign(this, { steps, course, line, i: 0, right: 0, wrong: 0, pos: null });
+    this.name = h('p', { class: 'muted' }); this.list = new Moves();
+    this.next = button('Continue', () => this.go(), 'primary'); this.hint = button('Show the move', () => this.giveUp()); this.adopt = h('p');
+    this.side.append(h('p', { class: 'muted' }, line ? `Level ${names.show(line.level)}` : ''), this.name, this.coach.el, this.adopt, row(this.next, this.hint), this.list.el);
+    this.enter();
+  }
+  static forLine(app, course, title, side, line, back) {
+    const me = side === 'w' ? 0 : 1, teach = [], quiz = [];
+    line.uci.forEach((u, i) => {
+      if (i % 2 !== me || i < line.start) return;
+      const key = i ? line.keys[i - 1] : new Pos().key, c = app.store.card(key, side), s = { before: line.uci.slice(0, i), uci: u, side, line: line.id };
+      teach.push({ ...s, teach: !(c && c.uci === u && c.reps > 0) }); quiz.push(s);
+    });
+    return new Lesson(app, title, teach.some(s => s.teach) ? [...teach, ...quiz] : teach, back, course, line);
+  }
+  static review(app, cards, back) {
+    const steps = [];
+    for (const c of cards) {
+      let p = new Pos(); const before = [];
+      for (const u of c.line.split(' ')) { if (p.key === c.key) break; p = p.push(u); before.push(u); }
+      if (p.key === c.key) steps.push({ before, uci: c.uci, side: c.side, line: c.line });
+    }
+    return new Lesson(app, 'Review', steps, back);
+  }
+  enter() {
+    this.stop(); this.adopt.replaceChildren(); this.next.hidden = this.hint.hidden = true;
+    this.progress(this.i / Math.max(1, this.steps.length));
+    if (this.i >= this.steps.length) return this.finish();
+    const st = this.step = this.steps[this.i], cur = this.pos?.line().map(uci);
+    this.failed = false; this.white = st.side === 'w';
+    if (this.view.flip === this.white) this.view.setFlip(!this.white);
+    if (cur && cur.length <= st.before.length && cur.every((u, k) => u === st.before[k])) this.pending = st.before.slice(cur.length);
+    else { const cut = Math.max(0, st.before.length - 1); this.pos = play(st.before.slice(0, cut)); this.pending = st.before.slice(cut); this.view.show(this.pos); }
+    this.view.free = false; this.view.arrows([]); this.phase = 'feed';
+    this.after(this.pending.length ? 350 : 0, () => this.advance());
+  }
+  advance() {
+    if (this.phase === 'right') { this.i++; return this.enter(); }
+    if (this.phase !== 'feed') return;
+    if (!this.pending.length) return this.prompt();
+    this.pos = this.pos.push(this.pending.shift()); this.view.show(this.pos); this.refresh();
+    this.after(this.pending.length < 3 ? this.store.get('speed') + 230 : 160, () => this.advance());
+  }
+  refresh() { this.list.show(this.pos.sans()); const n = this.book.nameFor(this.pos); this.name.textContent = n ? `${n.eco}  ${names.pretty(n.name)}` : 'Starting position'; }
+  prompt() {
+    this.phase = 'ask'; this.refresh(); this.view.side = this.white; this.view.free = true;
+    const m = fromUci(this.step.uci), ms = this.book.moves(this.pos.key);
+    if (this.step.teach) {
+      const com = ms.find(e => e.uci === this.step.uci)?.comment, alt = ms.filter(e => e.uci !== this.step.uci && games(e) > 50).slice(0, 3);
+      const reply = this.book.moves(this.pos.push(m).key).reduce((a, e) => !a || games(e) > games(a) ? e : a, null);
+      const [rows, asks] = coach.comment(this.pos, m, null, null, null, this.detail, { learner: this.white, reply: reply && fromUci(reply.uci), others: alt.map(e => fromUci(e.uci)) });
+      if (com) rows.splice(1, 0, ['', com, null]);
+      rows.push(...coach.lines(coach.pick(['Now you: follow the arrow.', 'Go on, play it.', 'Try it on the board.'], this.pos, m)));
+      this.coach.lesson(null, `New move: ${names.san(this.pos.san(m))}`, rows, asks); this.view.arrows([[m.from, m.to, BLUE]]);
+    } else { this.coach.say(null, 'Your move', this.step.retry ? 'We had this position before. Do you have it now?' : coach.pick(['What did I show you here?', 'What comes next?', 'You know this one. What do you play?', 'Do you remember?'], this.pos, m)); this.hint.hidden = false; }
+  }
+  onMove(m) {
+    if (this.phase !== 'ask') return;
+    const st = this.step, before = this.pos, u = uci(m), e = this.book.moves(before.key).find(x => x.uci === u), [cp, best] = this.book.pos(before.key), b = best && fromUci(best);
+    this.adopt.replaceChildren();
+    if (u === st.uci) {
+      this.pos = before.push(m); this.view.free = false; this.view.arrows([]); this.hint.hidden = true; this.view.show(this.pos);
+      const kind = e && e.cp != null && cp != null ? classify(before, m, cp, e.cp, b, null, true)[0] : e ? 'book' : 'best';
+      this.view.badge(m.to, kind);
+      if (!st.teach) {
+        mood.judge(true);
+        if (!this.failed) { if (!st.retry) this.right++; this.store.grade(before.key, st.side, st.uci, st.line, !st.retry); }
+        this.coach.lesson(kind, praise(), coach.lines('You ' + coach.does(before, m))); sound.right(mood.streak);
+      }
+      this.progress((this.i + 1) / this.steps.length);
+      this.phase = 'right'; this.refresh();
+      return this.after(st.teach ? 900 : 1000, () => this.advance());
+    }
+    if (e && e.cp != null && cp != null && classify(before, m, cp, e.cp, b, null, true)[1] < .06) {
+      this.view.show(before); this.view.badge(m.from, 'book');
+      this.coach.say('book', `${names.san(e.san)} is book too`, 'I like it, but in this course we play something else here. Can you find it?');
+      return this.adopt.replaceChildren(link(`Use ${names.san(e.san)} in my repertoire`, () => {
+        this.store.setOverride(before.key, st.side, u); this.app.courses.clear(); this.adopt.replaceChildren();
+        this.coach.say('book', 'Done', 'Agreed. From the next lesson on I will ask you for your move here. This lesson still uses the old one.');
+      }));
+    }
+    this.miss(before, m, cp, b);
+  }
+  async miss(before, m, cp, best) {
+    const st = this.step, want = fromUci(st.uci), head = `The move was ${names.san(before.san(want))}`, [text, asks] = coach.comment(before, want, null, null, null, this.detail, { learner: this.white }), why = [...coach.lines((m ? '' : 'No problem, I will show you. ') + 'With it you ' + coach.does(before, want)), ...text.slice(1)];
+    if (!this.failed) {
+      this.failed = true;
+      if (!st.teach) { if (!st.retry) this.wrong++; this.store.grade(before.key, st.side, st.uci, st.line, false); this.steps.push({ ...st, retry: true, teach: false }); }
+    }
+    this.phase = 'wrong'; this.view.free = false; this.hint.hidden = true; sound.play('wrong'); if (m) mood.judge(false);
+    if (m && mood.level >= 2) asks.unshift(coach.sorry(before, m));
+    this.coach.lesson(null, head, why, asks);
+    this.setNext('Play it', () => this.again());
+    if (!m) return;
+    const after = before.push(m);
+    this.view.show(after);
+    let pre = cp == null ? await this.engine.ask(before, .3, 1, this) : { cp, pv: best ? [best] : [] };
+    const post = await this.engine.ask(after, .3, 1, this);
+    if (!pre || !post || this.phase !== 'wrong' || this.step !== st) return;
+    const [kind] = classify(before, m, pre.cp, post.cp, pre.pv[0]);
+    this.view.badge(m.to, kind);
+    this.coach.lesson(kind, head, [...coach.yours(before, m, kind, post), ...why], asks);
+  }
+  setNext(text, fn) { this.next.textContent = text; this.next.hidden = false; this.onGo = fn; this.next.focus({ preventScroll: true }); }
+  go() { const f = this.onGo; this.onGo = null; f?.(); }
+  again() { this.engine.cancel(this); this.next.hidden = true; this.phase = 'ask'; const m = fromUci(this.step.uci); this.view.show(this.pos); this.view.arrows([[m.from, m.to, GREEN]]); this.view.free = true; }
+  giveUp() { if (this.phase === 'ask') this.miss(this.pos, null); }
+  resume() { if (this.phase === 'feed' || this.phase === 'right') this.after(300, () => this.advance()); }
+  finish() {
+    this.phase = 'end';
+    const n = this.right + this.wrong, xp = (this.line ? 10 : 0) + this.right;
+    this.store.addXp(xp);
+    if (this.line) this.store.finishLesson(this.course.id, this.line.id, n ? Math.round(100 * this.right / n) : 100);
+    this.progress(1); sound.play('finish'); setTimeout(() => this.coach.horse.act('win'));
+    this.coach.lesson(null, this.line ? 'Lesson complete' : 'Review complete', coach.lines(n ? `You had ${this.right} of ${n} moves right at the first try. ${this.right === n ? 'Perfect. I have nothing to complain about!' : this.right * 2 >= n ? 'Well done, we will practise the others again.' : 'Do not worry, we will see them again soon.'}` : 'You have seen the whole line now. Next time I will ask you.')); this.coach.points(xp);
+    const c = this.course, line = c && this.app.nextLine(c, this.line.id);
+    if (line) { this.setNext('Next line', () => this.app.lesson(c, line, this.back)); this.hint.hidden = false; this.hint.textContent = 'Done'; this.giveUp = () => this.leave(); }
+    else { if (c) { this.coach.lesson(null, 'Opening complete', [['', `You have learned every line of “${c.title}”. I am proud of you!`, null]]); this.coach.points(xp); } this.setNext('Done', () => this.leave()); }
+  }
+  key(k) { if (k === ' ' && !this.next.hidden) this.go(); }
+}
+
+// ---------------------------------------------------------------- puzzles
+
+export class Puzzle extends Screen {
+  constructor(app, theme, title, back) {
+    super(app, title, back);
+    this.theme = theme; this.info = h('p', { class: 'muted' }); this.stats = h('p', { class: 'muted' });
+    this.hint = button('Hint', () => this.showHint()); this.solve = button('Solution', () => this.solution()); this.next = button('Next puzzle', () => this.load(), 'primary');
+    this.side.append(this.info, this.coach.el, row(this.next, this.hint, this.solve), this.stats);
+    this.load();
+  }
+  async load() {
+    this.stop(); this.view.free = false; this.next.hidden = true; this.over = true;
+    const token = this.token, rating = this.store.get('puzzle_rating');
+    if (!this.pos) this.coach.say(null, 'Fetching puzzles …');
+    let p; try { p = await this.app.pickPuzzle(this.theme, rating); } catch { this.next.hidden = false; return this.coach.say(null, 'No connection', 'The puzzles could not be loaded. Try again.'); }
+    if (token !== this.token) return;
+    if (!p) return this.coach.say(null, 'No puzzles left', 'You have solved everything on this theme.');
+    this.p = p; this.pos = new Pos(p.fen); this.moves = p.moves.split(' ').map(fromUci);
+    Object.assign(this, { i: 0, failed: false, hinted: false, over: false, white: !this.pos.white });
+    this.view.setFlip(!this.white); this.view.side = this.white; this.view.arrows([]); this.view.show(this.pos, null);
+    this.hint.hidden = this.solve.hidden = false;
+    this.info.textContent = `Puzzle ${p.rating}  ·  your rating ${rating}`;
+    this.coach.say(null, `${coach.side(this.white)} to move`, coach.pick(['Something is hiding here. Can you find it?', 'One move is much better than all the others. Which one?', 'Look at checks and captures first. What do you see?'], this.pos, this.moves[this.i]));
+    const [ok, n] = this.store.puzzleStats(); this.stats.textContent = n ? `${ok} of ${n} puzzles solved` : '';
+    this.after(500, () => this.reply());
+  }
+  resume() { if (!this.over && this.pos.white !== this.white) this.after(300, () => this.reply()); }
+  reply() { this.pos = this.pos.push(this.moves[this.i++]); this.view.show(this.pos); this.view.free = !this.over; }
+  onMove(m) {
+    const before = this.pos, t = before.push(m), p = this.p;
+    if (!same(m, this.moves[this.i]) && !t.mate()) {
+      this.result(false); this.view.free = false; this.view.show(t); this.view.badge(m.to, 'mistake'); sound.play('wrong', .13); mood.judge(false);
+      this.coach.say('mistake', 'That is not it', coach.grumble(mood.level, before, m) + ' Try again, or let me show you the solution.');
+      return this.after(800, () => { if (p === this.p && !this.over) { this.view.show(before); this.view.free = true; } });
+    }
+    this.pos = t; this.i++; this.view.arrows([]); this.view.show(t); this.view.free = false;
+    const kind = isSacrifice(before, m) ? 'brilliant' : 'best'; mood.judge(true);
+    this.view.badge(m.to, kind);
+    const [text, asks] = coach.comment(before, m, kind, null, null, this.detail);
+    this.coach.lesson(kind, KINDS[kind][0], [...(t.mate() ? text.slice(0, 1) : coach.lines('You ' + coach.does(before, m))), ...text.slice(1)], this.i >= this.moves.length ? asks : []);
+    if (this.i >= this.moves.length || t.over()) { this.result(!this.failed && !this.hinted); this.end(); sound.right(mood.streak); } else this.after(550, () => this.reply());
+  }
+  /** Only the first result changes the rating. */
+  result(ok) {
+    if (this.failed || this.over) return;
+    this.failed = !ok;
+    const mine = this.store.get('puzzle_rating'), k = this.store.puzzleStats()[1] < 30 ? 40 : 20;
+    this.store.set('puzzle_rating', Math.max(400, Math.round(mine + k * (ok - 1 / (1 + 10 ** ((this.p.rating - mine) / 400))))));
+    this.store.puzzleDone(this.p.id, ok);
+    if (ok) this.store.addXp(5);
+    this.info.textContent = `Puzzle ${this.p.rating}  ·  your rating ${this.store.get('puzzle_rating')}`;
+  }
+  end() { this.over = true; this.view.free = false; this.hint.hidden = this.solve.hidden = true; this.next.hidden = false; this.next.focus({ preventScroll: true }); }
+  showHint() {
+    if (!this.view.free) return;
+    const m = this.moves[this.i];
+    if (this.hinted) return this.view.arrows([[m.from, m.from, BLUE]]);
+    this.hinted = true; this.result(false); sound.play('hint'); this.coach.say(null, 'Hint', coach.hint(this.pos, m));
+  }
+  solution() {
+    if (this.over || !this.view.free) return;
+    this.result(false);
+    const rest = this.moves.slice(this.i), sans = play(rest, this.pos).sans().slice(-rest.length), m = rest[0];
+    this.view.arrows([[m.from, m.to, GREEN]]);
+    this.coach.lesson(null, 'Solution', coach.lines(`It goes ${names.sanLine(sans, this.pos.ply)}.`, coach.thatYours(this.pos, m)), coach.comment(this.pos, m, null, null, null, this.detail)[1]); this.end();
+  }
+  key(k) { if (k === ' ' && !this.next.hidden) this.load(); }
+}
+
+// ---------------------------------------------------------------- game
+
+export class Game extends Screen {
+  /** o: {pos, side, title, text, goal, elo, tag, back} */
+  constructor(app, o) {
+    super(app, o.title, o.back);
+    Object.assign(this, { o, origin: o.pos, white: o.side === 'w', goal: o.goal, elo: o.elo });
+    this.list = new Moves(i => this.peek(i));
+    this.hint = button('Hint', () => this.showHint()); this.undo = button('Take back', () => this.takeBack()); this.review = button('Review game', () => this.toReview(), 'primary');
+    this.side.append(...(o.text ? [h('p', { class: 'muted task' }, o.text)] : []), this.coach.el, row(this.review, this.hint, this.undo, button('Restart', () => this.restart())), this.list.el);
+    this.view.setFlip(!this.white); this.view.side = this.white;
+    this.restart();
+  }
+  restart() {
+    this.stop(); this.pos = this.origin; Object.assign(this, { marks: {}, losses: {}, infos: {}, over: false, hinted: null });
+    this.review.hidden = true; this.hint.disabled = this.undo.disabled = false;
+    this.coach.say(null, { win: 'Goal: win', draw: 'Goal: hold the draw' }[this.goal] || 'Good luck', this.engine.ok ? this.engine.state === 'loading' ? 'Stockfish is starting.' : '' : NOENGINE);
+    sound.play('start'); this.view.show(this.pos); this.showList(); this.turn();
+  }
+  get n() { return this.pos.line().length - this.origin.line().length; }
+  showList() { this.sans = this.pos.sans().slice(this.origin.line().length); this.list.show(this.sans, this.marks, this.sans.length, this.origin.ply); }
+  async turn() {
+    this.view.arrows([]); this.noHint();
+    if (this.end_()) return;
+    const n = this.n, pos = this.pos;
+    if (pos.white !== this.white) { this.view.free = false; const m = await this.engine.play(pos, this.elo, this); if (m && this.pos === pos) this.reply(m); return; }
+    this.view.free = true;
+    const fresh = !this.infos[n], info = this.infos[n] || await this.engine.ask(pos, this.think, 2, this);
+    if (!info || this.pos !== pos) return;
+    this.infos[n] = info; this.score(info.cp);
+    const s = this.white ? 1 : -1, was = this.infos[n - 1];
+    if (fresh && was && this.detail !== 'off' && expected(s * info.cp) - expected(s * was.cp) >= .1) this.coach.add('', 'Psst, that reply was weak. This is your chance, punish it!');
+    this.checkGoal(info);
+  }
+  reply(m) {
+    const before = this.pos;
+    this.pos = before.push(m); this.view.show(this.pos); this.showList();
+    if (this.detail !== 'off') { this.coach.add('', coach.answered(before, m, 'Stockfish')); this.coach.more(coach.nextStep(this.pos, this.white)); }
+    this.turn();
+  }
+  async onMove(m) {
+    const before = this.pos, n = this.n;
+    this.engine.cancel(this);
+    this.pos = before.push(m); this.view.free = false; this.view.arrows([]); this.view.show(this.pos); this.showList();
+    if (!this.engine.ok) { this.coach.say(null, 'No engine', NOENGINE); this.view.free = true; this.view.side = null; return; }
+    const pos = this.pos, pre = this.infos[n] || await this.engine.ask(before, this.think, 2, this);
+    if (!pre) return;
+    this.infos[n] = pre;
+    const post = await this.engine.ask(pos, this.think, 1, this);
+    if (!post || this.pos !== pos) return;
+    this.infos[n + 1] = post; this.score(post.cp);
+    const [kind, l] = classify(before, m, pre.cp, post.cp, pre.pv[0], pre.second, this.book.has(before, m), this.infos[n - 1] ? loss(!this.white, this.infos[n - 1], pre) : 0);
+    this.marks[n] = kind; this.losses[n] = l; this.showList(); this.view.badge(m.to, kind); mood.rate(kind);
+    this.coach.lesson(kind, `${names.san(before.san(m))}: ${KINDS[kind][0]}`, ...coach.comment(before, m, kind, pre, post, this.detail, { level: mood.level }));
+    this.turn();
+  }
+  checkGoal(info) {
+    if (this.over || !this.goal || this.n < 2) return;
+    const s = this.white ? 1 : -1, q = (p, w) => p.pieces(QUEEN, w).length;
+    if (this.goal === 'draw' && this.n >= 40 && s * info.cp > -120) this.end(true, 'Draw held', 'The position is still level. Task solved.');
+    else if (this.goal === 'win' && !this.o.tag?.mate && s * info.cp > 900 && q(this.pos, this.white) && !q(this.pos, !this.white) && !q(this.origin, this.white)) this.end(true, 'Won', 'You have a new queen. The rest is technique.');
+  }
+  end_() {
+    const p = this.pos;
+    if (!terminal(p)) return false;
+    if (p.mate()) { const won = p.white !== this.white; this.end(won, won ? 'Checkmate. You win!' : 'Checkmate. You lose.', ''); }
+    else this.end(this.goal !== 'win', 'Draw', (p.stalemate() ? 'Stalemate' : p.threefold() ? 'Threefold repetition' : p.bare() ? 'Insufficient material' : 'Fifty-move rule') + '.');
+    return true;
+  }
+  end(ok, head, text) {
+    if (this.over) return;
+    this.over = true; this.view.free = false; this.engine.cancel(this);
+    const acc = accuracy(Object.values(this.losses)), rows = text ? [text] : [];
+    if (acc != null) {
+      const kinds = Object.values(this.marks);
+      rows.push(`Accuracy ${acc} %`, Object.keys(KINDS).filter(k => kinds.includes(k)).map(k => `${kinds.filter(x => x === k).length}× ${KINDS[k][0]}`).join(', '));
+      if (this.detail !== 'off' && kinds.length > 2) rows.push(coach.summary(this.marks, this.losses, this.sans));
+    }
+    if (this.o.tag && ok) this.store.endgameDone(this.o.tag.title);
+    if (Object.keys(this.losses).length >= 3 || this.goal && ok) { const xp = ok ? 15 : 5; this.store.addXp(xp); rows.push(`+${xp} points`); }
+    rows.unshift(ok && this.pos.mate() ? 'What a game! I would jump over two pawns for you.' : ok ? 'Good work.' : 'Chin up. Every loss teaches you more than a win.');
+    this.coach.lesson(null, head, rows.map(t => ['', t, null])); sound.play(head === 'Draw' ? 'draw' : ok ? 'finish' : 'end', .35); this.coach.horse.act(ok ? 'win' : 'sad');
+    this.hint.disabled = this.undo.disabled = true; this.review.hidden = !this.origin.root.std;
+  }
+  async showHint(waited = 0) {
+    const n = this.n, best = this.infos[n]?.pv[0];
+    if (!this.view.free) return;
+    if (!best && !this.engine.ok) return this.coach.say(null, 'No hint', NOENGINE);
+    if (best) return this.giveHint(n, this.pos, best);
+    if (!waited) this.coach.say(null, 'Hint', 'Let me think …');
+    const at = this.pos; if (waited < 40) this.after(250, () => this.pos === at && this.showHint(waited + 1));
+  }
+  takeBack() {
+    if (this.over || this.n < 1) return;
+    this.engine.cancel(this);
+    do this.pos = this.pos.prev; while (this.n && this.pos.white !== this.white);
+    const n = this.n;
+    for (const d of [this.marks, this.losses, this.infos]) for (const k of Object.keys(d)) if (+k > n || +k === n && d !== this.infos) delete d[k];
+    this.view.show(this.pos); this.showList(); sound.play('undo'); this.coach.say(null, 'Taken back'); this.turn();
+  }
+  peek(i) {
+    const p = this.pos.path()[this.origin.line().length + i], live = i === this.n;
+    this.view.show(p); this.view.free = live && !this.over && this.pos.white === this.white;
+    if (this.marks[i - 1]) this.view.badge(p.last.to, this.marks[i - 1]);
+    this.list.show(this.sans, this.marks, i, this.origin.ply);
+  }
+  resume() { if (!this.over) this.turn(); }
+  toReview() { this.stop(); this.app.explore(this.pos.line().map(uci), this.o.title, !this.white, this.back, { rate: true }); }
+}
+
+// ---------------------------------------------------------------- explorer and analysis
+
+export class Explorer extends Screen {
+  constructor(app, ucis, title, flip, back, o = {}) {
+    super(app, title, back);
+    this.name = h('h2'); this.sub = h('p', { class: 'muted' }); this.vars = h('p'); this.note = h('div', { class: 'note' }); this.table = h('div', { class: 'edges' }); this.pvline = h('p', { class: 'muted pv' });
+    this.list = new Moves(i => this.goto(i));
+    const nav = (t, label, fn) => button(t, fn, 'nav', { 'aria-label': label, title: label });
+    this.side.append(this.name, this.sub, this.vars, this.coach.el, row(nav('|‹', 'Start', () => this.goto(0)), nav('‹', 'Previous move', () => this.goto(this.cur - 1)), nav('›', 'Next move', () => this.goto(this.cur + 1)), nav('›|', 'End', () => this.goto(this.moves.length)),
+      button('Flip', () => { this.view.setFlip(!this.view.flip); this.meter.classList.toggle('flip'); })), this.list.el, this.table, this.pvline, this.note,
+      row(button('Train as White', () => app.openLine(this.ucis.slice(0, this.cur), 'w')), button('Train as Black', () => app.openLine(this.ucis.slice(0, this.cur), 'b')), button('Rate the game', () => this.rateAll()),
+        button('Play from here', () => app.play({ pos: this.pos, side: this.pos.white ? 'w' : 'b', title: 'From here: ' + this.name.textContent, elo: this.store.get('level'), back }))));
+    this.moves = ucis.map(fromUci); this.infos = {}; this.marks = {};
+    this.view.setFlip(flip); this.view.free = true;
+    this.cur = o.at ?? this.moves.length;
+    this.show();
+    if (o.rate) this.rateAll();
+  }
+  get ucis() { return this.moves.map(uci); }
+  at(n) { this.path ??= play(this.moves).path(); return this.path[n]; }
+  goto(n) { n = Math.max(0, Math.min(this.moves.length, n)); if (n !== this.cur) { this.cur = n; this.show(); } }
+  onMove(m) {
+    if (same(this.moves[this.cur], m)) return this.goto(this.cur + 1);
+    this.moves = [...this.moves.slice(0, this.cur), m]; this.path = null;
+    for (const k of Object.keys(this.infos)) if (+k > this.cur) delete this.infos[k];
+    for (const k of Object.keys(this.marks)) if (+k >= this.cur) delete this.marks[k];
+    this.cur++; this.all = false; this.progress(null); this.show();
+  }
+  async show() {
+    const n = this.cur, p = this.pos = this.at(n), b = this.book, nm = b.nameFor(p);
+    this.view.show(p); this.view.arrows([]);
+    this.name.textContent = nm ? names.pretty(nm.name) : n ? 'No name' : 'Starting position';
+    this.sub.textContent = nm ? [nm.eco, `from ${nm.level}`, nm.elo && `average player ${Math.round(nm.elo / 10) * 10}`].filter(Boolean).join('  ·  ') : '';
+    const line = this.ucis.slice(0, n).join(' '), nv = n ? b.below(line) : 0, title = this.name.textContent;
+    this.vars.replaceChildren(...(nv ? [link(`${nv.toLocaleString('en')} named variation${nv === 1 ? '' : 's'} from here`, () => this.app.showDirectory(line, title))] : []));
+    const note = b.note(p);
+    this.note.replaceChildren(...(note ? [...note[1].split('\n\n').map(t => h('p', null, t)), h('p', { class: 'muted' }, out('Wikibooks', 'https://en.wikibooks.org/wiki/' + encodeURI(note[0].replaceAll(' ', '_'))), ', CC BY-SA 4.0')] : []));
+    this.note.hidden = !note; this.edges(p); this.sans = this.at(this.moves.length).sans(); this.paint();
+    if (this.all) { if (this.infos[n]) this.info(this.infos[n]); return this.verdict(); }
+    this.engine.cancel(this); this.verdict();
+    if (!this.engine.ok) { this.pvline.textContent = NOENGINE; return; }
+    const cp = b.pos(p.key)[0];
+    if (cp != null) this.score(cp);
+    if (n && !this.infos[n - 1]) { const i = await this.engine.ask(this.at(n - 1), this.think, 2, this); if (!i || this.pos !== p) return; this.infos[n - 1] = i; }
+    const i = this.infos[n] || await this.engine.ask(p, this.think * 1.5, 2, this);
+    if (!i || this.pos !== p) return;
+    this.infos[n] = i; this.info(i); this.mark(n); this.verdict();
+  }
+  resume() { this.show(); }
+  edges(p) {
+    const ms = this.book.moves(p.key), own = this.store.override(p.key, p.white ? 'w' : 'b');
+    this.table.replaceChildren(h('div', { class: 'eh' }, ['Move', 'Masters', 'Lichess', 'White / draw / Black', 'Eval'].map(t => h('span', null, t))), ...(ms.length ? ms.map(e => {
+      const t = games(e), pc = v => Math.round(100 * v / t), name = this.book.byKey.get(e.child);
+      return h('button', { type: 'button', class: 'er' + (own === e.uci ? ' own' : ''), title: [name && names.pretty(name.name), own === e.uci && 'My repertoire move', e.src & USER && 'Imported book', e.comment].filter(Boolean).join('\n'), onclick: () => this.onMove(fromUci(e.uci)) },
+        h('b', null, names.san(e.san)), h('span', null, short(t)), h('span', null, short(e.li)),
+        t ? h('span', { class: 'wdl' }, [['w', e.w], ['d', e.d], ['l', e.l]].map(([c, v]) => h('i', { class: c, style: `flex:${v}` }, pc(v) >= 14 ? String(pc(v)) : ''))) : h('span'), h('span', null, fmt(e.cp)));
+    }) : [h('p', { class: 'muted' }, 'The book ends here.')]));
+  }
+  paint() { this.list.show(this.sans, this.marks, this.cur); }
+  info(i) { this.score(i.cp); if (i.pv.length) { const m = []; let p = this.pos; for (const x of i.pv.slice(0, 7)) { if (!p.find(x)) break; m.push(p.san(x)); p = p.push(x); } this.pvline.textContent = `${fmt(i.cp)}  ${names.sanLine(m, this.pos.ply)}`; } else this.pvline.textContent = ''; }
+  mark(n) {
+    const pre = this.infos[n - 1], post = this.infos[n];
+    if (n < 1 || this.marks[n - 1] || !pre || !post) return;
+    const p = this.at(n - 1), m = this.moves[n - 1];
+    this.marks[n - 1] = classify(p, m, pre.cp, post.cp, pre.pv[0], pre.second, this.book.has(p, m), this.infos[n - 2] ? loss(!p.white, this.infos[n - 2], pre) : 0)[0];
+    this.paint();
+  }
+  verdict() {
+    const k = this.cur ? this.marks[this.cur - 1] : null;
+    this.coach.el.hidden = !k;
+    if (!k) return;
+    const m = this.moves[this.cur - 1], p = this.at(this.cur - 1), pre = this.infos[this.cur - 1], post = this.infos[this.cur];
+    this.view.badge(m.to, k);
+    if (coach.BAD.includes(k) && pre?.pv[0]) this.view.arrows([[pre.pv[0].from, pre.pv[0].to, GREEN]]);
+    this.coach.lesson(k, `${names.san(p.san(m))}: ${KINDS[k][0]}`, ...coach.comment(p, m, k, pre, post, this.detail, { mine: false }));
+  }
+  async rateAll() {
+    if (!this.engine.ok || !this.moves.length || this.all) return;
+    this.engine.cancel(this); this.all = true;
+    const token = this.token, total = this.moves.length;
+    for (let n = 0; n <= total; n++) {
+      if (!this.infos[n]) { const i = await this.engine.ask(this.at(n), Math.max(.1, this.think / 2), 2, this); if (token !== this.token) return; if (!i) { this.all = false; return this.progress(null); } this.infos[n] = i; }
+      this.mark(n); this.progress(n / total);
+      if (n === this.cur) { this.info(this.infos[n]); this.verdict(); }
+    }
+    this.progress(null); this.all = false;
+    const acc = w => accuracy(this.moves.map((_, i) => i).filter(i => (i % 2 === 0) === w).map(i => loss(w, this.infos[i], this.infos[i + 1]))) ?? '–';
+    this.sub.textContent = `Accuracy: White ${acc(true)} %, Black ${acc(false)} %`;
+  }
+  key(k) { const to = { ArrowLeft: this.cur - 1, ArrowRight: this.cur + 1, Home: 0, End: this.moves.length }[k]; if (to !== undefined) this.goto(to); return to !== undefined; }
+}
+
+// ---------------------------------------------------------------- guess the move
+
+export class Guess extends Screen {
+  constructor(app, back) {
+    super(app, 'Guess the move', back);
+    this.info = h('p', { class: 'muted' }); this.next = button('Continue', () => this.advance(), 'primary'); this.next.hidden = true;
+    this.hint = button('Hint', () => this.view.free && this.giveHint(this.round, this.pos, this.moves[this.at])); this.hint.hidden = true;
+    this.side.append(this.info, this.coach.el, row(this.next, this.hint)); this.ROUNDS = 8; this.begin();
+  }
+  async begin() {
+    this.coach.say(null, 'Fetching a game …');
+    let all; try { all = await this.app.masterGames(); } catch { return this.coach.say(null, 'No connection', 'The games could not be loaded.'); }
+    let g, mv; do { g = all[Math.floor(Math.random() * all.length)]; mv = g[7].split(' '); } while (g[4] === 1 || mv.length < 24 + this.ROUNDS * 2);
+    this.moves = mv.map(fromUci); this.white = g[4] === 0;
+    let at = 20 + Math.floor(Math.random() * Math.max(1, Math.min(20, mv.length - 22 - this.ROUNDS * 2)));
+    if ((at % 2 === 0) !== this.white) at++;
+    Object.assign(this, { at, round: 0, losses: [], hits: 0, pos: play(this.moves.slice(0, at)) });
+    this.info.textContent = `${g[0]} – ${g[1]}, ${g[6]} ${g[5]}`; this.view.setFlip(!this.white); this.view.side = this.white; this.ask_();
+  }
+  async ask_() {
+    const r = this.round;
+    this.pre = null; this.progress(r / this.ROUNDS); this.next.hidden = true; this.hint.hidden = false; this.noHint(); this.view.arrows([]); this.view.show(this.pos); this.view.free = true;
+    this.coach.say(null, 'Which move was played?', `${coach.side(this.white)} won this game, so put yourself in the winner’s place. What would you play? This is position ${r + 1} of ${this.ROUNDS}.`);
+    this.wait = this.engine.ask(this.pos, this.think, 2, this);
+    const i = await this.wait; if (i && r === this.round) this.score(i.cp);
+  }
+  async onMove(m) {
+    const real = this.moves[this.at], before = this.pos, after = before.push(m), hit = same(m, real), r = this.round, [text, asks] = coach.comment(before, real, null, null, null, this.detail);
+    this.view.free = false; this.view.show(after); this.hint.hidden = true; this.hits += hit && this.hinted?.[1] !== 3; if (hit) { sound.right(mood.streak + 1); }
+    const head = hit ? 'Exactly what was played' : `The game went ${names.san(before.san(real))}`, why = [...coach.lines(hit ? 'You think like a master! You ' + coach.does(before, real) : `The master chose ${names.san(before.san(real))}. ${coach.that(before, real)}`), ...text.slice(1)];
+    this.coach.lesson(null, head, why, asks); this.next.hidden = false;
+    if (!hit) this.view.arrows([[real.from, real.to, BLUE]]);
+    const pre = await this.wait, post = await this.engine.ask(after, this.think, 1, this);
+    if (!pre || !post || r !== this.round) return;
+    const [k, l] = classify(before, m, pre.cp, post.cp, pre.pv[0], pre.second);
+    this.losses.push(l); this.view.badge(m.to, k); mood.rate(k);
+    this.coach.lesson(k, head, [...why, ...(hit ? [] : coach.yours(before, m, k, post))], asks);
+  }
+  advance() {
+    if (this.round >= this.ROUNDS) return this.leave();
+    this.engine.cancel(this); this.round++; this.pos = play(this.moves.slice(this.at, this.at + 2), this.pos); this.at += 2;
+    if (this.round < this.ROUNDS && this.at < this.moves.length) return this.ask_();
+    this.round = this.ROUNDS; this.progress(1);
+    const acc = accuracy(this.losses), xp = 10 + this.hits;
+    this.store.addXp(xp); this.view.arrows([]); this.view.show(this.pos); this.view.free = false; sound.play('finish'); setTimeout(() => this.coach.horse.act('win'));
+    this.coach.lesson(null, 'Finished', [`You found ${this.hits} of ${this.ROUNDS} master moves.`, acc ? `Accuracy ${acc} %` : '', `+${xp} points`].map(t => ['', t, null])); this.next.textContent = 'Done';
+  }
+  key(k) { if (k === ' ' && !this.next.hidden) this.advance(); }
+}
+
+// ---------------------------------------------------------------- principles
+
+/** One basic principle: the learner makes the moves of one side, the coach says why each one is played. */
+export class Principle extends Screen {
+  constructor(app, key, back) {
+    const p = app.principles.find(x => x[0] === key);
+    super(app, p[3], back);
+    this.k = key; this.name = p[3]; this.text = p[4]; this.caption = p[7]; this.target = p[8]; this.white = p[9] === 'w'; this.why = p[10];
+    this.first = p[5].includes('/') ? new Pos(p[5]) : playSan(p[5]);
+    this.path = playSan(p[6], this.first).path().slice(this.first.path().length - 1); this.end = this.path.length - 1; this.sans = this.path[this.end].sans().slice(-this.end);
+    this.list = new Moves(n => this.goto(n));
+    this.hint = button('Hint', () => this.showHint()); this.again = button('Start again', () => { this.stop(); app.swap(new Principle(app, key, back)); });
+    this.other = button('Next principle', () => this.following(), 'primary'); this.train = button('Practise this', () => { this.stop(); app.practise(this.target); }); this.skip = link('Skip to the next principle ›', () => this.following());
+    this.side.append(h('p', { class: 'muted' }, `${p[1]}  ·  ${names.show(p[2])}`), this.coach.el, row(this.other, this.hint, this.train, this.again), this.list.el, row(this.skip));
+    this.view.setFlip(!this.white); this.view.side = this.white;
+    this.at = this.misses = 0; this.cur = -1; this.noHint(); this.goto(0);
+    if (!this.mine) this.after(1500, () => this.reply());
+  }
+  get ended() { return this.at === this.end; }
+  get mine() { return !this.ended && this.path[this.at].white === this.white; }
+  /** Show the position after n moves; only at the furthest one the learner can move. */
+  goto(n) {
+    n = Math.max(0, Math.min(this.at, n));
+    if (n === this.cur) return;
+    this.cur = n; const m = n ? this.path[n].last : null, own = n && this.path[n - 1].white === this.white;
+    this.view.arrows([]); this.view.show(this.path[n], m); this.view.badge(own ? m.to : 0, own ? 'best' : null);
+    this.view.free = n === this.at && this.mine;
+    this.list.show(this.sans.slice(0, this.at), {}, n, this.first.ply); this.progress(this.at / this.end);
+    this.hint.hidden = this.skip.hidden = this.ended; this.other.hidden = !this.ended; this.train.hidden = !this.ended || !this.target; this.again.hidden = !this.at; this.hint.disabled = !this.view.free;
+    this.tell(own);
+  }
+  because(i) { const san = names.san(this.sans[i]), w = this.path[i].white; return ['', (w === this.white ? `You played ${san}. ` : `${coach.side(w)} answers ${san}. `) + names.movesIn(this.why[i]), null]; }
+  tell(own) {
+    const n = this.cur, rows = !n ? [['', names.movesIn(this.text), null]] : [...(n > 1 && !own ? [this.because(n - 2)] : []), this.because(n - 1)];
+    if (n === this.end) rows.push(['', 'Now look at the board. ' + names.movesIn(this.caption), null]);
+    else if (n === this.at && this.mine) rows.push(['', n < 2 ? `You have ${coach.side(this.white)}. Which move follows this rule?` : 'How do you go on?', null]);
+    this.coach.lesson(null, own && n === this.at ? this.ended ? 'Well done' : praise() : this.name, rows);
+  }
+  onMove(m) {
+    const before = this.path[this.at], want = this.path[this.at + 1].last;
+    if (same(m, want)) { mood.judge(true); sound.right(mood.streak); return this.advance(); }
+    this.misses++; mood.judge(false); sound.play('wrong', .13);
+    const broken = coach.principle(before, m, false);
+    this.view.free = false; this.view.show(before.push(m)); this.view.badge(m.to, broken ? 'mistake' : 'inaccuracy');
+    this.coach.lesson(null, 'Not this one', [['', coach.grumble(mood.level, before, m) + ' ' + (broken ? broken[1] : `With ${names.san(before.san(m))} you ${coach.does(before, m)} But I want to show you something else here.`), broken && broken[0] !== this.k ? broken[0] : null],
+      ['', this.misses < 2 ? coach.hint(before, want) : 'Look at the arrow. Play that move, then I will tell you why.', null]], mood.level >= 2 ? [coach.sorry(before, m)] : []);
+    this.after(1000, () => this.backAgain());
+  }
+  backAgain() {
+    const m = this.path[this.at + 1].last;
+    this.view.show(this.path[this.at], this.at ? this.path[this.at].last : null); this.view.arrows(this.misses > 1 ? [[m.from, m.to, GREEN]] : []); this.view.free = true;
+  }
+  advance() {
+    this.at++; this.misses = 0; this.noHint(); this.goto(this.at);
+    if (this.ended) this.finish(); else if (!this.mine) this.after(1300, () => this.reply());
+  }
+  reply() { if (!this.ended && !this.mine) this.advance(); }
+  finish() {
+    const known = this.store.get('principles'), old = known.includes(this.k), xp = old ? 2 : 10;
+    if (!old) this.store.set('principles', [...known, this.k]);
+    this.store.addXp(xp); this.coach.points(xp); this.coach.horse.act('win'); this.other.focus({ preventScroll: true });
+  }
+  showHint() { if (this.view.free) this.giveHint(this.at, this.path[this.at], this.path[this.at + 1].last); }
+  following() { this.stop(); const l = this.app.principles, i = l.findIndex(x => x[0] === this.k); this.app.swap(new Principle(this.app, l[(i + 1) % l.length][0], this.back)); }
+  resume() { if (!this.ended) this.after(500, () => this.mine ? this.backAgain() : this.reply()); }
+  key(k) { if (k === ' ' && this.ended) this.following(); else if (k === 'ArrowLeft') this.goto(this.cur - 1); else if (k === 'ArrowRight') this.goto(this.cur + 1); else return false; return true; }
+}

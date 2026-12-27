@@ -1,0 +1,877 @@
+"""Opening courses: ideas, plans, pitfalls, reading tips and videos, all in our own words.
+
+Fields: id, level, group, title, side (w/b), starting position (SAN), idea, plans, watch out, books, videos,
+via (key moves from the starting position on, which a course teaches even if another move is more popular).
+The lines themselves come from book.sqlite. Books are reading tips; their text is not included.
+"""
+import chess
+
+Y = 'https://www.youtube.com/watch?v='
+P = 'https://www.youtube.com/playlist?list='
+
+FREE_BOOKS = [
+    ('Wikibooks: Chess Opening Theory (built into the explorer)', 'https://en.wikibooks.org/wiki/Chess_Opening_Theory'),
+    ('J. R. Capablanca: Chess Fundamentals (1921)', 'https://www.gutenberg.org/ebooks/33870'),
+    ('Edward Lasker: Chess Strategy (1915)', 'https://www.gutenberg.org/ebooks/5614'),
+    ('The Blue Book of Chess (after Staunton)', 'https://www.gutenberg.org/ebooks/16377'),
+]
+GENERAL_BOOKS = [
+    'Paul van der Sterren: Fundamental Chess Openings (2009)',
+    'John Watson: Mastering the Chess Openings, volumes 1–4 (2006–2010)',
+    'Reuben Fine: The Ideas Behind the Chess Openings (1943)',
+    'John Emms: Discovering Chess Openings (2006)',
+    'Nick de Firmian: Modern Chess Openings, 15th edition (2008)',
+]
+E4, E4B, D4, D4B, FL = GROUPS = ['White: 1.e4', 'Black against 1.e4', 'White: 1.d4', 'Black against 1.d4', 'Flank openings']
+COURSES = []
+
+
+def c(id, level, group, title, side, line, idea, plans, watch, books=(), videos=(), via=(), after=None):
+    at = next(i for i, x in enumerate(COURSES) if x['id'] == after) + 1 if after else len(COURSES)
+    COURSES.insert(at, dict(id=id, level=level, group=group, title=title, side=side, line=line, idea=idea, plans=plans, watch=watch,
+                            books=list(books), videos=list(videos), via=list(via)))
+
+
+c('italian', 400, E4, 'Italian Game', 'w', 'e4 e5 Nf3 Nc6 Bc4',
+  'The bishop aims at f7, the weakest square in Black’s camp. White develops fast and prepares d4 with c3.',
+  ['Quiet: c3, d3, O-O, Nbd2–f1–g3, d4 later', 'Sharp: c3 and d4 at once to open the center', 'Space on the queenside with a4 or b4'],
+  'After 3…Nf6 4.Ng5 d5 5.exd5, the capture 5…Nxd5 is risky because of 6.Nxf7. Black does better with 5…Na5.',
+  ['Jan Pinski: Italian Game and Evans Gambit (2005)'],
+  [('Italian Game – Key Ideas, Main Lines', Y + '0g0mrGTGe-E'), ('Secrets of the Giuoco Piano', Y + 'kfNRpQogV5Q'), ('Italian Game (playlist)', P + 'PL9plvGjsxRk9Dhq0bBuVqdNRuVIG1sOAz')])
+c('ruy', 1200, E4, 'Ruy Lopez', 'w', 'e4 e5 Nf3 Nc6 Bb5',
+  'White presses the c6 knight that guards e5. It rarely wins a pawn at once, but the pressure lasts all game.',
+  ['c3 and d4 with a strong pawn center', 'The knight tour Nbd2–f1–g3 towards the king', 'The a4 lever against the pawns on a6 and b5'],
+  '4.Bxc6 dxc6 5.Nxe5 does not win a pawn: 5…Qd4 gets it back.',
+  ['S. Johnsen, L. Johannessen: The Ruy Lopez – A Guide for Black (2007)'],
+  [('The Ruy Lopez explained by GM Nils Grandelius', Y + 'tN5QElOOjfw'), ('Grandmaster Explains the Ruy Lopez', Y + 'wNtT5YvdESU'), ('How to Play the Spanish', Y + 'obBbD1zgrrk')])
+c('scotch', 800, E4, 'Scotch Game', 'w', 'e4 e5 Nf3 Nc6 d4',
+  'White opens the center right away. The pieces come out quickly and much of Black’s theory never appears.',
+  ['Mieses: Nxc6 and e5, gaining space', 'Be3 and c3 against …Bc5', 'Scotch Gambit with Bc4'],
+  'The queen on d4 is easily attacked. Develop first, move her later.',
+  ['Vladimir Barsky: The Scotch Game for White (2009)'],
+  [('The Scotch Game – Chess Openings Explained', Y + 'Y-c3WDEIQvw'), ('How to Play the Scotch Game', Y + '5WrAZ5B5pm8')])
+c('vienna', 800, E4, 'Vienna Game', 'w', 'e4 e5 Nc3',
+  'The knight covers e4 and the f-pawn stays free. White can play f4 as in the King’s Gambit, but better prepared.',
+  ['Bc4 and d3 with a calm set-up, the main line of this course', 'g3 and Bg2 for a positional game', 'f4 against …Nf6: see the course Vienna Gambit'],
+  'After 2…Nf6 3.f4, taking with 3…exf4? is bad because of 4.e5. The right move is 3…d5!',
+  ['Gary Lane: The Vienna Game (2000)'],
+  [('The Vienna Game', Y + '6QQ5sw-SgNw'), ('The Vienna Game Opening (GM Gustafsson)', Y + 'Y0Rw1FPCp98')])
+c('kg', 1000, E4, 'King’s Gambit', 'w', 'e4 e5 f4',
+  'White gives the f-pawn for the center and the open f-file. The white king gets a little draughty too.',
+  ['Nf3 stops …Qh4+', 'Bc4 and O-O with pressure on f7', 'd4 and Bxf4 to win the pawn back'],
+  'Without 3.Nf3 Black has 3…Qh4+. After 4.Kf1 White needs to know what they are doing.',
+  ['John Shaw: The King’s Gambit (2013)'],
+  [('Chess Openings Explained: the King’s Gambit', Y + 'Qm4W2Xymn4Q'), ('Learn the King’s Gambit', Y + 'qQMNs1Zu3QU')])
+c('fourkn', 600, E4, 'Four Knights Game', 'w', 'e4 e5 Nf3 Nc6 Nc3 Nf6',
+  'Both sides bring out the knights first. Solid and easy to learn, with a few venomous side lines.',
+  ['Spanish: Bb5', 'Scotch: d4', 'Quiet: g3 and Bg2'],
+  'After 4.Bc4? Black has the strong 4…Nxe4!, because 5.Nxe4 d5 wins the piece back.',
+  [],
+  [('Four Knights Game – Chess Openings Explained', Y + '432VtltHVaA')])
+c('bishop', 700, E4, 'Bishop’s Opening', 'w', 'e4 e5 Bc4',
+  'White develops the bishop before the knight and so avoids the Petrov. It often turns into an Italian.',
+  ['d3, Nf3 and c3, reaching the Giuoco Pianissimo', 'f4 at the right moment'],
+  'The Scholar’s Mate with Qh5 only works against careless opponents.',
+  [],
+  [('Bishop’s Opening Explained in 15 Minutes', Y + 'CmZKgWY--L8')])
+c('centre', 800, E4, 'Center Game', 'w', 'e4 e5 d4 exd4',
+  'White opens the center at once and takes back with the queen. She goes to e3, and White castles long.',
+  ['Qxd4, Qe3, Nc3, Bd2 and O-O-O', 'A pawn storm on the kingside', 'For the gambit 3.c3 see the course Danish Gambit'],
+  'The queen comes out early. Black develops with …Nc6 and gains time.',
+  [],
+  [], via=['Qxd4'])
+c('ponziani', 1000, E4, 'Ponziani Opening', 'w', 'e4 e5 Nf3 Nc6 c3',
+  'White prepares d4 directly. The price is that the b1 knight loses its best square.',
+  ['d4 and d5, gaining space', 'Qa4 against …d5'],
+  'With 3…d5 or 3…Nf6 Black is equal.',
+  [],
+  [('A Beginner Lesson in the Ponziani Opening (Eric Rosen)', Y + 'tqZLFyZbfDk')])
+c('opensic', 1400, E4, 'Against the Sicilian: Open lines', 'w', 'e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3',
+  'White trades a center pawn for the c-pawn and gets a lead in development and an attack.',
+  ['English Attack: Be3, f3, Qd2, O-O-O, g4', 'Bg5 and f4 with direct pressure', 'Quiet: Be2 and O-O'],
+  'Tempo counts. With castling on opposite sides, the slower player gets mated first.',
+  ['John Nunn, Joe Gallagher: Beating the Sicilian 3 (1995)'],
+  [('Najdorf with the Classical Variation', Y + '80vDy7-KDUU'), ('Sicilian Defense: ALL Variations in 15 Minutes', Y + '2miolLK8DiI')])
+c('alapin', 1000, E4, 'Against the Sicilian: Alapin (2.c3)', 'w', 'e4 c5 c3',
+  'White wants a full center with d4. This saves a great deal of theory.',
+  ['d4, and after …cxd4 recapture with cxd4', 'Play with or against the isolated d-pawn'],
+  'After 2…d5 3.exd5 Qxd5 White cannot hit the queen with Nc3: the square is taken by a pawn.',
+  ['Evgeny Sveshnikov: The Complete c3 Sicilian (2010)'],
+  [('The Alapin – Sicilian Defense Theory (Hanging Pawns)', Y + 'VGP0qWscORM')])
+c('closedsic', 1000, E4, 'Against the Sicilian: Closed', 'w', 'e4 c5 Nc3',
+  'White keeps the center closed, puts the bishop on g2 and prepares a slow attack on the king.',
+  ['g3, Bg2, d3 and Be3', 'f4 and Nf3, then f5 or g4', 'Qd2 and Bh6 to trade the bishop on g7'],
+  'Black is quick on the queenside with …b5–b4.',
+  [],
+  [], via=['Nc6 g3', 'd6 g3', 'e6 g3', 'g6 g3', 'a6 g3'])
+c('grandprix', 1000, E4, 'Against the Sicilian: Grand Prix Attack', 'w', 'e4 c5 Nc3',
+  'White plays f4 early and aims everything at the black king. The plan is easy to remember and dangerous at club level.',
+  ['f4, Nf3 and Bb5 or Bc4', 'O-O, d3, Qe1–h4', 'f5 to open lines, even as a pawn sacrifice'],
+  'Against …e6 the bishop on c4 runs into …d5. Then Bb5 is the better square.',
+  [],
+  [('How to Win with the Grand Prix Attack', Y + 'o3NPgdOSGck'), ('How to Play the Grand Prix Attack (Eric Rosen)', Y + 'lj930-Mz7tc')],
+  via=['Nc6 f4', 'd6 f4', 'e6 f4', 'g6 f4', 'a6 f4'])
+c('morra', 1200, E4, 'Against the Sicilian: Smith-Morra Gambit', 'w', 'e4 c5 d4 cxd4 c3',
+  'White gives a pawn for two open files and fast development.',
+  ['Nxc3, Nf3, Bc4, O-O, Qe2, Rd1', 'Pressure on the c- and d-files, sacrifices on e6 or d5'],
+  'Black can decline with 3…Nf6 or 3…d5 and steer into Alapin positions.',
+  [],
+  [('Smith-Morra Gambit: Interesting Ideas & Plans', Y + 'YY2SiQkvbAE')])
+c('vfrench', 1000, E4, 'Against the French', 'w', 'e4 e6 d4 d5',
+  'White has more space. The key decision comes on move three: Nc3, Nd2, e5 or the exchange.',
+  ['e5 with the chain d4–e5 and play on the kingside', 'Nc3 with a sharp fight', 'Nd2 to avoid the pin with …Bb4'],
+  'A bishop on d3 must not cut the queen off from d4: …Qb6 and …cxd4 may win a pawn.',
+  [],
+  [('Secret Weapon for White Against the French', Y + 'xd5rR7tCEuI')])
+c('vcaro', 1000, E4, 'Against the Caro-Kann', 'w', 'e4 c6 d4 d5',
+  'Black is solid but passive. White uses the extra space or opens the game with c4.',
+  ['Advance: e5, Nf3, Be2, O-O', 'Panov: exd5 cxd5 c4', 'Main line: Nc3 dxe4 Nxe4'],
+  'In the Advance the bishop on f5 stands well. Challenge it with h4, or with Nf3 and Be2.',
+  [],
+  [('Two Knights Variation Against the Caro-Kann', Y + '9E9eDY1jNOs')])
+
+c('e5black', 400, E4B, 'Open Games: 1…e5', 'b', 'e4 e5',
+  'Black claims an equal share of the center. Classical, instructive and sound at every level.',
+  ['…Nc6, …Nf6, …Bc5 or …Be7, castle short', 'The …d5 break usually solves Black’s problems'],
+  'Against 2.Qh5 stay calm: 2…Nc6, then 3.Bc4 g6! and there is no mate on f7.',
+  [],
+  [('1…e5 Repertoire for Black (Hanging Pawns)', Y + 'GTo-FC9guYY')])
+c('berlin', 1600, E4B, 'Against the Ruy Lopez: Berlin', 'b', 'e4 e5 Nf3 Nc6 Bb5 Nf6',
+  'Black hits e4 at once. The Berlin endgame without queens is tough and very hard to crack.',
+  ['Berlin endgame: king on e8 or c8, bishop pair', 'Against d3: …Bc5 and …d6'],
+  'After 4.O-O Nxe4 5.Re1 Nd6 all is well, but do not cling to the extra pawn.',
+  [],
+  [('Ruy Lopez – Berlin Defense (Hanging Pawns)', Y + 'eM1yKnw2g2w'), ('The Berlin explained by GM Sam Shankland', Y + 'B-R74qvIUWU')])
+c('morphy', 1400, E4B, 'Against the Ruy Lopez: Morphy Defense', 'b', 'e4 e5 Nf3 Nc6 Bb5 a6',
+  '…a6 asks the bishop a question. Black gets room with …b5 and can choose the Marshall Attack later.',
+  ['Closed: …Be7, …b5, …d6, …O-O, …Na5 and …c5', 'Marshall: …d5! gives a pawn for an attack', 'Open: …Nxe4'],
+  'After 5…b5 6.Bb3 White often threatens a4. Keep an eye on the b-pawn.',
+  [],
+  [('Ruy Lopez – Morphy Defense (IM Ostrovskiy)', Y + 'X1tFgq8el-E')])
+c('petrov', 1200, E4B, 'Petrov Defense', 'b', 'e4 e5 Nf3 Nf6',
+  'Instead of guarding e5 Black attacks e4. Symmetrical and very solid.',
+  ['After 3.Nxe5 d6 4.Nf3 Nxe4: …d5 and quick development', '…Re8 and pressure on the e-file'],
+  '3.Nxe5 Nxe4? 4.Qe2 is unpleasant: after 4…Nf6?? 5.Nc6+ the queen is lost.',
+  ['Konstantin Sakaev: The Petroff – An Expert Repertoire for Black (2011)'],
+  [('Don’t Play Petrov’s Defence Until You Watch This', Y + '7BP75uQOIak'), ('Learn Petrov Defense in 7 minutes', Y + 'mSWRvLT0-Lo')])
+c('philidor', 1000, E4B, 'Philidor Defense', 'b', 'e4 e5 Nf3 d6',
+  'Firm and a little cramped. Black holds e5 and waits for the right moment to open up.',
+  ['Hanham: …Nd7, …Be7, …c6', '…exd4 and …g6 with pressure on d4'],
+  'f7 is sensitive: always check Bc4 and Ng5.',
+  ['Christian Bauer: The Philidor Files (2006)'],
+  [('Introduction to the Philidor Defense', Y + 'Q4bp4qlRqGg')])
+c('najdorf', 1900, E4B, 'Sicilian: Najdorf', 'b', 'e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6',
+  '…a6 takes b5 from White’s pieces and prepares …e5 or …b5. The most ambitious answer to 1.e4.',
+  ['…e5 with space and play against f5 and d5', '…b5, …Bb7, pressure on e4', 'The exchange sacrifice …Rxc3'],
+  'After …e5 the d5 square stays weak. Try to trade off a knight that lands there.',
+  ['Kiril Georgiev, Atanas Kolev: The Sharpest Sicilian (2007)'],
+  [('The Najdorf Sicilian explained by GM Anish Giri', Y + 'mcyquJNlj8E'), ('How to Play the Sicilian Najdorf', Y + 'JuLYgClRe-Q')])
+c('dragon', 1600, E4B, 'Sicilian: Dragon', 'b', 'e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6',
+  'The g7 bishop rakes down to b2. With opposite castling both sides race at the king.',
+  ['…Rc8 and …Ne5–c4', 'Exchange sacrifice on c3', '…h5 slows White’s pawns'],
+  'Trading the bishop with Bh6 is White’s main idea. After that the best defender is gone.',
+  ['Chris Ward: Winning with the Sicilian Dragon 2 (2001)'],
+  [('Sicilian Defense – Dragon Variation', Y + 'esbm4nL5G-A')])
+c('accdragon', 1500, E4B, 'Sicilian: Accelerated Dragon', 'b', 'e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6',
+  'Black saves …d6 and can often play …d5 in one go. White’s best reply is the Maroczy Bind with c4.',
+  ['A quick …d5', 'Against the Maroczy: trade pieces, then …a5 and …f5'],
+  'After Bc4 move order matters: …O-O before …Na5 and …d6 is precise.',
+  ['John Donaldson, Jeremy Silman: Accelerated Dragons (1998)'],
+  [('Accelerated Dragon (GM Seirawan)', Y + '13Y4QR_-Upc'), ('Hyperaccelerated Dragon – Theory', Y + 'TfEVReirrtI')])
+c('svesh', 1900, E4B, 'Sicilian: Sveshnikov', 'b', 'e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 Nf6 Nc3',
+  'With …e5 Black drives the knight away and accepts a hole on d5 in return for active pieces.',
+  ['…a6, …b5 and …f5', 'Bishop pair and pressure on the g-file'],
+  'The knight on a3 is on the rim. White wants to bring it via c2 to e3 and clamp d5.',
+  ['Vassilios Kotronias: The Sicilian Sveshnikov, Grandmaster Repertoire 18 (2014)'],
+  [('Sveshnikov Variation – Theory (Hanging Pawns)', Y + 'vM5KUWXPkbo')])
+c('taimanov', 1700, E4B, 'Sicilian: Taimanov', 'b', 'e4 c5 Nf3 e6',
+  'A flexible set-up with a small center on e6 and d6 or a6. Black reveals the plan late.',
+  ['…a6, …Qc7, …b5', 'Hedgehog: a6, b6, d6, e6 with …d5 or …b5 at the right moment'],
+  'Nb5 with an eye on d6 and c7 is common. Plan …a6 in time.',
+  ['A. Delchev, S. Semkov: The Most Flexible Sicilian (2014)'],
+  [('Taimanov Sicilian – Basics, Strategy, Theory', Y + 'urpEN-6XDoY')], via=['d4 cxd4 Nxd4 Nc6'])
+c('antisic', 1300, E4B, 'Sicilian: against the side lines', 'b', 'e4 c5',
+  'Many opponents avoid the open lines. With clear answers to the Alapin, Morra, Grand Prix and Bb5, Black is fine.',
+  ['Against 2.c3: …Nf6 or …d5', 'Against the Grand Prix: …g6, …Bg7, …e6', 'Against Bb5+: …Bd7'],
+  'In the Morra do not underestimate Bc4 and Qe2 followed by Rd1.',
+  [],
+  [('Anti-Sicilians for Black: the Alapin (GM King)', Y + 'VR4jobxCXuw')])
+c('french', 1000, E4B, 'French Defense', 'b', 'e4 e6',
+  'Black sets up …d5 and attacks the white center with …c5 and …f6. The c8 bishop is the problem child.',
+  ['…c5 and …Qb6 against d4', '…f6 against the spearhead on e5', '…b6 and …Ba6 trades the bad bishop'],
+  'The bishop sacrifice on h7 (Bxh7+, Ng5+, Qh5) is in the air once the f6 knight is gone.',
+  ['John Watson: Play the French, 4th edition (2012)', 'Viktor Moskalenko: The Even More Flexible French (2015)'],
+  [('How to Play the French Defense', Y + 'LxfeZTg-vF8'), ('The French Defense Explained', Y + 'rNnx4Y5c6wU'), ('French Defense (playlist)', P + 'PL9plvGjsxRk-2eY-t8ANw_eABB0Hk4-KO')])
+c('caro', 900, E4B, 'Caro-Kann Defense', 'b', 'e4 c6',
+  'Like the French, but the c8 bishop gets out before …e6. A very sturdy pawn structure.',
+  ['…Bf5 or …Bg4, then …e6', '…c5 against the Advance', 'Endgames are often pleasant'],
+  'In the main line with h4 the bishop on g6 needs an escape square: …h6.',
+  ['Lars Schandorff: The Caro-Kann, Grandmaster Repertoire 7 (2010)', 'Jovanka Houska: Opening Repertoire – The Caro-Kann (2015)'],
+  [('Introduction to the Caro-Kann Defense', Y + '67gr8tQwGrI'), ('Caro-Kann Opening Theory (playlist)', P + 'PLssNbVBYrGcBZfLbeAU7d8llHf2jxBEl7')])
+c('scandi', 600, E4B, 'Scandinavian Defense', 'b', 'e4 d5',
+  'Black opens the center at once. Easy to learn, because White can hardly avoid it.',
+  ['…Qa5 or …Qd6, …c6, …Bf5, …e6', '…Nf6 with quick piece play'],
+  'The queen is out early. Avoid losing time to Bd2 and Nd5.',
+  ['Christian Bauer: Play the Scandinavian (2010)'],
+  [('Mastering the Scandinavian Defense', Y + 'iIN3ZyLk6kg'), ('GM Kramnik about the Scandinavian', Y + '62YtWGl8HvM')])
+c('alekhine', 1400, E4B, 'Alekhine Defense', 'b', 'e4 Nf6',
+  'Black lures the white pawns forward and then attacks them.',
+  ['…d6 and …Bg4 with pressure on d4', '…g6 and …Bg7'],
+  'Against the Four Pawns Attack tempo is everything. Too slow means getting crushed.',
+  ['Timothy Taylor: Alekhine Alert! (2010)'],
+  [('Chess Openings: Alekhine Defense', Y + 'G0ctAe7bGzs')])
+c('pirc', 1500, E4B, 'Pirc Defense', 'b', 'e4 d6 d4 Nf6 Nc3 g6',
+  'White may take the center. Black strikes at it later with …c5 or …e5.',
+  ['…Bg7, …O-O, then …c5 or …e5', '…c6 and …b5 against long castling'],
+  'Against Be3, Qd2 and Bh6 do not castle too early.',
+  ['James Vigus: The Pirc in Black and White (2007)'],
+  [('Pirc: Let White Take the Center, Then Strike Back', Y + 'Q_KxbGDotCs'), ('PIRC Defense: Introduction, Plans, Tactics', Y + '2R0Ws5yvFJs')])
+c('modern', 1600, E4B, 'Modern Defense', 'b', 'e4 g6',
+  'The bishop goes to g7 at once and the knight waits. Very flexible, but Black has to know when to strike.',
+  ['…a6, …b5, …Bb7 (Tiger’s Modern)', '…c5 against d4', '…d5 in the Gurgenidze System'],
+  'Bc4 and Qf3 aim at f7. Play …e6 in time.',
+  ['Tiger Hillarp Persson: Tiger’s Modern (2005)'],
+  [('Modern Defense – Ideas, Principles, Variations', Y + 'slNeLTit2J8')])
+c('odd', 1400, E4B, 'Nimzowitsch Defense (1…Nc6)', 'b', 'e4 Nc6',
+  'Black presses the center with pieces and takes the opponent out of book early.',
+  ['…d5 and …Bg4', '…e5, reaching the open games'],
+  'Black has less space: White’s d5 comes with tempo.',
+  [],
+  [('Nimzowitsch Defense for Black', Y + 'i3SZlCXYjkg')])
+
+c('qgdw', 800, D4, 'Queen’s Gambit against 2…e6', 'w', 'd4 d5 c4 e6',
+  'White presses d5 with c4. It is no real sacrifice, since Black can hardly keep the pawn.',
+  ['Exchange on d5 and the minority attack b4–b5', 'Bg5, e3, Rc1 with pressure on the c-file', 'e4 at the right moment'],
+  'After 4.Bg5 Nbd7 5.cxd5 exd5 the capture 6.Nxd5? loses a piece to 6…Nxd5! 7.Bxd8 Bb4+.',
+  ['Matthew Sadler: Queen’s Gambit Declined (2000)'],
+  [('How to Play the Queen’s Gambit', Y + 'pXMG4KCXo94'), ('Queen’s Gambit – Opening Theory (playlist)', P + 'PL9RQPxG_e-Ln7LKSgIniZQNV0gflmcK5K')])
+c('qgaw', 800, D4, 'Queen’s Gambit: accepted', 'w', 'd4 d5 c4 dxc4',
+  'Black gives up the center and wants to attack it with …c5. White wins the pawn back with e3 or e4.',
+  ['e3, Bxc4, O-O, Qe2 and e4', 'e4 at once with a big center'],
+  'Black cannot hold c4: 3.e3 b5? 4.a4 c6? 5.axb5 cxb5? 6.Qf3 hits a8.',
+  [],
+  [('Every Queen’s Gambit Player Must Know These 9 Ideas', Y + 'ONB_yxkpAws')])
+c('slavw', 1000, D4, 'Queen’s Gambit against the Slav', 'w', 'd4 d5 c4 c6',
+  'Black guards d5 without locking in the c8 bishop. White chooses between the main line, a quiet e3 and the exchange.',
+  ['a4 stops …b5', 'Ne5 and f3 with e4', 'Exchange on d5 with pressure on the c-file'],
+  'After …dxc4 Black threatens …b5. Win the pawn back in time.',
+  [],
+  [('Slav Defense Main Line – Guide for White', Y + 't2MqFWC8SYM')])
+c('catalan', 1800, D4, 'Catalan Opening', 'w', 'd4 Nf6 c4 e6 g3',
+  'The g2 bishop presses down the long diagonal on d5 and b7. Quiet, lasting pressure.',
+  ['Qc2 or Qa4 wins c4 back', 'e4 opens the center', 'Pressure on the c-file'],
+  'Black often takes on c4 and plays …b5. Ne5 or a4 are the typical answers.',
+  ['Boris Avrukh: 1.d4, Grandmaster Repertoire 1 (2008)'],
+  [('Learn the Catalan Opening in 10 minutes', Y + '6zfgCP633io'), ('How to Play the Catalan: The Fundamentals', Y + 'cp754wAj5QA')])
+c('london', 400, D4, 'London System', 'w', 'd4 d5 Bf4',
+  'One firm set-up against almost everything: d4, Bf4, e3, Nf3, c3, Bd3. Little theory, clear plans.',
+  ['Ne5 and f4 with a king attack', 'e4 after preparation', 'h4–h5 against …g6'],
+  '…c5 and …Qb6 attack b2. Qb3 is usually the right answer.',
+  ['Vlatko Kovačević, Sverre Johnsen: Win with the London System (2005)'],
+  [('How to Play the London System', Y + 'nqzB_iz14qo'), ('London System (playlist, S. Jones)', P + 'PL2A81DE3CC341D860')])
+c('colle', 600, D4, 'Colle System', 'w', 'd4 d5 Nf3 Nf6 e3',
+  'A modest set-up with one aim: push e4 and attack h7.',
+  ['Bd3, c3, Nbd2, O-O, e4', 'Zukertort: b3, Bb2, Ne5'],
+  'Against …Bf5 or …Bg4 the bishop on d3 does little. Prefer c4 then.',
+  ['Richard Palliser: Starting Out – The Colle (2007)'],
+  [('Colle System (Colle-Koltanowski)', Y + 'IjDs1qLm-DM')])
+c('tromp', 1200, D4, 'Trompowsky Attack', 'w', 'd4 Nf6 Bg5',
+  'White avoids nearly all Indian theory and threatens to double Black’s pawns.',
+  ['Bxf6 and play against the doubled pawns', 'After …Ne4: Bf4 and f3'],
+  '…c5 and …Qb6 attack b2.',
+  ['Peter Wells: Winning with the Trompowsky (2003)'],
+  [('The Trompowsky Attack (GothamChess)', Y + '79-toxo-ebU')])
+c('veresov', 1100, D4, 'Jobava London', 'w', 'd4 d5 Nc3',
+  'White develops the knight before c4 and aims for e4 or Nb5.',
+  ['Bf4 and Nb5 against c7', 'e3, f3 and g4 with an attack', 'Bg5 instead: see the course Veresov Attack'],
+  'The c-pawn is blocked. Without e4 White often lacks a pawn break.',
+  [],
+  [('Basics of Jobava London (Daniel Naroditsky)', Y + 'pzAJJEysViA')], via=['Nf6 Bf4'])
+c('bdg', 900, D4, 'Blackmar-Diemer Gambit', 'w', 'd4 d5 e4',
+  'A pawn for time and open lines. Dangerous in quick games, objectively not quite enough.',
+  ['Nc3, f3, Nxf3, Bd3, Qe1–h4'],
+  'After calm development and …e6 or …c6 Black is better.',
+  ['Christoph Scheerer: The Blackmar-Diemer Gambit (2011)'],
+  [('Chess Openings: Blackmar-Diemer Gambit', Y + 'BakZpcj_Yek')], via=['dxe4 Nc3 Nf6 f3 exf3 Nxf3'])
+c('vkid', 1200, D4, 'Against the King’s Indian', 'w', 'd4 Nf6 c4 g6 Nc3 Bg7',
+  'White takes the full center and plays for c5 on the queenside.',
+  ['Classical: e4, Nf3, Be2, O-O', 'Sämisch: f3, Be3, Qd2', 'Fianchetto: g3'],
+  'After …f5–f4 the attack on the white king rolls. Have f3 and Nf2 ready in time.',
+  [],
+  [('The King’s Indian Is Actually Easy (Black’s view)', Y + 'dM2AKqzRM84')])
+c('vgrun', 1500, D4, 'Against the Grünfeld', 'w', 'd4 Nf6 c4 g6 Nc3 d5',
+  'White gets a big pawn center and has to hold it against piece pressure.',
+  ['Exchange: cxd5, e4, bxc3', 'Russian: Nf3 and Qb3', 'Bf4 with pressure on c7'],
+  'The center is strong as long as it can move. Prepare d5.',
+  [],
+  [('Exchange Variation of the Grünfeld', Y + 'C1EbPsdB4FM')])
+c('vnimzo', 1500, D4, 'Against the Nimzo-Indian', 'w', 'd4 Nf6 c4 e6 Nc3 Bb4',
+  'Black pins the knight and fights for e4. White usually gets the bishop pair.',
+  ['Rubinstein: e3, Bd3, Nge2 or Nf3', 'Classical: Qc2 avoids doubled pawns', 'Sämisch: a3, f3, e4'],
+  'Doubled pawns on c3 and c4 are a weakness and a center at once. Do not let the position close.',
+  [],
+  [('The f3 Nimzo-Indian, Part 1 (NM Denby)', Y + 'SyQt5MMK7Ag')])
+
+c('qgd', 800, D4B, 'Queen’s Gambit Declined', 'b', 'd4 d5 c4 e6',
+  'The classical answer. Black holds d5 and frees the position later with …c5 or …dxc4 and …e5.',
+  ['…Be7, …O-O, …Nbd7, …c6', 'Lasker: …Ne4 trades pieces', 'Tartakower: …b6 and …Bb7'],
+  'The c8 bishop needs a plan: …b6, or …dxc4 with …e5.',
+  ['Matthew Sadler: Queen’s Gambit Declined (2000)'],
+  [('How to Play the Queen’s Gambit Declined', Y + 'eEIeNBIHcsw'), ('QGD explained by GM Alex Colovic', Y + '4FkLzafa8YY')])
+c('qga', 1100, D4B, 'Queen’s Gambit Accepted', 'b', 'd4 d5 c4 dxc4',
+  'Black takes and develops while White wins the pawn back. Then comes …c5.',
+  ['…Nf6, …e6, …c5, …a6 and …b5', 'Play against the isolated pawn on d4'],
+  'Do not cling to the pawn on c4.',
+  ['A. Delchev, S. Semkov: Understanding the Queen’s Gambit Accepted (2015)'],
+  [('Queen’s Gambit Accepted: Mainlines with 3.Nf3', Y + 'xCTnlxo-zRQ')])
+c('slav', 1100, D4B, 'Slav Defense', 'b', 'd4 d5 c4 c6',
+  '…c6 guards d5 and leaves the c8 bishop free. Firm and relaxed.',
+  ['…dxc4 and …Bf5', '…a6 (Chebanenko)', '…e6 turns into the Semi-Slav'],
+  'If …Bf5 comes too early, cxd5 and Qb3 put pressure on b7.',
+  ['Matthew Sadler: The Slav (1997)'],
+  [('Mastering the Slav Defense', Y + 'kE3rUYZwaAc'), ('Introduction to the Slav Defense', Y + '9RXEvHZmbZU')])
+c('semislav', 1700, D4B, 'Semi-Slav Defense', 'b', 'd4 d5 c4 c6 Nf3 Nf6 Nc3 e6',
+  'The triangle c6–d5–e6 with the threat of …dxc4 and …b5. It leads to some of the sharpest lines there are.',
+  ['Meran: …dxc4, …b5, …Bb7, …c5', 'Botvinnik: …dxc4 and …b5 against Bg5', 'Moscow: …h6'],
+  'Without …c5 the bishop on b7 stays buried.',
+  ['David Vigorito: Play the Semi-Slav (2008)'],
+  [('The Semi-Slav explained by GM Sam Shankland', Y + 'qsW7p_keqyA'), ('The Complete Semi-Slav Part 1: Meran', Y + 'g1Uh3S-pPaA')])
+c('tarrasch', 1300, D4B, 'Tarrasch Defense', 'b', 'd4 d5 c4 e6 Nc3 c5',
+  'Black accepts an isolated pawn on d5 and gets free piece play for it.',
+  ['…Nf6, …Be7, …O-O, …Bg4 or …Re8', 'The …d4 push'],
+  'In endgames the isolated pawn becomes a burden. Keep pieces on the board.',
+  ['J. Aagaard, N. Ntirlis: The Tarrasch Defence, Grandmaster Repertoire 10 (2011)'],
+  [('Tarrasch Defense Opening Theory', Y + 'esjT83wWr78')])
+c('nimzo', 1600, D4B, 'Nimzo-Indian Defense', 'b', 'd4 Nf6 c4 e6 Nc3 Bb4',
+  'Black pins the c3 knight and stops e4. Positionally demanding and sound at every level.',
+  ['Create doubled pawns and blockade them: …d6, …e5, …c5', '…b6 and …Bb7 to control e4', 'Classical play with …d5 and …c5'],
+  'White’s bishop pair gets strong as soon as the position opens.',
+  ['John Emms: The Nimzo-Indian Move by Move (2011)', 'Michael Roiz: The Nimzo-Indian Defence (2017)'],
+  [('Nimzo-Indian, Classical Variation', Y + '3SzZnyyWpIA'), ('Beginners Guide to the Nimzo Indian', Y + 'ZHkBgGjzC7I')])
+c('qid', 1700, D4B, 'Queen’s Indian Defense', 'b', 'd4 Nf6 c4 e6 Nf3',
+  'White avoids the Nimzo-Indian. Black controls e4 with …b6 and …Bb7.',
+  ['…Ba6 against g3', '…Be7, …O-O, …Ne4', '…Bb4+ instead: see the course Bogo-Indian Defense'],
+  'White’s d5 push can shut the b7 bishop out.',
+  ['Jacob Aagaard: Queen’s Indian Defence (2002)'],
+  [('Queen’s Indian Defense Main Line', Y + '1cdvhAziDTg')], via=['b6'])
+c('kid', 1400, D4B, 'King’s Indian Defense', 'b', 'd4 Nf6 c4 g6 Nc3 Bg7 e4 d6',
+  'Black leaves the center to White and hits back with …e5. Then the attack on the kingside begins.',
+  ['…e5, …Nc6–e7, …f5, …f4, …g5', '…c5 with Benoni structures', '…Na6–c5'],
+  'White is faster on the queenside if Black hesitates.',
+  ['Joe Gallagher: Play the King’s Indian (2004)', 'Vassilios Kotronias: Kotronias on the King’s Indian (2013)'],
+  [('KID: Introduction, Middlegame Ideas & Tactics', Y + 'u2vc9OQy6FQ'), ('King’s Indian – Main Line (NM Heisman)', Y + 'gXIuwWpH1bI')])
+c('grunfeld', 1900, D4B, 'Grünfeld Defense', 'b', 'd4 Nf6 c4 g6 Nc3 d5',
+  'Black lets White build a big center and bombards it with …c5, …Nc6, …Bg4 and the g7 bishop.',
+  ['…c5 and …cxd4 with pressure on d4', '…Qa5 and …Rc8', 'Queenside majority in the endgame'],
+  'If the d-pawn becomes passed, blockade it early.',
+  ['Jonathan Rowson: Understanding the Grünfeld (1999)', 'A. Delchev, E. Agrest: The Safest Grünfeld (2011)'],
+  [('The Grünfeld Defence – Chess Openings Explained', Y + 'pHBHoXrbXhg'), ('Basics of Grunfeld Defense', Y + 'h783fD-M2fw'), ('Grünfeld Repertoire for Black', Y + 'WX6RVHYn4cc')])
+c('benoni', 1800, D4B, 'Modern Benoni', 'b', 'd4 Nf6 c4 c5 d5 e6',
+  'An unbalanced pawn structure: Black has the queenside majority, White the center.',
+  ['…a6 and …b5', '…Re8 with pressure on e4', '…Na6–c7 or …Nbd7'],
+  'White’s e5 push is the main danger. Watch the e-file.',
+  ['Marian Petrov: The Modern Benoni, Grandmaster Repertoire 12 (2013)'],
+  [('A Detailed Guide to the Modern Benoni', Y + '9dokTA8p8tM'), ('Modern Benoni, Part 1 – Chess Openings Explained', Y + 'R3sT1d_npnQ')])
+c('benko', 1400, D4B, 'Benko Gambit', 'b', 'd4 Nf6 c4 c5 d5 b5',
+  'A pawn for lasting pressure on the open a- and b-files. Pleasant even in the endgame.',
+  ['…a6, …Bxa6, …g6, …Bg7, …O-O', 'Rooks to a8 and b8', '…Qa5 and …c4'],
+  'Do not look for a quick mate. The pressure works in the long run.',
+  ['Jan Pinski: The Benko Gambit (2005)'],
+  [('Introduction to the Benko Gambit', Y + 'i8OKaEfdCBE'), ('Benko Gambit (playlist, Kingscrusher)', P + 'PLF6A3187B7A13D8CF')])
+c('dutch', 1400, D4B, 'Dutch Defense', 'b', 'd4 f5',
+  'Black fights for e4 with the f-pawn and plays for a king attack.',
+  ['Stonewall: d5, e6, f5, c6', 'Leningrad: …g6, …Bg7, …d6, …Qe8', 'Classical: …e6, …Be7, …d6'],
+  'The e8–h5 diagonal is open. Be ready for 2.Bg5, 2.e4 and 2.Nc3.',
+  ['Viktor Moskalenko: The Diamond Dutch (2014)'],
+  [('Learn the Leningrad Dutch Part 1', Y + 'oss1kuxKoQM'), ('Learn to Play the Stonewall Dutch', Y + '_YqiAoKVe7Y')])
+c('budapest', 1000, D4B, 'Budapest Gambit', 'b', 'd4 Nf6 c4 e5',
+  'Black gives a pawn for a moment, wins it back with …Ng4, …Nc6 and …Qe7, and plays freely.',
+  ['…Bb4+ or …Bc5', 'The rook lift …a5 and …Ra6–h6'],
+  'Trap: 4.Bf4 Nc6 5.Nf3 Bb4+ 6.Nbd2 Qe7 7.a3 Ngxe5! and now 8.axb4?? Nd3 is mate.',
+  ['Viktor Moskalenko: The Fabulous Budapest Gambit (2007)'],
+  [('The Budapest Gambit (Hanging Pawns)', Y + 'GHAYsm8FOh0')])
+c('oldindian', 1100, D4B, 'Old Indian Defense', 'b', 'd4 Nf6 c4 d6',
+  'More modest than the King’s Indian: the bishop goes to e7, and the king is safe.',
+  ['…e5, …Nbd7, …Be7, …c6, …O-O'],
+  'Black has little space. Aim to trade a piece.',
+  ['Cyrus Lakdawala: The Old Indian Move by Move (2015)'],
+  [('The Old Indian Defense – Plans, Structures, Variations', Y + 's1QszMatwVc')])
+c('vlondon', 800, D4B, 'Against the London and friends', 'b', 'd4 Nf6 Nf3',
+  'Systems without c4 are popular. With an early …c5 or …g6 Black equalises without effort.',
+  ['…c5 and …Qb6 against b2', '…d5 and …Bf5, symmetrical', '…g6, …Bg7, …d6'],
+  'Question the bishop on f4 with …Bd6 or …Nh5.',
+  [],
+  [('Want to Crush the London System?', Y + 'Nc8rzTIfFCw')])
+
+c('english', 1400, FL, 'English Opening', 'w', 'c4',
+  'White controls d5 from the side and decides later whether d4 follows.',
+  ['Nc3, g3, Bg2 with pressure on d5', 'Rb1 and b4–b5 on the queenside', 'Transpose to queen’s pawn games with d4'],
+  'Against …e5 White plays a Sicilian with an extra tempo, but there is no hurry.',
+  ['Mihail Marin: The English Opening, Grandmaster Repertoire 3 (2009)'],
+  [('The English Opening – Chess Openings Explained', Y + '_SE4lLEo2Rs'), ('Introduction to the English Opening', Y + '3aedSwUI9UU')])
+c('venglish', 1100, FL, 'Against the English', 'b', 'c4 e5',
+  'Black takes space in the center and plays a Sicilian with colours reversed.',
+  ['…Nf6, …d5, …Nxd5, …Nb6', '…Bb4 against Nc3', '…f5 with a king attack'],
+  'The g2 bishop bites on b7. Do not delay …Rb8 or …a5 too long.',
+  [],
+  [('A Simple System to Beat the English', Y + 'N74FM5kG-PA')])
+c('reti', 1600, FL, 'Réti Opening', 'w', 'Nf3',
+  'The most flexible first move. White waits and can still turn into almost anything.',
+  ['c4 against …d5', 'g3, Bg2 and O-O with pressure along the long diagonal'],
+  'Know your move orders: Black may steer into systems you wanted to avoid.',
+  ['Nigel Davies: The Dynamic Réti (2004)'],
+  [('Réti Opening: Ideas, Theory, Structures', Y + 'eStsxnEzvI4')])
+c('bird', 1000, FL, 'Bird Opening', 'w', 'f4',
+  'A Dutch with an extra tempo. White controls e5 and plays on the kingside.',
+  ['Nf3, e3, Be2, O-O, Qe1–h4', 'Leningrad: g3 and Bg2'],
+  '1…e5 (From’s Gambit) is dangerous: 2.fxe5 d6 3.exd6 Bxd6 threatens …Qh4+.',
+  ['Timothy Taylor: Bird’s Opening (2005)'],
+  [('Bird Opening: Ideas, Structures, Theory', Y + 'wtTk2pd1xlk')])
+c('larsen', 1100, FL, 'Nimzo-Larsen Attack', 'w', 'b3',
+  'The b2 bishop presses on e5 and g7. White waits to see what Black does in the center.',
+  ['e3 and Bb5 against …Nc6', 'f4 and Nf3 to control e5'],
+  'Black likes to take the whole center with …e5 and …d5. Attack it in time.',
+  ['B. Jacobs, J. Tait: Nimzo-Larsen Attack (2001)'],
+  [('Carlsen Teaches 1.b3', Y + 'hdzCCTjUoN8')])
+c('sokolski', 1000, FL, 'Sokolsky (1.b4)', 'w', 'b4',
+  '1.b4 takes space on the queenside and puts the bishop on b2. Unfamiliar to most opponents.',
+  ['Bb2, a3, e3, c4'],
+  '1…e5 2.Bb2 Bxb4 3.Bxe5 swaps the b-pawn for the e-pawn, but Black develops quickly.',
+  [],
+  [('Learn to Play the Polish / Orangutan / Sokolsky', Y + 'U1AnrPSqau8')])
+c('nc3', 1100, FL, 'Van Geet Opening (1.Nc3)', 'w', 'Nc3',
+  'Develops at once and holds the pawns back. It often continues e4 or d4 and reaches known positions.',
+  ['e4 against …d5 with quick play', 'd4 with Veresov ideas'],
+  '1…d5 2.e4 d4 chases the knight, but Nce2–g3 is fine.',
+  [],
+  [('This Rare Chess Opening is Underrated (1.Nc3)', Y + 'pogv0YLR7sc')])
+
+# --- Gambits and attacks with courses of their own
+def v(title, vid):
+    return title, Y + vid
+
+
+c('danish', 800, E4, 'Danish Gambit', 'w', 'e4 e5 d4 exd4 c3',
+  'White gives one or two pawns. In return the bishops on c4 and b2 rake the board towards the black king.',
+  ['…dxc3 Bc4 cxb2 Bxb2 with pressure on f7 and g7', 'Nf3, Nc3 and O-O as fast as possible', 'If Black declines, cxd4 gives a broad center'],
+  'Black’s best answer is to give the pawns back with …d5. Then the queens often come off and the game is level or a little better for Black.',
+  [],
+  [v('The Danish Gambit (GothamChess)', 'Nd7ZiSvdwN8'), v('The Dangerous Danish Gambit (Saint Louis Chess Club)', 'z-ntSyAXmTA'), v('How to Play the Danish Gambit (ChessCoach Andras)', 'WBAxtec_clo')],
+  via=['dxc3 Bc4 cxb2 Bxb2', 'dxc3 Bc4 cxb2 Bxb2 d5 Bxd5 Nf6 Bxf7+ Kxf7 Qxd8 Bb4+ Qd2'], after='centre')
+c('viennag', 900, E4, 'Vienna Gambit', 'w', 'e4 e5 Nc3',
+  'White plays f4 with the knight already on c3. After 2…Nf6 3.f4 the pawn cannot be taken in peace, because e5 hits the knight.',
+  ['e5 against …exf4', 'After 3…d5: fxe5 and pressure on the knight on e4', 'The open f-file with Nf3, Bc4 or d3'],
+  '3…d5! is the move to know. After 2…Nc6 3.f4 exf4 play 4.Nf3 first, so that Black cannot give a check on h4.',
+  ['Gary Lane: The Vienna Game (2000)'],
+  [v('The Vienna Gambit (GothamChess)', 'JVxENCPcCjU'), v('Learn the Vienna Gambit with Hikaru', 'PbteFFxkZIc')],
+  via=['Nf6 f4', 'Nc6 f4', 'd6 f4', 'Nf6 f4 exf4 e5 Ng8 Nf3 d6 d4', 'Nf6 f4 exf4 e5 Qe7 Qe2 Ng8 Nf3'], after='vienna')
+c('evans', 1000, E4, 'Evans Gambit', 'w', 'e4 e5 Nf3 Nc6 Bc4 Bc5 b4',
+  'White gives the b-pawn to win time: c3 hits the bishop, and d4 follows with a big center.',
+  ['c3, d4 and O-O', 'Qb3 against f7', 'Ba3 to stop Black from castling'],
+  'Black may return the pawn with …d5 or …d6 at a good moment. White needs activity, not material.',
+  ['Jan Pinski: Italian Game and Evans Gambit (2005)'],
+  [v('Learn the Evans and Nakhmanson Gambit (GothamChess)', 'fG52OQytDxc'), v('The Evans Gambit (agadmator)', 'CUQQ4dym5ZU')],
+  via=['Bxb4 c3'], after='italian')
+c('fried', 600, E4, 'Fried Liver and Knight Attack', 'w', 'e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5',
+  'Knight and bishop attack f7 together. If Black takes on d5 with the knight, White sacrifices on f7 and drags the king out.',
+  ['4…d5 5.exd5 Nxd5 6.Nxf7 Kxf7 7.Qf3+', 'Against 5…Na5: Bb5+ and keep the extra pawn', 'Against 4…Bc5: Bxf7+ with an extra pawn'],
+  'Good players answer 5…Na5. Then Black is a pawn down but leads in development, so White has to defend for a while.',
+  [],
+  [v('The Fried Liver Attack (GothamChess)', 'hLFSufXxtuI'), v('Chess Openings: Fried Liver Attack', '0ITi9Jc0J-o')],
+  via=['d5 exd5 Nxd5 Nxf7 Kxf7 Qf3+ Ke6 Nc3'], after='evans')
+c('scotchg', 1000, E4, 'Scotch Gambit', 'w', 'e4 e5 Nf3 Nc6 d4 exd4 Bc4',
+  'White leaves the pawn on d4 for the moment and develops at full speed.',
+  ['e5 against …Nf6', 'c3 to open more lines', 'O-O and Re1 with pressure on the e-file'],
+  'After 4…Nf6 5.e5 the answer 5…d5! is best. White continues with Bb5.',
+  ['Vladimir Barsky: The Scotch Game for White (2009)'],
+  [v('Learn the Scotch Gambit in 20 Minutes', 'QEYybZ8FYGE'), v('How To Play The Scotch Gambit (James Canty III)', '00hM8NR2B_g')], after='scotch')
+c('goring', 1200, E4, 'Göring Gambit', 'w', 'e4 e5 Nf3 Nc6 d4 exd4 c3',
+  'A cousin of the Danish with the knights already out. White usually gives only one pawn for quick development.',
+  ['…dxc3 Nxc3 and Bc4', 'Qb3 against f7', 'O-O and pressure in the center'],
+  'With 4…d5! Black opens the center and has an easy game.',
+  [],
+  [v('Learn to Play the Göring Gambit', 'P_djewuOlik'), v('Repertoire: Göring Gambit (William Graif)', '7aq-wYxeYjU')],
+  via=['dxc3 Nxc3'], after='scotchg')
+c('wingsic', 900, E4, 'Against the Sicilian: Wing Gambit', 'w', 'e4 c5 b4',
+  'White lures the c-pawn away with the b-pawn and then takes the center with d4.',
+  ['a3 to open the a-file', 'd4 with a free center', 'Bb2 or Bd3 against the king'],
+  'With 3…d5! Black hits back at once. Objectively Black is slightly better, so this is a weapon for quick games.',
+  [],
+  [v('Sicilian Wing Gambit (Hanging Pawns)', 'k1RzV1Czzhw'), v('The Wing Gambit against French and Sicilian (GothamChess)', 'LMBF4FGzDD4')],
+  via=['cxb4 a3'], after='morra')
+c('rosso', 1400, E4, 'Against the Sicilian: Rossolimo', 'w', 'e4 c5 Nf3 Nc6 Bb5',
+  'White avoids the open lines and often trades on c6 to give Black doubled pawns.',
+  ['O-O, Re1 and c3', 'Bxc6 followed by d3 and a slow plan', 'd4 when the center can be opened well'],
+  'The bishop pair can become strong for Black. Keep the position closed after Bxc6.',
+  [],
+  [v('Rossolimo Attack, part 1 (Saint Louis Chess Club)', 'sAUyCuRlDeg'), v('Sicilian Defense: Rossolimo Variation', 'VSDX0DZh-08')], after='wingsic')
+c('moscow', 1400, E4, 'Against the Sicilian: Moscow', 'w', 'e4 c5 Nf3 d6 Bb5+',
+  'A check that saves theory: White castles quickly and chooses the plan afterwards.',
+  ['O-O, Re1, c3 and d4', 'After 3…Bd7: Bxd7+ and c4 with a bind on d5'],
+  '3…Nd7 keeps the bishops and leads to a sharper game than 3…Bd7.',
+  [],
+  [v('Moscow Variation – Theory (Hanging Pawns)', 'vwQVr9bHmXk'), v('Sicilian Defense: Moscow Variation', 'HOqQ8ZcSlLY')], after='rosso')
+c('milner', 1200, E4, 'Against the French: Advance and Milner-Barry Gambit', 'w', 'e4 e6 d4 d5 e5 c5 c3',
+  'White gains space with e5. In the Milner-Barry Gambit the pawn on d4 is given up for fast development.',
+  ['Bd3, O-O and Nc3 after the pawn on d4 falls', 'Qg4 or Qe2 with play on the kingside', 'Keep the pawn on e5 well supported'],
+  'After 6.Bd3 cxd4 7.cxd4 Nxd4?? 8.Nxd4 Qxd4 9.Bb5+ wins the queen. So Black plays 7…Bd7 first and can then take on d4. Objectively Black is slightly better there, but the defense is not easy.',
+  [],
+  [v('Gambits like the Milner-Barry (Saint Louis Chess Club)', '8BZx6uxP0Pc'), v('The French Defense and the Milner-Barry Gambit', 'lc_xRxRJB5w')],
+  via=['Nc6 Nf3 Qb6 Bd3 cxd4 cxd4 Bd7 O-O Nxd4 Nxd4 Qxd4 Nc3'], after='vfrench')
+c('kia', 1100, E4, 'Against the French: King’s Indian Attack', 'w', 'e4 e6 d3',
+  'White sets up the pieces almost the same way every time and attacks on the kingside.',
+  ['Nd2, Ngf3, g3, Bg2, O-O', 'Re1 and e5 to gain space', 'h4, Nf1–h2–g4 towards the king'],
+  'Black gets play on the queenside. White should not wait too long with e5.',
+  [],
+  [v('Learn the King’s Indian Attack in 10 Minutes', '3orflWmplxE'), v('King’s Indian Attack: One Setup Against Every Defense', '8ePUoTRGjJ4')],
+  via=['d5 Nd2 Nf6 Ngf3 c5 g3', 'd5 Nd2 c5 Ngf3 Nc6 g3'], after='milner')
+c('fantasy', 1200, E4, 'Against the Caro-Kann: Fantasy Variation', 'w', 'e4 c6 d4 d5 f3',
+  'White supports the center with the f-pawn and wants to take back on e4 with a pawn.',
+  ['…dxe4 fxe4 with a broad center and an open f-file', 'Nf3, Bc4 and O-O', 'Against …e6: Nc3 and Be3'],
+  '3…dxe4 4.fxe4 e5! is critical. Do not grab on e5: 5.dxe5 allows …Qh4+.',
+  [],
+  [v('Caro-Kann: Fantasy Variation (Saint Louis Chess Club)', 'YVY6GtV4nsQ'), v('Caro-Kann, Fantasy Variation (Hanging Pawns)', 'Gq2JuVmvycY')],
+  via=['dxe4 fxe4 e5 Nf3'], after='vcaro')
+
+c('torre', 1000, D4, 'Torre Attack', 'w', 'd4 Nf6 Nf3',
+  'White brings the bishop to g5 before closing the center with e3. A solid system with clear plans.',
+  ['Bg5, e3, Nbd2, Bd3 and c3', 'Ne5 and f4 with an attack', 'e4 in one go when Black is slow'],
+  'The pawn on b2 is loose once the bishop has left. Think of it when …Qb6 comes.',
+  [],
+  [v('The Torre Attack: plans and structures (Hanging Pawns)', 'xbUgaJGb5Ps'), v('The Torre Attack: a complete repertoire', 'E1Vf3LPqt0k')],
+  via=['e6 Bg5', 'g6 Bg5', 'd5 Bg5'], after='tromp')
+c('stonewall', 700, D4, 'Stonewall Attack', 'w', 'd4 d5 e3',
+  'White builds a wall with pawns on c3, d4, e3 and f4, puts a knight on e5 and attacks the king.',
+  ['Bd3, f4, c3, Nf3–e5', 'Qf3 or Rf3–h3 against h7', 'Nbd2 and O-O before the attack'],
+  'The bishop on c1 is shut in, and e4 is a hole. Black does well to trade the bishop on d3.',
+  [],
+  [v('Learn the Stonewall Defense & Attack (GothamChess)', '4_brAnORWGw'), v('The Ultimate Tutorial to the Stonewall System', '59FiW19B2WM')],
+  via=['Nf6 Bd3 e6 f4', 'Nf6 Bd3 c5 c3 Nc6 f4', 'Nf6 Bd3 Nc6 f4', 'Nf6 Bd3 g6 f4'], after='colle')
+c('richter', 1100, D4, 'Veresov Attack', 'w', 'd4 d5 Nc3 Nf6 Bg5',
+  'White pins the knight and wants to push e4. The game leaves the usual 1.d4 paths at once.',
+  ['f3 or Qd3 to prepare e4', 'Bxf6 to double Black’s pawns', 'Castling long and a pawn storm'],
+  'The c-pawn is blocked. Without e4 White often lacks a pawn break.',
+  ['Nigel Davies: The Veresov (2003)'],
+  [v('The Richter-Veresov Attack: plans and variations (Hanging Pawns)', 'Q8vB7eWjDaY'), v('How to Play the Veresov Attack', 'P7SDwstnwUo')], after='veresov')
+
+c('traxler', 1100, E4B, 'Traxler Counterattack', 'b', 'e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 Bc5',
+  'Black ignores the attack on f7 and aims at f2 instead. One careless move by White, and the attack turns around.',
+  ['5.Nxf7 Bxf2+ and …Nxe4+', '…Qe7 and …Rf8 on the open file', '…d5 to bring out the last bishop'],
+  '5.Bxf7+ Ke7 followed by a calm retreat is the best reply. White then keeps an extra pawn.',
+  [],
+  [v('Traxler Counter-Attack (GothamChess)', 'v1jkj-HPLdw'), v('Chess Openings: Traxler Counter Attack', 'te4yVda5mhI')], after='e5black')
+c('stafford', 1000, E4B, 'Stafford Gambit', 'b', 'e4 e5 Nf3 Nf6 Nxe5 Nc6',
+  'Black gives a pawn for open lines and a whole set of traps around f2 and h2.',
+  ['…dxc6, …Bc5 and …Ng4', '…h5 and …Qd4 with threats', '…Bg4 when White grabs too much'],
+  'Objectively White is clearly better after calm moves such as d3 and Be2 or f3 and c3. Use it in quick games.',
+  [],
+  [v('A Beginner Lesson in the Stafford Gambit (Eric Rosen)', 'XkB4IVNaZWw'), v('Stafford Gambit: 13 Traps', 'O2tdxe_nl6w')],
+  via=['Nxc6 dxc6', 'Nxc6 dxc6 d3 Bc5 Bg5 Nxe4 Bxd8 Bxf2+ Ke2 Bg4#', 'Nxc6 dxc6 e5 Ne4 d3 Bc5 dxe4 Bxf2+ Ke2 Bg4+'], after='petrov')
+c('latvian', 900, E4B, 'Latvian Gambit', 'b', 'e4 e5 Nf3 f5',
+  'A King’s Gambit with colors reversed. Black goes for open lines from the second move.',
+  ['3.Nxe5 Qf6 and then …fxe4', '3.exf5 e4 to drive the knight away', '…d5 and quick development'],
+  'Objectively White is clearly better. The e8–h5 diagonal is weak, so watch out for Qh5+.',
+  [],
+  [v('Learn the Latvian Gambit in 10 Minutes', 'aw-yaJO48qQ'), v('Chess Openings: Latvian Gambit', '2flPdsk9uz4')],
+  via=['Nxe5 Qf6 d4 d6 Nc4 fxe4', 'Nxe5 Qf6 Nc4 fxe4', 'exf5 e4'], after='philidor')
+c('elephant', 800, E4B, 'Elephant Gambit', 'b', 'e4 e5 Nf3 d5',
+  'Black strikes in the center at once instead of defending e5.',
+  ['3.exd5 e4 to chase the knight', '…Nf6 and …Qxd5 to win the pawn back', 'Quick castling'],
+  'Objectively White is better after both 3.exd5 and 3.Nxe5. It works best as a surprise in quick games.',
+  [],
+  [v('Learn the Elephant Gambit', 'l3OvypYIL1A'), v('Learn to Play the Elephant Gambit!', 'W6aWEFLzJDQ')],
+  via=['exd5 e4'], after='latvian')
+c('falkbeer', 1100, E4B, 'Against the King’s Gambit: Falkbeer', 'b', 'e4 e5 f4 d5',
+  'Black does not take the pawn but strikes back in the center. The pawn on e4 cramps White.',
+  ['3.exd5 e4 and then …Nf6', '…Bc5 or …Bb4 with active pieces', '…O-O and …Re8 on the e-file'],
+  'White plays d3 to remove the pawn on e4. Black has to stay active then.',
+  ['John Shaw: The King’s Gambit (2013)'],
+  [v('Falkbeer Countergambit', '_zW3DLLlXQs'), v('King’s Gambit Declined: Falkbeer, plans and strategies', 'sKfwNPiFIhw')],
+  via=['exd5 e4 d3 Nf6'], after='elephant')
+c('schliemann', 1500, E4B, 'Against the Ruy Lopez: Schliemann (Jaenisch) Gambit', 'b', 'e4 e5 Nf3 Nc6 Bb5 f5',
+  'Black attacks e4 with the f-pawn on move three and gets an open f-file.',
+  ['4.Nc3 fxe4 5.Nxe4 Nf6 or …d5', '4.d3 fxe4 5.dxe4 Nf6 with healthy development', '…Bc5 and …O-O'],
+  'The king is a little open. Check every line for Qh5+ and for Nxe5.',
+  [],
+  [v('Ruy Lopez, Schliemann Defense (Hanging Pawns)', 'O47HSmvIkog'), v('The Jaenisch Gambit Explained (Arturs Neiksans)', 'Q3WTXWCy7Hk')], after='morphy')
+c('marshall', 1900, E4B, 'Against the Ruy Lopez: Marshall Attack', 'b', 'e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 O-O',
+  'Black gives the e-pawn for a lasting attack on the white king. One of the best studied gambits of all.',
+  ['8.c3 d5 9.exd5 Nxd5 10.Nxe5 Nxe5 11.Rxe5 c6', '…Bd6, …Qh4 and …Qh3', '…Bg4 or …Bf5 and …Rae8'],
+  'White can avoid it with 8.a4 or 8.h3 (Anti-Marshall). Black needs an answer to those as well.',
+  [],
+  [v('Marshall Attack (Saint Louis Chess Club)', '6aj8UKCoYUs'), v('Master the Marshall Attack (Hanging Pawns)', 'OzFVBBVHAZs')],
+  via=['c3 d5 exd5 Nxd5 Nxe5 Nxe5 Rxe5 c6'], after='schliemann')
+c('kan', 1600, E4B, 'Sicilian: Kan', 'b', 'e4 c5 Nf3 e6 d4 cxd4 Nxd4 a6',
+  'Black keeps b5 under control and leaves the pieces at home for a moment. Every set-up stays possible.',
+  ['…Qc7, …b5 and …Bb7', '…Nf6 and …d6', 'Hedgehog against c4: …b6, …d6, …Nbd7'],
+  'Black is behind in development. Against Bd3 and c4 the break …b5 or …d5 needs patience.',
+  [],
+  [v('Sicilian Kan (Hanging Pawns)', '9CxgfDX44Ug'), v('Sicilian Defense: Kan Variation', 'w40R3zBk6x4')], after='taimanov')
+c('schev', 1800, E4B, 'Sicilian: Scheveningen', 'b', 'e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 e6',
+  'The small center on d6 and e6 holds everything together. Black expands on the queenside.',
+  ['…a6, …Qc7 and …b5', '…Nc6, …Be7 and …O-O', 'The break …d5 when White attacks on the wing'],
+  'The Keres Attack 6.g4 is the most dangerous reply. Learn it first.',
+  [],
+  [v('Learn the Sicilian Scheveningen (Saint Louis Chess Club)', 'kmPf2mwFK2Y'), v('Scheveningen Variation – Theory (Hanging Pawns)', '8G9jKtm8Sds')], after='kan')
+c('classical', 1700, E4B, 'Sicilian: Classical', 'b', 'e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 Nc6',
+  'Both knights come out to their natural squares. Black keeps the choice between …e6, …e5 and …g6.',
+  ['Richter-Rauzer 6.Bg5: …e6, …a6 and …Bd7', 'Against 6.Bc4: …Qb6 or …e6', 'Against 6.Be2: …e5'],
+  'After Bg5 and Bxf6 the pawns are doubled. The bishop pair and the center make up for it.',
+  [],
+  [v('Introduction to the Classical Sicilian', 'L-Xn3iEgsEQ'), v('The Classical Sicilian Explained (GM Arnaudov)', '5O-2_-dnRrc')], after='schev')
+c('portuguese', 1200, E4B, 'Scandinavian: Portuguese and Icelandic Gambits', 'b', 'e4 d5 exd5 Nf6',
+  'Black leaves the pawn on d5 and develops quickly. Against c4 or d4 the game becomes sharp.',
+  ['3.d4 Bg4: the Portuguese', '3.c4 e6: the Icelandic', '…Qxd5, …Nc6 and castling long'],
+  'Black often plays a pawn down. Slow moves are punished more than in other openings.',
+  [],
+  [v('How to Play the Icelandic Gambit', 'XHPWs6ibt-c'), v('Portuguese Gambit', 'KW5sdQlCfks')],
+  via=['d4 Bg4', 'c4 e6'], after='scandi')
+
+c('englund', 900, D4B, 'Englund Gambit', 'b', 'd4 e5',
+  'Black gives a pawn on move one and hopes for traps along the e1–a5 diagonal.',
+  ['2.dxe5 Nc6 3.Nf3 Qe7', '…Qb4+ with a fork on b2 and f4', '…b6 and …Bb7 when the trap fails'],
+  'The trap after 4.Bf4 Qb4+ 5.Bd2 Qxb2 works only against 6.Bc3?. After 6.Nc3 White is clearly better.',
+  [],
+  [v('The Englund Gambit (GothamChess)', 'w7r5mP6rw1w'), v('Englund Gambit: The Tricky Trap', '3d6qKMNHB2M')],
+  via=['dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Bc3 Bb4 Qd2 Bxc3 Qxc3 Qc1#'], after='budapest')
+c('albin', 1000, D4B, 'Albin Countergambit', 'b', 'd4 d5 c4 e5',
+  'Black gives a pawn for a thorn on d4 that gets in White’s way.',
+  ['3.dxe5 d4 and …Nc6', '…Be6 or …Bg4, …Qd7 and castling long', '…Nge7–g6 to win back the pawn on e5'],
+  'The famous trap is 4.e3? Bb4+ 5.Bd2 dxe3!. Against 4.Nf3 and g3 Black has to work for the pawn.',
+  [],
+  [v('Crush the Queen’s Gambit: the Albin (GothamChess)', 'WU9ai7VYylk'), v('Chess Openings: Albin Counter Gambit', 'VDfjsMXlcek')],
+  via=['dxe5 d4 Nf3 Nc6', 'dxe5 d4 e3 Bb4+ Bd2 dxe3 Bxb4 exf2+ Ke2 fxg1=N+'], after='englund')
+c('chigorin', 1300, D4B, 'Chigorin Defense', 'b', 'd4 d5 c4 Nc6',
+  'Black develops a piece instead of holding d5 with a pawn and plays for activity.',
+  ['…Bg4 and …Bxf3', '…e5 to open the center', '…Bb4 and …Nge7'],
+  'White gets the bishop pair and often a broad center. Black must hit it before it moves forward.',
+  [],
+  [v('Introduction to the Chigorin Defense (Hanging Pawns)', 'CASr3pqMjYk'), v('Learn to Play the Chigorin Defense!', 'CYxb9Mms2cQ')], after='albin')
+c('hennig', 1500, D4B, 'Hennig-Schara Gambit', 'b', 'd4 d5 c4 e6 Nc3 c5 cxd5 cxd4',
+  'Black gives a pawn in the Tarrasch and gets fast development and open files.',
+  ['Qa4+ Bd7 Qxd4 exd5 Qxd5 Nc6 or …Nf6', '…Bc5, …Qe7 and castling long', 'Rooks on the d- and e-files'],
+  'With careful play White gets the king to safety and keeps the pawn.',
+  [],
+  [v('The Von Hennig-Schara Gambit (Saint Louis Chess Club)', '7RnposC955A'), v('GM Ben Finegold’s Gambit Series: Hennig-Schara', 'poDbUajU0Wo')], after='tarrasch')
+c('blumenfeld', 1500, D4B, 'Blumenfeld Gambit', 'b', 'd4 Nf6 c4 e6 Nf3 c5 d5 b5',
+  'Black offers the b-pawn to break up the white center and then rolls forward with …d5.',
+  ['6.dxe6 fxe6 7.cxb5 d5 with a strong center', '…Bd6 and …O-O', '…Bb7 on the long diagonal'],
+  'White can also decline with 6.Bg5. Then Black needs …exd5 and …d6 or …h6. In both cases White is a little better.',
+  [],
+  [v('Blumenfeld Gambit', '2qJg3WaHVnw'), v('Blumenfeld Gambit for Black', 'p-cfJtxEzt8')],
+  via=['dxe6 fxe6 cxb5 d5'], after='benko')
+c('bogo', 1500, D4B, 'Bogo-Indian Defense', 'b', 'd4 Nf6 c4 e6 Nf3 Bb4+',
+  'A check that develops a piece and avoids heavy theory. Black trades a bishop and builds on dark squares.',
+  ['4.Bd2 Qe7 or …a5', '…d6 and …e5', '…b6 and …Bb7 against 4.Nbd2'],
+  'After the trade White has more space. Put the pawns on dark squares, so that the light-squared bishop stays free.',
+  [],
+  [v('Introduction to the Bogo-Indian Defense (Hanging Pawns)', 'mfe1Jb22VHM'), v('Bogo-Indian Defense (GM Ben Finegold)', '3HqUziP4nhE')], after='qid')
+
+# --- More gambits
+c('halloween', 1000, E4, 'Halloween Gambit', 'w', 'e4 e5 Nf3 Nc6 Nc3 Nf6 Nxe5',
+  'White gives a knight for one pawn and rolls the center forward. Black’s knights are chased back home.',
+  ['d4 and e5 or d5 with tempo', 'Bc4 and Qf3 against f7', 'Castle and open files before Black is developed'],
+  'Objectively White does not have enough for the knight. Black should give material back with …d5 and develop.', [],
+  [v('The Halloween Gambit Explained (Remote Chess Academy)', 'Ce219v1r-Gk')],
+  via=['Nxe5 d4 Ng6 e5 Ng8 Bc4', 'Nxe5 d4 Nc6 d5'], after='fourkn')
+c('belgrade', 1300, E4, 'Belgrade Gambit', 'w', 'e4 e5 Nf3 Nc6 Nc3 Nf6 d4 exd4 Nd5',
+  'Instead of taking back on d4, the knight jumps to d5 and offers the pawn on e4.',
+  ['5…Nxe4 6.Qe2 with pressure on the e-file', 'Bf4 or Bg5 with quick castling', 'Nxd4 when Black declines'],
+  '5…Be7 is a calm answer that gives Black an easy game. Do not expect more than equality there.', [],
+  [v('Mastering the Belgrade Gambit (Daniel Naroditsky)', 'Ov4J-FZWoQg'), v('Belgrade Gambit: No-Nonsense Beginner Guide', 'mu51paDPkm0')],
+  via=['Nxe4 Qe2'], after='halloween')
+c('cochrane', 1200, E4, 'Against the Petroff: Cochrane Gambit', 'w', 'e4 e5 Nf3 Nf6 Nxe5 d6 Nxf7',
+  'White gives the knight for two pawns and drags the king into the open. The center pawns do the rest.',
+  ['d4, Bc4 or Bd3 and O-O', 'f4 and e5 to roll forward', 'Keep the queens on the board'],
+  'There is no quick mate. White plays for long-term pressure, and exact defense leaves Black a little better.', [],
+  [v('Petrov Defense, Cochrane Gambit (Hanging Pawns)', '2NaoyOCfkEg'), v('The Cochrane Gambit (ChessDojo)', 'JtivHvFEXGg')],
+  via=['Kxf7 d4 c5', 'Kxf7 d4 g6', 'Kxf7 d4 Be7', 'Kxf7 d4 Qe8', 'Kxf7 d4 Nxe4 Qh5+', 'Kxf7 d4 d5', 'Kxf7 d4 Bg4'], after='belgrade')
+c('maxlange', 1300, E4, 'Max Lange Attack', 'w', 'e4 e5 Nf3 Nc6 Bc4 Nf6 d4 exd4 O-O Bc5 e5',
+  'White castles, gives the d-pawn and opens the e-file against a king that is still in the center.',
+  ['6…d5 7.exf6 dxc4 8.Re1+ Be6 9.Ng5', 'Qg4 or Nc3–e4 with threats on e6 and f6', 'fxg7 to open the king'],
+  'The main line is long and forced. Learn it well: whoever forgets a move first usually loses.', [],
+  [v('How To Win Fast with the Max Lange (Saint Louis Chess Club)', '2KfFD0o67T4'), v('Win with the Max Lange Attack (Alex Astaneh)', 'ANMtfrKRQsY')],
+  via=['d5 exf6 dxc4 Re1+ Be6 Ng5 Qd5', 'd5 exf6 dxc4 Re1+ Be6 Ng5 g6', 'd5 exf6 dxc4 Re1+ Kf8', 'd5 exf6 dxc4 Re1+ Be6 Ng5 Qxf6', 'Ng4', 'Ne4', 'Ng8'], after='fried')
+c('nakhmanson', 1100, E4, 'Nakhmanson Gambit', 'w', 'e4 e5 Nf3 Nc6 Bc4 Nf6 d4 exd4 O-O Nxe4 Nc3',
+  'A second offer after d4: the knight steps onto a square where it can be taken twice, and lines open at lightning speed.',
+  ['6…dxc3 7.Bxf7+ Kxf7 8.Qd5+ wins the knight back', '6…Nxc3 7.bxc3 with open lines', 'Re1 and Bg5 against the king in the center'],
+  'With calm defense Black keeps the extra material. The gambit shines in quick games.', [],
+  [v('The Nakhmanson Gambit (Eric Rosen)', 'tl6_137sqsM'), v('The Most Aggressive Gambit You’ve Never Heard Of (Jonathan Schrantz)', 'cdXzaUZAPGE')],
+  via=['dxc3 Bxf7+ Kxf7 Qd5+ Ke8', 'dxc3 Bxf7+ Kxf7 Qd5+ Kf6', 'dxc3 Bxf7+ Kxf7 Qd5+ Kg6', 'Nxc3 bxc3 d5', 'Nxc3 bxc3 Be7', 'Nxc3 bxc3 dxc3', 'Be7', 'Nd6', 'Nf6', 'f5'], after='maxlange')
+c('jerome', 600, E4, 'Jerome Gambit', 'w', 'e4 e5 Nf3 Nc6 Bc4 Bc5 Bxf7+',
+  'Two pieces for two pawns and a king on the run. A famous joke opening from the 19th century.',
+  ['4…Kxf7 5.Nxe5+ Nxe5 6.Qh5+', 'Qxe5 and Qd5+ to win a piece back', 'd4 and f4 with a pawn roller'],
+  'This is unsound: a careful opponent wins with the extra piece. Play it for fun and to practise attacking.', [],
+  [v('Jerome Gambit: Lecture by GM Ben Finegold', 'tQOmzZ7cuaM'), v('Chess Openings: Jerome Gambit', 'pxRQm7nbOfc')],
+  via=['Kxf7 Nxe5+ Nxe5 Qh5+ Ng6 Qd5+', 'Kxf7 Nxe5+ Nxe5 Qh5+ Ke6 Qf5+', 'Kxf7 Nxe5+ Nxe5 Qh5+ g6 Qxe5', 'Kxf7 Nxe5+ Nxe5 Qh5+ Kf8 Qxe5', 'Kxf7 Nxe5+ Ke8', 'Kxf7 Nxe5+ Kf8', 'Kf8', 'Ke7'], after='nakhmanson')
+c('urusov', 1000, E4, 'Urusov Gambit', 'w', 'e4 e5 Bc4 Nf6 d4',
+  'White opens the center at once. If Black grabs on e4 as well, the queen lands on d4 and everything points at the king.',
+  ['3…exd4 4.Nf3 Nxe4 5.Qxd4', 'Bg5, Nc3 and O-O-O', 'Qh4 and Bd3 against the castled king'],
+  '4…Nc6 leads to the Two Knights with 4.d4, so know that position as well.', [],
+  [v('The Urusov Gambit (Saint Louis Chess Club)', 'dxUuueHFfFs'), v('The Urusov Gambit (Volclus)', 'zM3JhjjjVJE')],
+  via=['exd4 Nf3 Nxe4 Qxd4'], after='bishop')
+c('boden', 900, E4, 'Boden-Kieseritzky Gambit', 'w', 'e4 e5 Bc4 Nf6 Nf3 Nxe4 Nc3',
+  'A pawn for a big lead in development. White is ready to castle and threatens Nxe5.',
+  ['4…Nxc3 5.dxc3 f6 and then Nh4 or O-O', 'f4 to open the f-file', 'Qh5+ whenever g6 is weak'],
+  '4…Nc6 gives the pawn back and is simple for Black.', [],
+  [v('Boden-Kieseritzky Gambit (Remote Chess Academy)', 'HyPy_tF33hk'), v('Enjoy the Stafford Gambit? Try this opening! (Eric Rosen)', 'jMTWY6ra9Kw')],
+  via=['Nxc3 dxc3 f6 O-O d6', 'Nxc3 dxc3 f6 O-O Nc6', 'Nxc3 dxc3 f6 O-O Qe7', 'Nxc3 dxc3 Nc6', 'Nxc3 dxc3 d6', 'Nxc3 dxc3 c6', 'Nc6', 'Nd6', 'Nf6'], after='urusov')
+c('kbg', 1000, E4, 'King’s Bishop Gambit', 'w', 'e4 e5 f4 exf4 Bc4',
+  'White allows the check on h4 on purpose: the king goes to f1 and the black queen will lose time.',
+  ['3…Qh4+ 4.Kf1 and Nf3 with tempo', 'd4 and Bxf4', 'Nc3–d5 against c7'],
+  '3…Nf6 and an early …d5 are the healthy replies for Black.', ['John Shaw: The King’s Gambit (2013)'],
+  [v('Bishop’s Gambit (Hanging Pawns)', 'eN-NroFECXo'), v('Bishop’s Gambit (thechesswebsite)', '8S8IEH20E3I')],
+  via=['Qh4+ Kf1', 'Nf6 Nc3'], after='kg')
+c('kiese', 1400, E4, 'King’s Gambit: Kieseritzky Gambit', 'w', 'e4 e5 f4 exf4 Nf3 g5 h4 g4 Ne5',
+  'White breaks up Black’s pawn chain with h4 before it stands firm. The knight sits proudly on e5.',
+  ['d4 and Bxf4', 'Bc4 against f7', 'Nxg4 at the right moment'],
+  '5…Nf6 and 5…d6 are both fully playable for Black. White has compensation, not an advantage.', ['John Shaw: The King’s Gambit (2013)'],
+  [v('Kieseritzky Gambit (Hanging Pawns)', 'W95kZQLc7zA'), v('Kieseritzky Gambit (thechesswebsite)', '8jO9W_9pZI8')],
+  via=['Nf6 Bc4 d5 exd5'], after='kbg')
+c('muzio', 1200, E4, 'King’s Gambit: Muzio Gambit', 'w', 'e4 e5 f4 exf4 Nf3 g5 Bc4 g4 O-O',
+  'White simply castles and leaves the knight hanging. The open f-file is worth a lot.',
+  ['5…gxf3 6.Qxf3 Qf6 7.e5', 'd3, Bxf4 and Nc3–d5', 'Bxf7+ in the wildest lines'],
+  'A whole piece is gone. If the attack stops, the game is lost, so bring every piece with tempo.', ['John Shaw: The King’s Gambit (2013)'],
+  [v('Muzio Gambit: Handle with care! (Hanging Pawns)', 'DsHY5EBiyIs'), v('Muzio Gambit: Mainlines and Plans (Chessfactor)', 'yBSEB2SeFXE')],
+  via=['gxf3 Qxf3 Qf6 e5 Qxe5'], after='kiese')
+c('allgaier', 1300, E4, 'Vienna: Hamppe-Allgaier Gambit', 'w', 'e4 e5 Nc3 Nc6 f4 exf4 Nf3 g5 h4 g4 Ng5',
+  'The knight goes to g5 and is given for the pawn on f7. The black king never finds a quiet home.',
+  ['6…h6 7.Nxf7 Kxf7 8.d4', 'Bxf4 and Bc4+', 'O-O with an open f-file'],
+  '8…d5 is the best defense and gives a pawn back for development.', [],
+  [v('The Marvelous Hamppe-Allgaier Gambit', 'VcnJtGToerQ'), v('Allgaier Gambit (thechesswebsite)', 'JoiOA1On5VM')],
+  via=['h6 Nxf7 Kxf7 d4 d5', 'h6 Nxf7 Kxf7 d4 f3', 'h6 Nxf7 Kxf7 d4 d6', 'h6 Nxf7 Kxf7 d4 Nf6', 'd5', 'Ne5', 'f6'], after='viennag')
+c('wingfr', 900, E4, 'Against the French: Wing Gambit', 'w', 'e4 e6 Nf3 d5 e5 c5 b4',
+  'The b-pawn lures the c-pawn away. Without it White’s center with d4 and e5 stands firm.',
+  ['4…cxb4 5.a3 and then d4', 'Bd3, O-O and an attack on the kingside', 'Pressure on the open a-file'],
+  'Black gets the d5–c4 squares for the pieces. Without an attack White is just a pawn down.', [],
+  [v('Attack With the French Wing Gambit (Chess Boot Camp)', 'ekik812UhT8'), v('Wing Gambit against French and Sicilian (GothamChess)', 'LMBF4FGzDD4')],
+  via=['cxb4 a3'], after='milner')
+c('ortho', 800, E4, 'Against the French: Orthoschnapp Gambit', 'w', 'e4 e6 c4 d5 cxd5 exd5 Qb3',
+  'A trappy surprise: the queen eyes b7 and f7, and the pawn on e4 is bait.',
+  ['4…dxe4 5.Bc4 with a double threat on f7', 'Nc3–d5 or Nxe4', 'd3 to open more lines'],
+  'After 5…Qe7 or 5…Qd7 Black holds. White then needs quick development.', [],
+  [v('The Orthoschnapp Gambit (Eric Rosen)', 'WEy6DtVBNLM'), v('The Orthoschnapp Gambit Explained (Jonathan Schrantz)', '8zNOJ-xOZNs')],
+  via=['dxe4 Bc4 Qe7', 'dxe4 Bc4 Qd7', 'dxe4 Bc4 Qf6', 'dxe4 Bc4 Nh6', 'd4', 'Nf6', 'c6'], after='wingfr')
+c('duhm', 900, E4, 'Against the French: Diemer-Duhm Gambit', 'w', 'e4 e6 d4 d5 c4',
+  'White strikes twice in the center and offers the e-pawn, much like in the Blackmar-Diemer Gambit.',
+  ['3…dxe4 4.Nc3 Nf6 5.f3', 'a3 to question a bishop on b4', 'Bd3, O-O and the open f-file'],
+  'Black’s …c5 or …Bb4 are good answers. Watch the pawn on d4.', [],
+  [v('Diemer-Duhm Gambit: Crush the French Defense', '9PzaegDR-Ls'), v('Diemer-Duhm Gambit, Anti-French Secret Weapon (Chess Boot Camp)', '43C775FByZo')],
+  via=['dxe4 Nc3 Nf6 f3', 'dxe4 Nc3 Bb4', 'dxe4 Nc3 c5', 'dxe4 Nc3 Nf6 f3 exf3 Nxf3', 'dxe4 Nc3 Nf6 f3 Bb4', 'dxc4', 'Nf6', 'c6'], after='ortho')
+c('hillbilly', 700, E4, 'Against the Caro-Kann: Hillbilly Attack', 'w', 'e4 c6 Bc4 d5 Bb3',
+  'The bishop goes to c4 although …d5 hits it. If Black takes on e4, the queen comes to h5.',
+  ['3…dxe4 4.Qh5 threatens mate on f7', 'Qe2 or Nc3 to win the pawn back', 'Nge2 or Nh3 and O-O'],
+  'After 4…e6 nothing is attacked any more, and Black’s position is sound. A weapon for quick games.', [],
+  [v('Winning with the Hillbilly Attack (Miodrag Perunovic)', 'xejiDIlHlYA'), v('The Hillbilly Attack and how to refute it (Hanging Pawns)', '-Sri7x0cwT8')],
+  via=['dxe4 Qh5'], after='fantasy')
+c('tennison', 700, E4, 'Against the Scandinavian: Tennison Gambit', 'w', 'e4 d5 Nf3',
+  'White leaves the e-pawn and jumps to g5. One careless move by Black costs the queen.',
+  ['2…dxe4 3.Ng5 Nf6 4.d3', '4…exd3 5.Bxd3 h6? 6.Nxf7! Kxf7 7.Bg6+ wins the queen', 'Nc3 and Qe2 to win the pawn back'],
+  'After 3…e5 or a calm …e6 Black is simply better. It lives from surprise.', [],
+  [v('Tennison Gambit Chess Trap (Remote Chess Academy)', 'zezHPxg-zCc'), v('Intercontinental Ballistic Missile Gambit (GothamChess)', 'yc91zIltxIo')],
+  via=['dxe4 Ng5 Nf6 d3 exd3 Bxd3 h6 Nxf7'], after='hillbilly')
+c('staunton', 1100, D4, 'Against the Dutch: Staunton Gambit', 'w', 'd4 f5 e4',
+  'White opens the center at once and uses the weakened diagonal to the black king.',
+  ['2…fxe4 3.Nc3 Nf6 4.Bg5', 'f3 to open the f-file, or d5', 'Qd2 and O-O-O'],
+  'Do not hurry to win the pawn back. Development matters more.', [],
+  [v('Staunton Gambit (Hanging Pawns)', 'zoATbKixNPg'), v('My Fiery Antidote against the Dutch Defense (Chess Harbour)', 'KGBmTWG9mec')],
+  via=['fxe4 Nc3 Nf6 Bg5'], after='bdg')
+c('marshsemi', 1700, D4, 'Against the Semi-Slav: Marshall Gambit', 'w', 'd4 d5 c4 e6 Nc3 c6 e4',
+  'White gives a pawn or two and gets the dark squares. The black king stays in the center for a long time.',
+  ['4…dxe4 5.Nxe4 Bb4+ 6.Bd2 Qxd4 7.Bxb4 Qxe4+ 8.Be2', 'Bd6 to keep the king from castling', 'Qd6 or Qd2 and O-O-O'],
+  'Black may also stop with 5…Nf6. Learn both, as they lead to very different games.', [],
+  [v('Marshall Gambit Madness (Saint Louis Chess Club)', 'Lvi3O2HknCQ'), v('The Marshall Gambit in Action (GingerGM)', 'bELbe_ZAqEw')],
+  via=['dxe4 Nxe4 Bb4+ Bd2 Qxd4 Bxb4 Qxe4+ Be2'], after='slavw')
+c('geller', 1500, D4, 'Against the Slav: Geller Gambit', 'w', 'd4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4 e4',
+  'White lets Black keep the pawn on c4 and takes the whole center instead.',
+  ['5…b5 6.e5 Nd5 7.a4', 'Ng5 and Qf3 or Qh5', 'Ne4–d6 with a knight in the heart of the position'],
+  'Black’s queenside pawns are dangerous in an endgame. Keep the initiative and the queens.', [],
+  [v('Smash the Slav Defense with the Geller Gambit (Jonathan Schrantz)', 'raXWercdp6c'), v('The Geller Gambit (GM Ben Finegold)', 'qStqvbUdXVo')],
+  via=['b5 e5 Nd5 a4 e6', 'b5 e5 Nd5 a4 Nxc3', 'b5 e5 Nd5 a4 Bf5', 'b5 e5 Nd5 a4 h6', 'b5 e5 Ne4', 'Bg4', 'e6', 'b5 e5 Nd5 a4 a6'], after='marshsemi')
+c('lisitsin', 1200, FL, 'Against the Dutch: Lisitsin Gambit', 'w', 'Nf3 f5 e4',
+  'The Staunton idea without d4: after the capture the knight goes to g5 and d3 opens the center.',
+  ['2…fxe4 3.Ng5 and then d3', 'Bd3 or Bxd3 aiming at h7', 'Qh5+ when g6 is weak'],
+  '3…e5 and 3…d5 are the critical answers.', [],
+  [v('Beat the Dutch! Lisitsyn Gambit (Milan Jocev)', '3UP5Kp_r0wE'), v('Improved Lisitsin Gambit (US Chess)', 'hCmxtThhkAQ')],
+  via=['fxe4 Ng5 d5', 'fxe4 Ng5 e5', 'fxe4 Ng5 Nf6', 'fxe4 Ng5 Nc6', 'd6', 'Nf6', 'e6'], after='reti')
+c('grob', 800, FL, 'Grob Attack and Grob Gambit', 'w', 'g4',
+  'White offers the g-pawn to pull the bishop from c8 away from b7. The bishop on g2 then rules the long diagonal.',
+  ['1…d5 2.Bg2 Bxg4 3.c4', 'Qb3 with a double attack on b7 and d5', 'h3 when the pawn is not taken'],
+  'The kingside is weak for the whole game, and Black is better with calm play. Do not castle there without thought.', [],
+  [v('Grob’s Attack Explained (Remote Chess Academy)', 'OSk3cTszyZs'), v('Grob Gambit Opening Theory (KeSetoKaiba)', 'ZJmfzpoThS8')],
+  via=['d5 Bg2 Bxg4 c4'], after='sokolski')
+c('from', 900, FL, 'Against the Bird: From’s Gambit', 'b', 'f4 e5',
+  'Black gives a pawn and gets a bishop on d6 that looks straight at h2 and g3.',
+  ['2.fxe5 d6 3.exd6 Bxd6', '…Qh4+ and …Bxg3+ is already a threat', '…g5–g4 to chase the knight from f3'],
+  'White can play 2.e4 and reach a King’s Gambit. Be ready for that.', [],
+  [v('From’s Gambit (Hanging Pawns)', '4fXvAdX8pqo'), v('Beat the Bird Fast with From’s Gambit', 'paKcxNelAfs')],
+  via=['fxe5 d6 exd6 Bxd6 Nf3 g5'], after='bird')
+c('rousseau', 900, E4B, 'Against the Italian: Rousseau Gambit', 'b', 'e4 e5 Nf3 Nc6 Bc4 f5',
+  'A King’s Gambit for Black against the Italian Game. The f-file opens for the rook.',
+  ['4.exf5 e4 to drive the knight away', '4.d3 Nf6 with a fight for the center', '…d5 with tempo on the bishop'],
+  'The bishop on c4 stops short castling. White is better after 4.d3 or 4.d4.', [],
+  [v('Learn the Rousseau Gambit (ChesswithAkeem)', 'M6EikbGwEOk'), v('Rousseau Gambit Opening Traps (Remote Chess Academy)', 'ATAaIYUDQ7E')],
+  via=['d3 Nf6'], after='traxler')
+c('shilling', 500, E4B, 'Against the Italian: Blackburne Shilling Gambit', 'b', 'e4 e5 Nf3 Nc6 Bc4 Nd4',
+  'A pure trap: the pawn on e5 looks free, but the queen on g5 hits the knight and g2 at the same time.',
+  ['4.Nxe5 Qg5 5.Nxf7 Qxg2 6.Rf1 Qxe4+ 7.Be2 Nf3 is mate', '…c6 and …d5 if White does not bite', '…Nxf3+ and calm development'],
+  'After 4.Nxd4 exd4 or 4.O-O Black has only lost time. Use it as a surprise, not as a main weapon.', [],
+  [v('The tricky Blackburne Shilling Opening Trap (Chess Vibes)', 'FTldqwrt504'), v('Blackburne Shilling Gambit (Chess Talk)', 'fjz_P-ceCt0')],
+  via=['Nxe5 Qg5 Nxf7 Qxg2 Rf1 Qxe4+ Be2 Nf3#'], after='rousseau')
+c('calabrese', 800, E4B, 'Against the Bishop’s Opening: Calabrese Countergambit', 'b', 'e4 e5 Bc4 f5',
+  'Black hits e4 on move two and wants quick piece play. One of the oldest countergambits.',
+  ['3.exf5 Nf6 and then …d5 with tempo', '3.d3 Nf6 with development', '…c6 and …d5'],
+  'White is better after 3.d3 followed by f4 or Nf3. Black’s king needs care on the open diagonals.', [],
+  [v('Calabrese Countergambit (thechesswebsite)', 'iGqWsB9RV_o'), v('Calabrese Counter Gambit (Chess Boot Camp)', 'HTnH3PNVr3U')],
+  via=['d3 Nf6', 'exf5 Nf6', 'Nc3 Nf6', 'Nf3', 'd4', 'Bxg8 Rxg8'], after='shilling')
+c('philctr', 1100, E4B, 'Philidor Countergambit', 'b', 'e4 e5 Nf3 d6 d4 f5',
+  'Philidor’s own idea, also played by Morphy: Black attacks e4 at once instead of defending e5.',
+  ['4.dxe5 fxe4 5.Ng5 d5', '…Bc5 and …Nh6 aiming at f2', 'A strong pawn on e4'],
+  'White is clearly better after 4.Bc4 or 4.Nc3. Know these two answers before you play it.', [],
+  [v('Paul Morphy’s Philidor Countergambit (ChessNetwork)', 'yOHadvFWP_Q'), v('The Philidor Counter Gambit (PowerPlayChess)', 'cY4qdkiQY_U')],
+  via=['dxe5 fxe4 Ng5 d5', 'Bc4', 'Nc3', 'exf5', 'Nxe5'], after='philidor')
+c('colorado', 1000, E4B, 'Nimzowitsch: Colorado Countergambit', 'b', 'e4 Nc6 Nf3 f5',
+  'Black gives the f-pawn and builds a center with …d5 while the bishop comes to f5.',
+  ['3.exf5 d5 4.d4 Bxf5', '…Qd6 and …O-O-O', '…e5 to open the center'],
+  'White is better with natural moves such as Bb5. The king is safest on the queenside.', [],
+  [v('Learn to Play the Colorado Gambit (The Chess Giant)', 'SxoJG4dZgVw'), v('Colorado Gambit in 10 Minutes (KaspaChess)', 'IqYoNLRK7R8')],
+  via=['exf5 d5'], after='odd')
+c('fajaro', 1200, D4B, 'Budapest: Fajarowicz Gambit', 'b', 'd4 Nf6 c4 e5 dxe5 Ne4',
+  'The knight goes to e4 instead of g4. Black develops fast and sets traps around d2 and b4.',
+  ['…Bb4+ and …Qe7', '…d6 to open lines, even for a second pawn', '…Nc5 when the knight is attacked'],
+  '4.a3 is the best answer and takes away the check on b4.', ['Viktor Moskalenko: The Fabulous Budapest Gambit (2007)'],
+  [v('Win Fast with the Fajarowicz Gambit (Jonathan Schrantz)', '7QNPWtVKaNg'), v('Fajarowicz Gambit (thechesswebsite)', 'QxAwSA79Bkw')], after='budapest')
+c('charlick', 900, D4B, 'Hartlaub-Charlick Gambit', 'b', 'd4 e5 dxe5 d6',
+  'Black does not try to win the pawn back but opens lines for both bishops.',
+  ['3.exd6 Bxd6 with quick castling', '…Nf6, …O-O and …Re8', '…Qe7 and …Nc6 with pressure on the e-file'],
+  'It is a real pawn. White is better after 3.Nf3 as well, so do not trade pieces for nothing.', [],
+  [v('Aggressive Englund Gambit Line (Remote Chess Academy)', 'Lp8meubsfDI'), v('How to Play the Charlick Gambit (The Chess Giant)', 'mJfIUtGnKWQ')],
+  via=['exd6 Bxd6'], after='englund')
+
+
+_roots = {}
+
+
+def course_for(board, side=None):
+    """Deepest course whose starting position occurs in the game so far."""
+    if not _roots:
+        for x in COURSES:
+            b = chess.Board()
+            for t in x['line'].split():
+                b.push_san(t)
+            _roots.setdefault(b.epd(), []).append(x)
+            for line in x['via']:           # the key moves also belong to this course
+                n = b.copy()
+                for t in line.split():
+                    mine = n.turn == (x['side'] == 'w')
+                    n.push_san(t)
+                    if mine:
+                        _roots.setdefault(n.epd(), []).append(x)
+    if board.root() != chess.Board():
+        return None
+    b, best = chess.Board(), None
+    for m in board.move_stack[:24]:
+        b.push(m)
+        hits = [x for x in _roots.get(b.epd(), ()) if side is None or x['side'] == side]
+        best = hits[0] if hits else best
+    return best

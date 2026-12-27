@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ouverture</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Learn chess openings one move at a time, with a coach, puzzles, endgames and Stockfish.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<script>
+  // Set light or dark before the first paint.
+  (r => { let t; try { t = JSON.parse(localStorage.getItem('ouverture.kv') ?? localStorage.getItem('tabiya.kv'))?.theme?.v; } catch { /* first visit */ }
+    if (!t || t === 'system') t = r.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); r.dataset.look = t; })(document.documentElement);
+</script>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="panel" aria-hidden="true"><div></div><time></time></div>
+<header id="top"><a class="home" href="#dashboard" title="Dashboard" aria-label="Ouverture, dashboard"><i class="logo"></i>Ouverture</a><nav aria-label="Main" hidden></nav></header>
+<main><div class="load"><h1>Setting up the board</h1><div class="bar"><i></i></div><p>Loading the opening book …</p></div></main>
+<noscript>Ouverture needs JavaScript.</noscript>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

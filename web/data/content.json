@@ -1,0 +1,5247 @@
+{
+ "courses": [
+  {
+   "id": "italian",
+   "level": 400,
+   "group": "White: 1.e4",
+   "title": "Italian Game",
+   "side": "w",
+   "line": "e4 e5 Nf3 Nc6 Bc4",
+   "idea": "The bishop aims at f7, the weakest square in Black’s camp. White develops fast and prepares d4 with c3.",
+   "plans": [
+    "Quiet: c3, d3, O-O, Nbd2–f1–g3, d4 later",
+    "Sharp: c3 and d4 at once to open the center",
+    "Space on the queenside with a4 or b4"
+   ],
+   "watch": "After 3…Nf6 4.Ng5 d5 5.exd5, the capture 5…Nxd5 is risky because of 6.Nxf7. Black does better with 5…Na5.",
+   "books": [
+    "Jan Pinski: Italian Game and Evans Gambit (2005)"
+   ],
+   "videos": [
+    [
+     "Italian Game – Key Ideas, Main Lines",
+     "https://www.youtube.com/watch?v=0g0mrGTGe-E"
+    ],
+    [
+     "Secrets of the Giuoco Piano",
+     "https://www.youtube.com/watch?v=kfNRpQogV5Q"
+    ],
+    [
+     "Italian Game (playlist)",
+     "https://www.youtube.com/playlist?list=PL9plvGjsxRk9Dhq0bBuVqdNRuVIG1sOAz"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "evans",
+   "level": 1000,
+   "group": "White: 1.e4",
+   "title": "Evans Gambit",
+   "side": "w",
+   "line": "e4 e5 Nf3 Nc6 Bc4 Bc5 b4",
+   "idea": "White gives the b-pawn to win time: c3 hits the bishop, and d4 follows with a big center.",
+   "plans": [
+    "c3, d4 and O-O",
+    "Qb3 against f7",
+    "Ba3 to stop Black from castling"
+   ],
+   "watch": "Black may return the pawn with …d5 or …d6 at a good moment. White needs activity, not material.",
+   "books": [
+    "Jan Pinski: Italian Game and Evans Gambit (2005)"
+   ],
+   "videos": [
+    [
+     "Learn the Evans and Nakhmanson Gambit (GothamChess)",
+     "https://www.youtube.com/watch?v=fG52OQytDxc"
+    ],
+    [
+     "The Evans Gambit (agadmator)",
+     "https://www.youtube.com/watch?v=CUQQ4dym5ZU"
+    ]
+   ],
+   "via": [
+    "Bxb4 c3"
+   ]
+  },
+  {
+   "id": "fried",
+   "level": 600,
+   "group": "White: 1.e4",
+   "title": "Fried Liver and Knight Attack",
+   "side": "w",
+   "line": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5",
+   "idea": "Knight and bishop attack f7 together. If Black takes on d5 with the knight, White sacrifices on f7 and drags the king out.",
+   "plans": [
+    "4…d5 5.exd5 Nxd5 6.Nxf7 Kxf7 7.Qf3+",
+    "Against 5…Na5: Bb5+ and keep the extra pawn",
+    "Against 4…Bc5: Bxf7+ with an extra pawn"
+   ],
+   "watch": "Good players answer 5…Na5. Then Black is a pawn down but leads in development, so White has to defend for a while.",
+   "books": [],
+   "videos": [
+    [
+     "The Fried Liver Attack (GothamChess)",
+     "https://www.youtube.com/watch?v=hLFSufXxtuI"
+    ],
+    [
+     "Chess Openings: Fried Liver Attack",
+     "https://www.youtube.com/watch?v=0ITi9Jc0J-o"
+    ]
+   ],
+   "via": [
+    "d5 exd5 Nxd5 Nxf7 Kxf7 Qf3+ Ke6 Nc3"
+   ]
+  },
+  {
+   "id": "maxlange",
+   "level": 1300,
+   "group": "White: 1.e4",
+   "title": "Max Lange Attack",
+   "side": "w",
+   "line": "e4 e5 Nf3 Nc6 Bc4 Nf6 d4 exd4 O-O Bc5 e5",
+   "idea": "White castles, gives the d-pawn and opens the e-file against a king that is still in the center.",
+   "plans": [
+    "6…d5 7.exf6 dxc4 8.Re1+ Be6 9.Ng5",
+    "Qg4 or Nc3–e4 with threats on e6 and f6",
+    "fxg7 to open the king"
+   ],
+   "watch": "The main line is long and forced. Learn it well: whoever forgets a move first usually loses.",
+   "books": [],
+   "videos": [
+    [
+     "How To Win Fast with the Max Lange (Saint Louis Chess Club)",
+     "https://www.youtube.com/watch?v=2KfFD0o67T4"
+    ],
+    [
+     "Win with the Max Lange Attack (Alex Astaneh)",
+     "https://www.youtube.com/watch?v=ANMtfrKRQsY"
+    ]
+   ],
+   "via": [
+    "d5 exf6 dxc4 Re1+ Be6 Ng5 Qd5",
+    "d5 exf6 dxc4 Re1+ Be6 Ng5 g6",
+    "d5 exf6 dxc4 Re1+ Kf8",
+    "d5 exf6 dxc4 Re1+ Be6 Ng5 Qxf6",
+    "Ng4",
+    "Ne4",
+    "Ng8"
+   ]
+  },
+  {
+   "id": "nakhmanson",
+   "level": 1100,
+   "group": "White: 1.e4",
+   "title": "Nakhmanson Gambit",
+   "side": "w",
+   "line": "e4 e5 Nf3 Nc6 Bc4 Nf6 d4 exd4 O-O Nxe4 Nc3",
+   "idea": "A second offer after d4: the knight steps onto a square where it can be taken twice, and lines open at lightning speed.",
+   "plans": [
+    "6…dxc3 7.Bxf7+ Kxf7 8.Qd5+ wins the knight back",
+    "6…Nxc3 7.bxc3 with open lines",
+    "Re1 and Bg5 against the king in the center"
+   ],
+   "watch": "With calm defense Black keeps the extra material. The gambit shines in quick games.",
+   "books": [],
+   "videos": [
+    [
+     "The Nakhmanson Gambit (Eric Rosen)",
+     "https://www.youtube.com/watch?v=tl6_137sqsM"
+    ],
+    [
+     "The Most Aggressive Gambit You’ve Never Heard Of (Jonathan Schrantz)",
+     "https://www.youtube.com/watch?v=cdXzaUZAPGE"
+    ]
+   ],
+   "via": [
+    "dxc3 Bxf7+ Kxf7 Qd5+ Ke8",
+    "dxc3 Bxf7+ Kxf7 Qd5+ Kf6",
+    "dxc3 Bxf7+ Kxf7 Qd5+ Kg6",
+    "Nxc3 bxc3 d5",
+    "Nxc3 bxc3 Be7",
+    "Nxc3 bxc3 dxc3",
+    "Be7",
+    "Nd6",
+    "Nf6",
+    "f5"
+   ]
+  },
+  {
+   "id": "jerome",
+   "level": 600,
+   "group": "White: 1.e4",
+   "title": "Jerome Gambit",
+   "side": "w",
+   "line": "e4 e5 Nf3 Nc6 Bc4 Bc5 Bxf7+",
+   "idea": "Two pieces for two pawns and a king on the run. A famous joke opening from the 19th century.",
+   "plans": [
+    "4…Kxf7 5.Nxe5+ Nxe5 6.Qh5+",
+    "Qxe5 and Qd5+ to win a piece back",
+    "d4 and f4 with a pawn roller"
+   ],
+   "watch": "This is unsound: a careful opponent wins with the extra piece. Play it for fun and to practise attacking.",
+   "books": [],
+   "videos": [
+    [
+     "Jerome Gambit: Lecture by GM Ben Finegold",
+     "https://www.youtube.com/watch?v=tQOmzZ7cuaM"
+    ],
+    [
+     "Chess Openings: Jerome Gambit",
+     "https://www.youtube.com/watch?v=pxRQm7nbOfc"
+    ]
+   ],
+   "via": [
+    "Kxf7 Nxe5+ Nxe5 Qh5+ Ng6 Qd5+",
+    "Kxf7 Nxe5+ Nxe5 Qh5+ Ke6 Qf5+",
+    "Kxf7 Nxe5+ Nxe5 Qh5+ g6 Qxe5",
+    "Kxf7 Nxe5+ Nxe5 Qh5+ Kf8 Qxe5",
+    "Kxf7 Nxe5+ Ke8",
+    "Kxf7 Nxe5+ Kf8",
+    "Kf8",
+    "Ke7"
+   ]
+  },
+  {
+   "id": "ruy",
+   "level": 1200,
+   "group": "White: 1.e4",
+   "title": "Ruy Lopez",
+   "side": "w",
+   "line": "e4 e5 Nf3 Nc6 Bb5",
+   "idea": "White presses the c6 knight that guards e5. It rarely wins a pawn at once, but the pressure lasts all game.",
+   "plans": [
+    "c3 and d4 with a strong pawn center",
+    "The knight tour Nbd2–f1–g3 towards the king",
+    "The a4 lever against the pawns on a6 and b5"
+   ],
+   "watch": "4.Bxc6 dxc6 5.Nxe5 does not win a pawn: 5…Qd4 gets it back.",
+   "books": [
+    "S. Johnsen, L. Johannessen: The Ruy Lopez – A Guide for Black (2007)"
+   ],
+   "videos": [
+    [
+     "The Ruy Lopez explained by GM Nils Grandelius",
+     "https://www.youtube.com/watch?v=tN5QElOOjfw"
+    ],
+    [
+     "Grandmaster Explains the Ruy Lopez",
+     "https://www.youtube.com/watch?v=wNtT5YvdESU"
+    ],
+    [
+     "How to Play the Spanish",
+     "https://www.youtube.com/watch?v=obBbD1zgrrk"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "scotch",
+   "level": 800,
+   "group": "White: 1.e4",
+   "title": "Scotch Game",
+   "side": "w",
+   "line": "e4 e5 Nf3 Nc6 d4",
+   "idea": "White opens the center right away. The pieces come out quickly and much of Black’s theory never appears.",
+   "plans": [
+    "Mieses: Nxc6 and e5, gaining space",
+    "Be3 and c3 against …Bc5",
+    "Scotch Gambit with Bc4"
+   ],
+   "watch": "The queen on d4 is easily attacked. Develop first, move her later.",
+   "books": [
+    "Vladimir Barsky: The Scotch Game for White (2009)"
+   ],
+   "videos": [
+    [
+     "The Scotch Game – Chess Openings Explained",
+     "https://www.youtube.com/watch?v=Y-c3WDEIQvw"
+    ],
+    [
+     "How to Play the Scotch Game",
+     "https://www.youtube.com/watch?v=5WrAZ5B5pm8"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "scotchg",
+   "level": 1000,
+   "group": "White: 1.e4",
+   "title": "Scotch Gambit",
+   "side": "w",
+   "line": "e4 e5 Nf3 Nc6 d4 exd4 Bc4",
+   "idea": "White leaves the pawn on d4 for the moment and develops at full speed.",
+   "plans": [
+    "e5 against …Nf6",
+    "c3 to open more lines",
+    "O-O and Re1 with pressure on the e-file"
+   ],
+   "watch": "After 4…Nf6 5.e5 the answer 5…d5! is best. White continues with Bb5.",
+   "books": [
+    "Vladimir Barsky: The Scotch Game for White (2009)"
+   ],
+   "videos": [
+    [
+     "Learn the Scotch Gambit in 20 Minutes",
+     "https://www.youtube.com/watch?v=QEYybZ8FYGE"
+    ],
+    [
+     "How To Play The Scotch Gambit (James Canty III)",
+     "https://www.youtube.com/watch?v=00hM8NR2B_g"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "goring",
+   "level": 1200,
+   "group": "White: 1.e4",
+   "title": "Göring Gambit",
+   "side": "w",
+   "line": "e4 e5 Nf3 Nc6 d4 exd4 c3",
+   "idea": "A cousin of the Danish with the knights already out. White usually gives only one pawn for quick development.",
+   "plans": [
+    "…dxc3 Nxc3 and Bc4",
+    "Qb3 against f7",
+    "O-O and pressure in the center"
+   ],
+   "watch": "With 4…d5! Black opens the center and has an easy game.",
+   "books": [],
+   "videos": [
+    [
+     "Learn to Play the Göring Gambit",
+     "https://www.youtube.com/watch?v=P_djewuOlik"
+    ],
+    [
+     "Repertoire: Göring Gambit (William Graif)",
+     "https://www.youtube.com/watch?v=7aq-wYxeYjU"
+    ]
+   ],
+   "via": [
+    "dxc3 Nxc3"
+   ]
+  },
+  {
+   "id": "vienna",
+   "level": 800,
+   "group": "White: 1.e4",
+   "title": "Vienna Game",
+   "side": "w",
+   "line": "e4 e5 Nc3",
+   "idea": "The knight covers e4 and the f-pawn stays free. White can play f4 as in the King’s Gambit, but better prepared.",
+   "plans": [
+    "Bc4 and d3 with a calm set-up, the main line of this course",
+    "g3 and Bg2 for a positional game",
+    "f4 against …Nf6: see the course Vienna Gambit"
+   ],
+   "watch": "After 2…Nf6 3.f4, taking with 3…exf4? is bad because of 4.e5. The right move is 3…d5!",
+   "books": [
+    "Gary Lane: The Vienna Game (2000)"
+   ],
+   "videos": [
+    [
+     "The Vienna Game",
+     "https://www.youtube.com/watch?v=6QQ5sw-SgNw"
+    ],
+    [
+     "The Vienna Game Opening (GM Gustafsson)",
+     "https://www.youtube.com/watch?v=Y0Rw1FPCp98"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "viennag",
+   "level": 900,
+   "group": "White: 1.e4",
+   "title": "Vienna Gambit",
+   "side": "w",
+   "line": "e4 e5 Nc3",
+   "idea": "White plays f4 with the knight already on c3. After 2…Nf6 3.f4 the pawn cannot be taken in peace, because e5 hits the knight.",
+   "plans": [
+    "e5 against …exf4",
+    "After 3…d5: fxe5 and pressure on the knight on e4",
+    "The open f-file with Nf3, Bc4 or d3"
+   ],
+   "watch": "3…d5! is the move to know. After 2…Nc6 3.f4 exf4 play 4.Nf3 first, so that Black cannot give a check on h4.",
+   "books": [
+    "Gary Lane: The Vienna Game (2000)"
+   ],
+   "videos": [
+    [
+     "The Vienna Gambit (GothamChess)",
+     "https://www.youtube.com/watch?v=JVxENCPcCjU"
+    ],
+    [
+     "Learn the Vienna Gambit with Hikaru",
+     "https://www.youtube.com/watch?v=PbteFFxkZIc"
+    ]
+   ],
+   "via": [
+    "Nf6 f4",
+    "Nc6 f4",
+    "d6 f4",
+    "Nf6 f4 exf4 e5 Ng8 Nf3 d6 d4",
+    "Nf6 f4 exf4 e5 Qe7 Qe2 Ng8 Nf3"
+   ]
+  },
+  {
+   "id": "allgaier",
+   "level": 1300,
+   "group": "White: 1.e4",
+   "title": "Vienna: Hamppe-Allgaier Gambit",
+   "side": "w",
+   "line": "e4 e5 Nc3 Nc6 f4 exf4 Nf3 g5 h4 g4 Ng5",
+   "idea": "The knight goes to g5 and is given for the pawn on f7. The black king never finds a quiet home.",
+   "plans": [
+    "6…h6 7.Nxf7 Kxf7 8.d4",
+    "Bxf4 and Bc4+",
+    "O-O with an open f-file"
+   ],
+   "watch": "8…d5 is the best defense and gives a pawn back for development.",
+   "books": [],
+   "videos": [
+    [
+     "The Marvelous Hamppe-Allgaier Gambit",
+     "https://www.youtube.com/watch?v=VcnJtGToerQ"
+    ],
+    [
+     "Allgaier Gambit (thechesswebsite)",
+     "https://www.youtube.com/watch?v=JoiOA1On5VM"
+    ]
+   ],
+   "via": [
+    "h6 Nxf7 Kxf7 d4 d5",
+    "h6 Nxf7 Kxf7 d4 f3",
+    "h6 Nxf7 Kxf7 d4 d6",
+    "h6 Nxf7 Kxf7 d4 Nf6",
+    "d5",
+    "Ne5",
+    "f6"
+   ]
+  },
+  {
+   "id": "kg",
+   "level": 1000,
+   "group": "White: 1.e4",
+   "title": "King’s Gambit",
+   "side": "w",
+   "line": "e4 e5 f4",
+   "idea": "White gives the f-pawn for the center and the open f-file. The white king gets a little draughty too.",
+   "plans": [
+    "Nf3 stops …Qh4+",
+    "Bc4 and O-O with pressure on f7",
+    "d4 and Bxf4 to win the pawn back"
+   ],
+   "watch": "Without 3.Nf3 Black has 3…Qh4+. After 4.Kf1 White needs to know what they are doing.",
+   "books": [
+    "John Shaw: The King’s Gambit (2013)"
+   ],
+   "videos": [
+    [
+     "Chess Openings Explained: the King’s Gambit",
+     "https://www.youtube.com/watch?v=Qm4W2Xymn4Q"
+    ],
+    [
+     "Learn the King’s Gambit",
+     "https://www.youtube.com/watch?v=qQMNs1Zu3QU"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "kbg",
+   "level": 1000,
+   "group": "White: 1.e4",
+   "title": "King’s Bishop Gambit",
+   "side": "w",
+   "line": "e4 e5 f4 exf4 Bc4",
+   "idea": "White allows the check on h4 on purpose: the king goes to f1 and the black queen will lose time.",
+   "plans": [
+    "3…Qh4+ 4.Kf1 and Nf3 with tempo",
+    "d4 and Bxf4",
+    "Nc3–d5 against c7"
+   ],
+   "watch": "3…Nf6 and an early …d5 are the healthy replies for Black.",
+   "books": [
+    "John Shaw: The King’s Gambit (2013)"
+   ],
+   "videos": [
+    [
+     "Bishop’s Gambit (Hanging Pawns)",
+     "https://www.youtube.com/watch?v=eN-NroFECXo"
+    ],
+    [
+     "Bishop’s Gambit (thechesswebsite)",
+     "https://www.youtube.com/watch?v=8S8IEH20E3I"
+    ]
+   ],
+   "via": [
+    "Qh4+ Kf1",
+    "Nf6 Nc3"
+   ]
+  },
+  {
+   "id": "kiese",
+   "level": 1400,
+   "group": "White: 1.e4",
+   "title": "King’s Gambit: Kieseritzky Gambit",
+   "side": "w",
+   "line": "e4 e5 f4 exf4 Nf3 g5 h4 g4 Ne5",
+   "idea": "White breaks up Black’s pawn chain with h4 before it stands firm. The knight sits proudly on e5.",
+   "plans": [
+    "d4 and Bxf4",
+    "Bc4 against f7",
+    "Nxg4 at the right moment"
+   ],
+   "watch": "5…Nf6 and 5…d6 are both fully playable for Black. White has compensation, not an advantage.",
+   "books": [
+    "John Shaw: The King’s Gambit (2013)"
+   ],
+   "videos": [
+    [
+     "Kieseritzky Gambit (Hanging Pawns)",
+     "https://www.youtube.com/watch?v=W95kZQLc7zA"
+    ],
+    [
+     "Kieseritzky Gambit (thechesswebsite)",
+     "https://www.youtube.com/watch?v=8jO9W_9pZI8"
+    ]
+   ],
+   "via": [
+    "Nf6 Bc4 d5 exd5"
+   ]
+  },
+  {
+   "id": "muzio",
+   "level": 1200,
+   "group": "White: 1.e4",
+   "title": "King’s Gambit: Muzio Gambit",
+   "side": "w",
+   "line": "e4 e5 f4 exf4 Nf3 g5 Bc4 g4 O-O",
+   "idea": "White simply castles and leaves the knight hanging. The open f-file is worth a lot.",
+   "plans": [
+    "5…gxf3 6.Qxf3 Qf6 7.e5",
+    "d3, Bxf4 and Nc3–d5",
+    "Bxf7+ in the wildest lines"
+   ],
+   "watch": "A whole piece is gone. If the attack stops, the game is lost, so bring every piece with tempo.",
+   "books": [
+    "John Shaw: The King’s Gambit (2013)"
+   ],
+   "videos": [
+    [
+     "Muzio Gambit: Handle with care! (Hanging Pawns)",
+     "https://www.youtube.com/watch?v=DsHY5EBiyIs"
+    ],
+    [
+     "Muzio Gambit: Mainlines and Plans (Chessfactor)",
+     "https://www.youtube.com/watch?v=yBSEB2SeFXE"
+    ]
+   ],
+   "via": [
+    "gxf3 Qxf3 Qf6 e5 Qxe5"
+   ]
+  },
+  {
+   "id": "fourkn",
+   "level": 600,
+   "group": "White: 1.e4",
+   "title": "Four Knights Game",
+   "side": "w",
+   "line": "e4 e5 Nf3 Nc6 Nc3 Nf6",
+   "idea": "Both sides bring out the knights first. Solid and easy to learn, with a few venomous side lines.",
+   "plans": [
+    "Spanish: Bb5",
+    "Scotch: d4",
+    "Quiet: g3 and Bg2"
+   ],
+   "watch": "After 4.Bc4? Black has the strong 4…Nxe4!, because 5.Nxe4 d5 wins the piece back.",
+   "books": [],
+   "videos": [
+    [
+     "Four Knights Game – Chess Openings Explained",
+     "https://www.youtube.com/watch?v=432VtltHVaA"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "halloween",
+   "level": 1000,
+   "group": "White: 1.e4",
+   "title": "Halloween Gambit",
+   "side": "w",
+   "line": "e4 e5 Nf3 Nc6 Nc3 Nf6 Nxe5",
+   "idea": "White gives a knight for one pawn and rolls the center forward. Black’s knights are chased back home.",
+   "plans": [
+    "d4 and e5 or d5 with tempo",
+    "Bc4 and Qf3 against f7",
+    "Castle and open files before Black is developed"
+   ],
+   "watch": "Objectively White does not have enough for the knight. Black should give material back with …d5 and develop.",
+   "books": [],
+   "videos": [
+    [
+     "The Halloween Gambit Explained (Remote Chess Academy)",
+     "https://www.youtube.com/watch?v=Ce219v1r-Gk"
+    ]
+   ],
+   "via": [
+    "Nxe5 d4 Ng6 e5 Ng8 Bc4",
+    "Nxe5 d4 Nc6 d5"
+   ]
+  },
+  {
+   "id": "belgrade",
+   "level": 1300,
+   "group": "White: 1.e4",
+   "title": "Belgrade Gambit",
+   "side": "w",
+   "line": "e4 e5 Nf3 Nc6 Nc3 Nf6 d4 exd4 Nd5",
+   "idea": "Instead of taking back on d4, the knight jumps to d5 and offers the pawn on e4.",
+   "plans": [
+    "5…Nxe4 6.Qe2 with pressure on the e-file",
+    "Bf4 or Bg5 with quick castling",
+    "Nxd4 when Black declines"
+   ],
+   "watch": "5…Be7 is a calm answer that gives Black an easy game. Do not expect more than equality there.",
+   "books": [],
+   "videos": [
+    [
+     "Mastering the Belgrade Gambit (Daniel Naroditsky)",
+     "https://www.youtube.com/watch?v=Ov4J-FZWoQg"
+    ],
+    [
+     "Belgrade Gambit: No-Nonsense Beginner Guide",
+     "https://www.youtube.com/watch?v=mu51paDPkm0"
+    ]
+   ],
+   "via": [
+    "Nxe4 Qe2"
+   ]
+  },
+  {
+   "id": "cochrane",
+   "level": 1200,
+   "group": "White: 1.e4",
+   "title": "Against the Petroff: Cochrane Gambit",
+   "side": "w",
+   "line": "e4 e5 Nf3 Nf6 Nxe5 d6 Nxf7",
+   "idea": "White gives the knight for two pawns and drags the king into the open. The center pawns do the rest.",
+   "plans": [
+    "d4, Bc4 or Bd3 and O-O",
+    "f4 and e5 to roll forward",
+    "Keep the queens on the board"
+   ],
+   "watch": "There is no quick mate. White plays for long-term pressure, and exact defense leaves Black a little better.",
+   "books": [],
+   "videos": [
+    [
+     "Petrov Defense, Cochrane Gambit (Hanging Pawns)",
+     "https://www.youtube.com/watch?v=2NaoyOCfkEg"
+    ],
+    [
+     "The Cochrane Gambit (ChessDojo)",
+     "https://www.youtube.com/watch?v=JtivHvFEXGg"
+    ]
+   ],
+   "via": [
+    "Kxf7 d4 c5",
+    "Kxf7 d4 g6",
+    "Kxf7 d4 Be7",
+    "Kxf7 d4 Qe8",
+    "Kxf7 d4 Nxe4 Qh5+",
+    "Kxf7 d4 d5",
+    "Kxf7 d4 Bg4"
+   ]
+  },
+  {
+   "id": "bishop",
+   "level": 700,
+   "group": "White: 1.e4",
+   "title": "Bishop’s Opening",
+   "side": "w",
+   "line": "e4 e5 Bc4",
+   "idea": "White develops the bishop before the knight and so avoids the Petrov. It often turns into an Italian.",
+   "plans": [
+    "d3, Nf3 and c3, reaching the Giuoco Pianissimo",
+    "f4 at the right moment"
+   ],
+   "watch": "The Scholar’s Mate with Qh5 only works against careless opponents.",
+   "books": [],
+   "videos": [
+    [
+     "Bishop’s Opening Explained in 15 Minutes",
+     "https://www.youtube.com/watch?v=CmZKgWY--L8"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "urusov",
+   "level": 1000,
+   "group": "White: 1.e4",
+   "title": "Urusov Gambit",
+   "side": "w",
+   "line": "e4 e5 Bc4 Nf6 d4",
+   "idea": "White opens the center at once. If Black grabs on e4 as well, the queen lands on d4 and everything points at the king.",
+   "plans": [
+    "3…exd4 4.Nf3 Nxe4 5.Qxd4",
+    "Bg5, Nc3 and O-O-O",
+    "Qh4 and Bd3 against the castled king"
+   ],
+   "watch": "4…Nc6 leads to the Two Knights with 4.d4, so know that position as well.",
+   "books": [],
+   "videos": [
+    [
+     "The Urusov Gambit (Saint Louis Chess Club)",
+     "https://www.youtube.com/watch?v=dxUuueHFfFs"
+    ],
+    [
+     "The Urusov Gambit (Volclus)",
+     "https://www.youtube.com/watch?v=zM3JhjjjVJE"
+    ]
+   ],
+   "via": [
+    "exd4 Nf3 Nxe4 Qxd4"
+   ]
+  },
+  {
+   "id": "boden",
+   "level": 900,
+   "group": "White: 1.e4",
+   "title": "Boden-Kieseritzky Gambit",
+   "side": "w",
+   "line": "e4 e5 Bc4 Nf6 Nf3 Nxe4 Nc3",
+   "idea": "A pawn for a big lead in development. White is ready to castle and threatens Nxe5.",
+   "plans": [
+    "4…Nxc3 5.dxc3 f6 and then Nh4 or O-O",
+    "f4 to open the f-file",
+    "Qh5+ whenever g6 is weak"
+   ],
+   "watch": "4…Nc6 gives the pawn back and is simple for Black.",
+   "books": [],
+   "videos": [
+    [
+     "Boden-Kieseritzky Gambit (Remote Chess Academy)",
+     "https://www.youtube.com/watch?v=HyPy_tF33hk"
+    ],
+    [
+     "Enjoy the Stafford Gambit? Try this opening! (Eric Rosen)",
+     "https://www.youtube.com/watch?v=jMTWY6ra9Kw"
+    ]
+   ],
+   "via": [
+    "Nxc3 dxc3 f6 O-O d6",
+    "Nxc3 dxc3 f6 O-O Nc6",
+    "Nxc3 dxc3 f6 O-O Qe7",
+    "Nxc3 dxc3 Nc6",
+    "Nxc3 dxc3 d6",
+    "Nxc3 dxc3 c6",
+    "Nc6",
+    "Nd6",
+    "Nf6"
+   ]
+  },
+  {
+   "id": "centre",
+   "level": 800,
+   "group": "White: 1.e4",
+   "title": "Center Game",
+   "side": "w",
+   "line": "e4 e5 d4 exd4",
+   "idea": "White opens the center at once and takes back with the queen. She goes to e3, and White castles long.",
+   "plans": [
+    "Qxd4, Qe3, Nc3, Bd2 and O-O-O",
+    "A pawn storm on the kingside",
+    "For the gambit 3.c3 see the course Danish Gambit"
+   ],
+   "watch": "The queen comes out early. Black develops with …Nc6 and gains time.",
+   "books": [],
+   "videos": [],
+   "via": [
+    "Qxd4"
+   ]
+  },
+  {
+   "id": "danish",
+   "level": 800,
+   "group": "White: 1.e4",
+   "title": "Danish Gambit",
+   "side": "w",
+   "line": "e4 e5 d4 exd4 c3",
+   "idea": "White gives one or two pawns. In return the bishops on c4 and b2 rake the board towards the black king.",
+   "plans": [
+    "…dxc3 Bc4 cxb2 Bxb2 with pressure on f7 and g7",
+    "Nf3, Nc3 and O-O as fast as possible",
+    "If Black declines, cxd4 gives a broad center"
+   ],
+   "watch": "Black’s best answer is to give the pawns back with …d5. Then the queens often come off and the game is level or a little better for Black.",
+   "books": [],
+   "videos": [
+    [
+     "The Danish Gambit (GothamChess)",
+     "https://www.youtube.com/watch?v=Nd7ZiSvdwN8"
+    ],
+    [
+     "The Dangerous Danish Gambit (Saint Louis Chess Club)",
+     "https://www.youtube.com/watch?v=z-ntSyAXmTA"
+    ],
+    [
+     "How to Play the Danish Gambit (ChessCoach Andras)",
+     "https://www.youtube.com/watch?v=WBAxtec_clo"
+    ]
+   ],
+   "via": [
+    "dxc3 Bc4 cxb2 Bxb2",
+    "dxc3 Bc4 cxb2 Bxb2 d5 Bxd5 Nf6 Bxf7+ Kxf7 Qxd8 Bb4+ Qd2"
+   ]
+  },
+  {
+   "id": "ponziani",
+   "level": 1000,
+   "group": "White: 1.e4",
+   "title": "Ponziani Opening",
+   "side": "w",
+   "line": "e4 e5 Nf3 Nc6 c3",
+   "idea": "White prepares d4 directly. The price is that the b1 knight loses its best square.",
+   "plans": [
+    "d4 and d5, gaining space",
+    "Qa4 against …d5"
+   ],
+   "watch": "With 3…d5 or 3…Nf6 Black is equal.",
+   "books": [],
+   "videos": [
+    [
+     "A Beginner Lesson in the Ponziani Opening (Eric Rosen)",
+     "https://www.youtube.com/watch?v=tqZLFyZbfDk"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "opensic",
+   "level": 1400,
+   "group": "White: 1.e4",
+   "title": "Against the Sicilian: Open lines",
+   "side": "w",
+   "line": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3",
+   "idea": "White trades a center pawn for the c-pawn and gets a lead in development and an attack.",
+   "plans": [
+    "English Attack: Be3, f3, Qd2, O-O-O, g4",
+    "Bg5 and f4 with direct pressure",
+    "Quiet: Be2 and O-O"
+   ],
+   "watch": "Tempo counts. With castling on opposite sides, the slower player gets mated first.",
+   "books": [
+    "John Nunn, Joe Gallagher: Beating the Sicilian 3 (1995)"
+   ],
+   "videos": [
+    [
+     "Najdorf with the Classical Variation",
+     "https://www.youtube.com/watch?v=80vDy7-KDUU"
+    ],
+    [
+     "Sicilian Defense: ALL Variations in 15 Minutes",
+     "https://www.youtube.com/watch?v=2miolLK8DiI"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "alapin",
+   "level": 1000,
+   "group": "White: 1.e4",
+   "title": "Against the Sicilian: Alapin (2.c3)",
+   "side": "w",
+   "line": "e4 c5 c3",
+   "idea": "White wants a full center with d4. This saves a great deal of theory.",
+   "plans": [
+    "d4, and after …cxd4 recapture with cxd4",
+    "Play with or against the isolated d-pawn"
+   ],
+   "watch": "After 2…d5 3.exd5 Qxd5 White cannot hit the queen with Nc3: the square is taken by a pawn.",
+   "books": [
+    "Evgeny Sveshnikov: The Complete c3 Sicilian (2010)"
+   ],
+   "videos": [
+    [
+     "The Alapin – Sicilian Defense Theory (Hanging Pawns)",
+     "https://www.youtube.com/watch?v=VGP0qWscORM"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "closedsic",
+   "level": 1000,
+   "group": "White: 1.e4",
+   "title": "Against the Sicilian: Closed",
+   "side": "w",
+   "line": "e4 c5 Nc3",
+   "idea": "White keeps the center closed, puts the bishop on g2 and prepares a slow attack on the king.",
+   "plans": [
+    "g3, Bg2, d3 and Be3",
+    "f4 and Nf3, then f5 or g4",
+    "Qd2 and Bh6 to trade the bishop on g7"
+   ],
+   "watch": "Black is quick on the queenside with …b5–b4.",
+   "books": [],
+   "videos": [],
+   "via": [
+    "Nc6 g3",
+    "d6 g3",
+    "e6 g3",
+    "g6 g3",
+    "a6 g3"
+   ]
+  },
+  {
+   "id": "grandprix",
+   "level": 1000,
+   "group": "White: 1.e4",
+   "title": "Against the Sicilian: Grand Prix Attack",
+   "side": "w",
+   "line": "e4 c5 Nc3",
+   "idea": "White plays f4 early and aims everything at the black king. The plan is easy to remember and dangerous at club level.",
+   "plans": [
+    "f4, Nf3 and Bb5 or Bc4",
+    "O-O, d3, Qe1–h4",
+    "f5 to open lines, even as a pawn sacrifice"
+   ],
+   "watch": "Against …e6 the bishop on c4 runs into …d5. Then Bb5 is the better square.",
+   "books": [],
+   "videos": [
+    [
+     "How to Win with the Grand Prix Attack",
+     "https://www.youtube.com/watch?v=o3NPgdOSGck"
+    ],
+    [
+     "How to Play the Grand Prix Attack (Eric Rosen)",
+     "https://www.youtube.com/watch?v=lj930-Mz7tc"
+    ]
+   ],
+   "via": [
+    "Nc6 f4",
+    "d6 f4",
+    "e6 f4",
+    "g6 f4",
+    "a6 f4"
+   ]
+  },
+  {
+   "id": "morra",
+   "level": 1200,
+   "group": "White: 1.e4",
+   "title": "Against the Sicilian: Smith-Morra Gambit",
+   "side": "w",
+   "line": "e4 c5 d4 cxd4 c3",
+   "idea": "White gives a pawn for two open files and fast development.",
+   "plans": [
+    "Nxc3, Nf3, Bc4, O-O, Qe2, Rd1",
+    "Pressure on the c- and d-files, sacrifices on e6 or d5"
+   ],
+   "watch": "Black can decline with 3…Nf6 or 3…d5 and steer into Alapin positions.",
+   "books": [],
+   "videos": [
+    [
+     "Smith-Morra Gambit: Interesting Ideas & Plans",
+     "https://www.youtube.com/watch?v=YY2SiQkvbAE"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "wingsic",
+   "level": 900,
+   "group": "White: 1.e4",
+   "title": "Against the Sicilian: Wing Gambit",
+   "side": "w",
+   "line": "e4 c5 b4",
+   "idea": "White lures the c-pawn away with the b-pawn and then takes the center with d4.",
+   "plans": [
+    "a3 to open the a-file",
+    "d4 with a free center",
+    "Bb2 or Bd3 against the king"
+   ],
+   "watch": "With 3…d5! Black hits back at once. Objectively Black is slightly better, so this is a weapon for quick games.",
+   "books": [],
+   "videos": [
+    [
+     "Sicilian Wing Gambit (Hanging Pawns)",
+     "https://www.youtube.com/watch?v=k1RzV1Czzhw"
+    ],
+    [
+     "The Wing Gambit against French and Sicilian (GothamChess)",
+     "https://www.youtube.com/watch?v=LMBF4FGzDD4"
+    ]
+   ],
+   "via": [
+    "cxb4 a3"
+   ]
+  },
+  {
+   "id": "rosso",
+   "level": 1400,
+   "group": "White: 1.e4",
+   "title": "Against the Sicilian: Rossolimo",
+   "side": "w",
+   "line": "e4 c5 Nf3 Nc6 Bb5",
+   "idea": "White avoids the open lines and often trades on c6 to give Black doubled pawns.",
+   "plans": [
+    "O-O, Re1 and c3",
+    "Bxc6 followed by d3 and a slow plan",
+    "d4 when the center can be opened well"
+   ],
+   "watch": "The bishop pair can become strong for Black. Keep the position closed after Bxc6.",
+   "books": [],
+   "videos": [
+    [
+     "Rossolimo Attack, part 1 (Saint Louis Chess Club)",
+     "https://www.youtube.com/watch?v=sAUyCuRlDeg"
+    ],
+    [
+     "Sicilian Defense: Rossolimo Variation",
+     "https://www.youtube.com/watch?v=VSDX0DZh-08"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "moscow",
+   "level": 1400,
+   "group": "White: 1.e4",
+   "title": "Against the Sicilian: Moscow",
+   "side": "w",
+   "line": "e4 c5 Nf3 d6 Bb5+",
+   "idea": "A check that saves theory: White castles quickly and chooses the plan afterwards.",
+   "plans": [
+    "O-O, Re1, c3 and d4",
+    "After 3…Bd7: Bxd7+ and c4 with a bind on d5"
+   ],
+   "watch": "3…Nd7 keeps the bishops and leads to a sharper game than 3…Bd7.",
+   "books": [],
+   "videos": [
+    [
+     "Moscow Variation – Theory (Hanging Pawns)",
+     "https://www.youtube.com/watch?v=vwQVr9bHmXk"
+    ],
+    [
+     "Sicilian Defense: Moscow Variation",
+     "https://www.youtube.com/watch?v=HOqQ8ZcSlLY"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "vfrench",
+   "level": 1000,
+   "group": "White: 1.e4",
+   "title": "Against the French",
+   "side": "w",
+   "line": "e4 e6 d4 d5",
+   "idea": "White has more space. The key decision comes on move three: Nc3, Nd2, e5 or the exchange.",
+   "plans": [
+    "e5 with the chain d4–e5 and play on the kingside",
+    "Nc3 with a sharp fight",
+    "Nd2 to avoid the pin with …Bb4"
+   ],
+   "watch": "A bishop on d3 must not cut the queen off from d4: …Qb6 and …cxd4 may win a pawn.",
+   "books": [],
+   "videos": [
+    [
+     "Secret Weapon for White Against the French",
+     "https://www.youtube.com/watch?v=xd5rR7tCEuI"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "milner",
+   "level": 1200,
+   "group": "White: 1.e4",
+   "title": "Against the French: Advance and Milner-Barry Gambit",
+   "side": "w",
+   "line": "e4 e6 d4 d5 e5 c5 c3",
+   "idea": "White gains space with e5. In the Milner-Barry Gambit the pawn on d4 is given up for fast development.",
+   "plans": [
+    "Bd3, O-O and Nc3 after the pawn on d4 falls",
+    "Qg4 or Qe2 with play on the kingside",
+    "Keep the pawn on e5 well supported"
+   ],
+   "watch": "After 6.Bd3 cxd4 7.cxd4 Nxd4?? 8.Nxd4 Qxd4 9.Bb5+ wins the queen. So Black plays 7…Bd7 first and can then take on d4. Objectively Black is slightly better there, but the defense is not easy.",
+   "books": [],
+   "videos": [
+    [
+     "Gambits like the Milner-Barry (Saint Louis Chess Club)",
+     "https://www.youtube.com/watch?v=8BZx6uxP0Pc"
+    ],
+    [
+     "The French Defense and the Milner-Barry Gambit",
+     "https://www.youtube.com/watch?v=lc_xRxRJB5w"
+    ]
+   ],
+   "via": [
+    "Nc6 Nf3 Qb6 Bd3 cxd4 cxd4 Bd7 O-O Nxd4 Nxd4 Qxd4 Nc3"
+   ]
+  },
+  {
+   "id": "wingfr",
+   "level": 900,
+   "group": "White: 1.e4",
+   "title": "Against the French: Wing Gambit",
+   "side": "w",
+   "line": "e4 e6 Nf3 d5 e5 c5 b4",
+   "idea": "The b-pawn lures the c-pawn away. Without it White’s center with d4 and e5 stands firm.",
+   "plans": [
+    "4…cxb4 5.a3 and then d4",
+    "Bd3, O-O and an attack on the kingside",
+    "Pressure on the open a-file"
+   ],
+   "watch": "Black gets the d5–c4 squares for the pieces. Without an attack White is just a pawn down.",
+   "books": [],
+   "videos": [
+    [
+     "Attack With the French Wing Gambit (Chess Boot Camp)",
+     "https://www.youtube.com/watch?v=ekik812UhT8"
+    ],
+    [
+     "Wing Gambit against French and Sicilian (GothamChess)",
+     "https://www.youtube.com/watch?v=LMBF4FGzDD4"
+    ]
+   ],
+   "via": [
+    "cxb4 a3"
+   ]
+  },
+  {
+   "id": "ortho",
+   "level": 800,
+   "group": "White: 1.e4",
+   "title": "Against the French: Orthoschnapp Gambit",
+   "side": "w",
+   "line": "e4 e6 c4 d5 cxd5 exd5 Qb3",
+   "idea": "A trappy surprise: the queen eyes b7 and f7, and the pawn on e4 is bait.",
+   "plans": [
+    "4…dxe4 5.Bc4 with a double threat on f7",
+    "Nc3–d5 or Nxe4",
+    "d3 to open more lines"
+   ],
+   "watch": "After 5…Qe7 or 5…Qd7 Black holds. White then needs quick development.",
+   "books": [],
+   "videos": [
+    [
+     "The Orthoschnapp Gambit (Eric Rosen)",
+     "https://www.youtube.com/watch?v=WEy6DtVBNLM"
+    ],
+    [
+     "The Orthoschnapp Gambit Explained (Jonathan Schrantz)",
+     "https://www.youtube.com/watch?v=8zNOJ-xOZNs"
+    ]
+   ],
+   "via": [
+    "dxe4 Bc4 Qe7",
+    "dxe4 Bc4 Qd7",
+    "dxe4 Bc4 Qf6",
+    "dxe4 Bc4 Nh6",
+    "d4",
+    "Nf6",
+    "c6"
+   ]
+  },
+  {
+   "id": "duhm",
+   "level": 900,
+   "group": "White: 1.e4",
+   "title": "Against the French: Diemer-Duhm Gambit",
+   "side": "w",
+   "line": "e4 e6 d4 d5 c4",
+   "idea": "White strikes twice in the center and offers the e-pawn, much like in the Blackmar-Diemer Gambit.",
+   "plans": [
+    "3…dxe4 4.Nc3 Nf6 5.f3",
+    "a3 to question a bishop on b4",
+    "Bd3, O-O and the open f-file"
+   ],
+   "watch": "Black’s …c5 or …Bb4 are good answers. Watch the pawn on d4.",
+   "books": [],
+   "videos": [
+    [
+     "Diemer-Duhm Gambit: Crush the French Defense",
+     "https://www.youtube.com/watch?v=9PzaegDR-Ls"
+    ],
+    [
+     "Diemer-Duhm Gambit, Anti-French Secret Weapon (Chess Boot Camp)",
+     "https://www.youtube.com/watch?v=43C775FByZo"
+    ]
+   ],
+   "via": [
+    "dxe4 Nc3 Nf6 f3",
+    "dxe4 Nc3 Bb4",
+    "dxe4 Nc3 c5",
+    "dxe4 Nc3 Nf6 f3 exf3 Nxf3",
+    "dxe4 Nc3 Nf6 f3 Bb4",
+    "dxc4",
+    "Nf6",
+    "c6"
+   ]
+  },
+  {
+   "id": "kia",
+   "level": 1100,
+   "group": "White: 1.e4",
+   "title": "Against the French: King’s Indian Attack",
+   "side": "w",
+   "line": "e4 e6 d3",
+   "idea": "White sets up the pieces almost the same way every time and attacks on the kingside.",
+   "plans": [
+    "Nd2, Ngf3, g3, Bg2, O-O",
+    "Re1 and e5 to gain space",
+    "h4, Nf1–h2–g4 towards the king"
+   ],
+   "watch": "Black gets play on the queenside. White should not wait too long with e5.",
+   "books": [],
+   "videos": [
+    [
+     "Learn the King’s Indian Attack in 10 Minutes",
+     "https://www.youtube.com/watch?v=3orflWmplxE"
+    ],
+    [
+     "King’s Indian Attack: One Setup Against Every Defense",
+     "https://www.youtube.com/watch?v=8ePUoTRGjJ4"
+    ]
+   ],
+   "via": [
+    "d5 Nd2 Nf6 Ngf3 c5 g3",
+    "d5 Nd2 c5 Ngf3 Nc6 g3"
+   ]
+  },
+  {
+   "id": "vcaro",
+   "level": 1000,
+   "group": "White: 1.e4",
+   "title": "Against the Caro-Kann",
+   "side": "w",
+   "line": "e4 c6 d4 d5",
+   "idea": "Black is solid but passive. White uses the extra space or opens the game with c4.",
+   "plans": [
+    "Advance: e5, Nf3, Be2, O-O",
+    "Panov: exd5 cxd5 c4",
+    "Main line: Nc3 dxe4 Nxe4"
+   ],
+   "watch": "In the Advance the bishop on f5 stands well. Challenge it with h4, or with Nf3 and Be2.",
+   "books": [],
+   "videos": [
+    [
+     "Two Knights Variation Against the Caro-Kann",
+     "https://www.youtube.com/watch?v=9E9eDY1jNOs"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "fantasy",
+   "level": 1200,
+   "group": "White: 1.e4",
+   "title": "Against the Caro-Kann: Fantasy Variation",
+   "side": "w",
+   "line": "e4 c6 d4 d5 f3",
+   "idea": "White supports the center with the f-pawn and wants to take back on e4 with a pawn.",
+   "plans": [
+    "…dxe4 fxe4 with a broad center and an open f-file",
+    "Nf3, Bc4 and O-O",
+    "Against …e6: Nc3 and Be3"
+   ],
+   "watch": "3…dxe4 4.fxe4 e5! is critical. Do not grab on e5: 5.dxe5 allows …Qh4+.",
+   "books": [],
+   "videos": [
+    [
+     "Caro-Kann: Fantasy Variation (Saint Louis Chess Club)",
+     "https://www.youtube.com/watch?v=YVY6GtV4nsQ"
+    ],
+    [
+     "Caro-Kann, Fantasy Variation (Hanging Pawns)",
+     "https://www.youtube.com/watch?v=Gq2JuVmvycY"
+    ]
+   ],
+   "via": [
+    "dxe4 fxe4 e5 Nf3"
+   ]
+  },
+  {
+   "id": "hillbilly",
+   "level": 700,
+   "group": "White: 1.e4",
+   "title": "Against the Caro-Kann: Hillbilly Attack",
+   "side": "w",
+   "line": "e4 c6 Bc4 d5 Bb3",
+   "idea": "The bishop goes to c4 although …d5 hits it. If Black takes on e4, the queen comes to h5.",
+   "plans": [
+    "3…dxe4 4.Qh5 threatens mate on f7",
+    "Qe2 or Nc3 to win the pawn back",
+    "Nge2 or Nh3 and O-O"
+   ],
+   "watch": "After 4…e6 nothing is attacked any more, and Black’s position is sound. A weapon for quick games.",
+   "books": [],
+   "videos": [
+    [
+     "Winning with the Hillbilly Attack (Miodrag Perunovic)",
+     "https://www.youtube.com/watch?v=xejiDIlHlYA"
+    ],
+    [
+     "The Hillbilly Attack and how to refute it (Hanging Pawns)",
+     "https://www.youtube.com/watch?v=-Sri7x0cwT8"
+    ]
+   ],
+   "via": [
+    "dxe4 Qh5"
+   ]
+  },
+  {
+   "id": "tennison",
+   "level": 700,
+   "group": "White: 1.e4",
+   "title": "Against the Scandinavian: Tennison Gambit",
+   "side": "w",
+   "line": "e4 d5 Nf3",
+   "idea": "White leaves the e-pawn and jumps to g5. One careless move by Black costs the queen.",
+   "plans": [
+    "2…dxe4 3.Ng5 Nf6 4.d3",
+    "4…exd3 5.Bxd3 h6? 6.Nxf7! Kxf7 7.Bg6+ wins the queen",
+    "Nc3 and Qe2 to win the pawn back"
+   ],
+   "watch": "After 3…e5 or a calm …e6 Black is simply better. It lives from surprise.",
+   "books": [],
+   "videos": [
+    [
+     "Tennison Gambit Chess Trap (Remote Chess Academy)",
+     "https://www.youtube.com/watch?v=zezHPxg-zCc"
+    ],
+    [
+     "Intercontinental Ballistic Missile Gambit (GothamChess)",
+     "https://www.youtube.com/watch?v=yc91zIltxIo"
+    ]
+   ],
+   "via": [
+    "dxe4 Ng5 Nf6 d3 exd3 Bxd3 h6 Nxf7"
+   ]
+  },
+  {
+   "id": "e5black",
+   "level": 400,
+   "group": "Black against 1.e4",
+   "title": "Open Games: 1…e5",
+   "side": "b",
+   "line": "e4 e5",
+   "idea": "Black claims an equal share of the center. Classical, instructive and sound at every level.",
+   "plans": [
+    "…Nc6, …Nf6, …Bc5 or …Be7, castle short",
+    "The …d5 break usually solves Black’s problems"
+   ],
+   "watch": "Against 2.Qh5 stay calm: 2…Nc6, then 3.Bc4 g6! and there is no mate on f7.",
+   "books": [],
+   "videos": [
+    [
+     "1…e5 Repertoire for Black (Hanging Pawns)",
+     "https://www.youtube.com/watch?v=GTo-FC9guYY"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "traxler",
+   "level": 1100,
+   "group": "Black against 1.e4",
+   "title": "Traxler Counterattack",
+   "side": "b",
+   "line": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 Bc5",
+   "idea": "Black ignores the attack on f7 and aims at f2 instead. One careless move by White, and the attack turns around.",
+   "plans": [
+    "5.Nxf7 Bxf2+ and …Nxe4+",
+    "…Qe7 and …Rf8 on the open file",
+    "…d5 to bring out the last bishop"
+   ],
+   "watch": "5.Bxf7+ Ke7 followed by a calm retreat is the best reply. White then keeps an extra pawn.",
+   "books": [],
+   "videos": [
+    [
+     "Traxler Counter-Attack (GothamChess)",
+     "https://www.youtube.com/watch?v=v1jkj-HPLdw"
+    ],
+    [
+     "Chess Openings: Traxler Counter Attack",
+     "https://www.youtube.com/watch?v=te4yVda5mhI"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "rousseau",
+   "level": 900,
+   "group": "Black against 1.e4",
+   "title": "Against the Italian: Rousseau Gambit",
+   "side": "b",
+   "line": "e4 e5 Nf3 Nc6 Bc4 f5",
+   "idea": "A King’s Gambit for Black against the Italian Game. The f-file opens for the rook.",
+   "plans": [
+    "4.exf5 e4 to drive the knight away",
+    "4.d3 Nf6 with a fight for the center",
+    "…d5 with tempo on the bishop"
+   ],
+   "watch": "The bishop on c4 stops short castling. White is better after 4.d3 or 4.d4.",
+   "books": [],
+   "videos": [
+    [
+     "Learn the Rousseau Gambit (ChesswithAkeem)",
+     "https://www.youtube.com/watch?v=M6EikbGwEOk"
+    ],
+    [
+     "Rousseau Gambit Opening Traps (Remote Chess Academy)",
+     "https://www.youtube.com/watch?v=ATAaIYUDQ7E"
+    ]
+   ],
+   "via": [
+    "d3 Nf6"
+   ]
+  },
+  {
+   "id": "shilling",
+   "level": 500,
+   "group": "Black against 1.e4",
+   "title": "Against the Italian: Blackburne Shilling Gambit",
+   "side": "b",
+   "line": "e4 e5 Nf3 Nc6 Bc4 Nd4",
+   "idea": "A pure trap: the pawn on e5 looks free, but the queen on g5 hits the knight and g2 at the same time.",
+   "plans": [
+    "4.Nxe5 Qg5 5.Nxf7 Qxg2 6.Rf1 Qxe4+ 7.Be2 Nf3 is mate",
+    "…c6 and …d5 if White does not bite",
+    "…Nxf3+ and calm development"
+   ],
+   "watch": "After 4.Nxd4 exd4 or 4.O-O Black has only lost time. Use it as a surprise, not as a main weapon.",
+   "books": [],
+   "videos": [
+    [
+     "The tricky Blackburne Shilling Opening Trap (Chess Vibes)",
+     "https://www.youtube.com/watch?v=FTldqwrt504"
+    ],
+    [
+     "Blackburne Shilling Gambit (Chess Talk)",
+     "https://www.youtube.com/watch?v=fjz_P-ceCt0"
+    ]
+   ],
+   "via": [
+    "Nxe5 Qg5 Nxf7 Qxg2 Rf1 Qxe4+ Be2 Nf3#"
+   ]
+  },
+  {
+   "id": "calabrese",
+   "level": 800,
+   "group": "Black against 1.e4",
+   "title": "Against the Bishop’s Opening: Calabrese Countergambit",
+   "side": "b",
+   "line": "e4 e5 Bc4 f5",
+   "idea": "Black hits e4 on move two and wants quick piece play. One of the oldest countergambits.",
+   "plans": [
+    "3.exf5 Nf6 and then …d5 with tempo",
+    "3.d3 Nf6 with development",
+    "…c6 and …d5"
+   ],
+   "watch": "White is better after 3.d3 followed by f4 or Nf3. Black’s king needs care on the open diagonals.",
+   "books": [],
+   "videos": [
+    [
+     "Calabrese Countergambit (thechesswebsite)",
+     "https://www.youtube.com/watch?v=iGqWsB9RV_o"
+    ],
+    [
+     "Calabrese Counter Gambit (Chess Boot Camp)",
+     "https://www.youtube.com/watch?v=HTnH3PNVr3U"
+    ]
+   ],
+   "via": [
+    "d3 Nf6",
+    "exf5 Nf6",
+    "Nc3 Nf6",
+    "Nf3",
+    "d4",
+    "Bxg8 Rxg8"
+   ]
+  },
+  {
+   "id": "berlin",
+   "level": 1600,
+   "group": "Black against 1.e4",
+   "title": "Against the Ruy Lopez: Berlin",
+   "side": "b",
+   "line": "e4 e5 Nf3 Nc6 Bb5 Nf6",
+   "idea": "Black hits e4 at once. The Berlin endgame without queens is tough and very hard to crack.",
+   "plans": [
+    "Berlin endgame: king on e8 or c8, bishop pair",
+    "Against d3: …Bc5 and …d6"
+   ],
+   "watch": "After 4.O-O Nxe4 5.Re1 Nd6 all is well, but do not cling to the extra pawn.",
+   "books": [],
+   "videos": [
+    [
+     "Ruy Lopez – Berlin Defense (Hanging Pawns)",
+     "https://www.youtube.com/watch?v=eM1yKnw2g2w"
+    ],
+    [
+     "The Berlin explained by GM Sam Shankland",
+     "https://www.youtube.com/watch?v=B-R74qvIUWU"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "morphy",
+   "level": 1400,
+   "group": "Black against 1.e4",
+   "title": "Against the Ruy Lopez: Morphy Defense",
+   "side": "b",
+   "line": "e4 e5 Nf3 Nc6 Bb5 a6",
+   "idea": "…a6 asks the bishop a question. Black gets room with …b5 and can choose the Marshall Attack later.",
+   "plans": [
+    "Closed: …Be7, …b5, …d6, …O-O, …Na5 and …c5",
+    "Marshall: …d5! gives a pawn for an attack",
+    "Open: …Nxe4"
+   ],
+   "watch": "After 5…b5 6.Bb3 White often threatens a4. Keep an eye on the b-pawn.",
+   "books": [],
+   "videos": [
+    [
+     "Ruy Lopez – Morphy Defense (IM Ostrovskiy)",
+     "https://www.youtube.com/watch?v=X1tFgq8el-E"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "schliemann",
+   "level": 1500,
+   "group": "Black against 1.e4",
+   "title": "Against the Ruy Lopez: Schliemann (Jaenisch) Gambit",
+   "side": "b",
+   "line": "e4 e5 Nf3 Nc6 Bb5 f5",
+   "idea": "Black attacks e4 with the f-pawn on move three and gets an open f-file.",
+   "plans": [
+    "4.Nc3 fxe4 5.Nxe4 Nf6 or …d5",
+    "4.d3 fxe4 5.dxe4 Nf6 with healthy development",
+    "…Bc5 and …O-O"
+   ],
+   "watch": "The king is a little open. Check every line for Qh5+ and for Nxe5.",
+   "books": [],
+   "videos": [
+    [
+     "Ruy Lopez, Schliemann Defense (Hanging Pawns)",
+     "https://www.youtube.com/watch?v=O47HSmvIkog"
+    ],
+    [
+     "The Jaenisch Gambit Explained (Arturs Neiksans)",
+     "https://www.youtube.com/watch?v=Q3WTXWCy7Hk"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "marshall",
+   "level": 1900,
+   "group": "Black against 1.e4",
+   "title": "Against the Ruy Lopez: Marshall Attack",
+   "side": "b",
+   "line": "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 O-O",
+   "idea": "Black gives the e-pawn for a lasting attack on the white king. One of the best studied gambits of all.",
+   "plans": [
+    "8.c3 d5 9.exd5 Nxd5 10.Nxe5 Nxe5 11.Rxe5 c6",
+    "…Bd6, …Qh4 and …Qh3",
+    "…Bg4 or …Bf5 and …Rae8"
+   ],
+   "watch": "White can avoid it with 8.a4 or 8.h3 (Anti-Marshall). Black needs an answer to those as well.",
+   "books": [],
+   "videos": [
+    [
+     "Marshall Attack (Saint Louis Chess Club)",
+     "https://www.youtube.com/watch?v=6aj8UKCoYUs"
+    ],
+    [
+     "Master the Marshall Attack (Hanging Pawns)",
+     "https://www.youtube.com/watch?v=OzFVBBVHAZs"
+    ]
+   ],
+   "via": [
+    "c3 d5 exd5 Nxd5 Nxe5 Nxe5 Rxe5 c6"
+   ]
+  },
+  {
+   "id": "petrov",
+   "level": 1200,
+   "group": "Black against 1.e4",
+   "title": "Petrov Defense",
+   "side": "b",
+   "line": "e4 e5 Nf3 Nf6",
+   "idea": "Instead of guarding e5 Black attacks e4. Symmetrical and very solid.",
+   "plans": [
+    "After 3.Nxe5 d6 4.Nf3 Nxe4: …d5 and quick development",
+    "…Re8 and pressure on the e-file"
+   ],
+   "watch": "3.Nxe5 Nxe4? 4.Qe2 is unpleasant: after 4…Nf6?? 5.Nc6+ the queen is lost.",
+   "books": [
+    "Konstantin Sakaev: The Petroff – An Expert Repertoire for Black (2011)"
+   ],
+   "videos": [
+    [
+     "Don’t Play Petrov’s Defence Until You Watch This",
+     "https://www.youtube.com/watch?v=7BP75uQOIak"
+    ],
+    [
+     "Learn Petrov Defense in 7 minutes",
+     "https://www.youtube.com/watch?v=mSWRvLT0-Lo"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "stafford",
+   "level": 1000,
+   "group": "Black against 1.e4",
+   "title": "Stafford Gambit",
+   "side": "b",
+   "line": "e4 e5 Nf3 Nf6 Nxe5 Nc6",
+   "idea": "Black gives a pawn for open lines and a whole set of traps around f2 and h2.",
+   "plans": [
+    "…dxc6, …Bc5 and …Ng4",
+    "…h5 and …Qd4 with threats",
+    "…Bg4 when White grabs too much"
+   ],
+   "watch": "Objectively White is clearly better after calm moves such as d3 and Be2 or f3 and c3. Use it in quick games.",
+   "books": [],
+   "videos": [
+    [
+     "A Beginner Lesson in the Stafford Gambit (Eric Rosen)",
+     "https://www.youtube.com/watch?v=XkB4IVNaZWw"
+    ],
+    [
+     "Stafford Gambit: 13 Traps",
+     "https://www.youtube.com/watch?v=O2tdxe_nl6w"
+    ]
+   ],
+   "via": [
+    "Nxc6 dxc6",
+    "Nxc6 dxc6 d3 Bc5 Bg5 Nxe4 Bxd8 Bxf2+ Ke2 Bg4#",
+    "Nxc6 dxc6 e5 Ne4 d3 Bc5 dxe4 Bxf2+ Ke2 Bg4+"
+   ]
+  },
+  {
+   "id": "philidor",
+   "level": 1000,
+   "group": "Black against 1.e4",
+   "title": "Philidor Defense",
+   "side": "b",
+   "line": "e4 e5 Nf3 d6",
+   "idea": "Firm and a little cramped. Black holds e5 and waits for the right moment to open up.",
+   "plans": [
+    "Hanham: …Nd7, …Be7, …c6",
+    "…exd4 and …g6 with pressure on d4"
+   ],
+   "watch": "f7 is sensitive: always check Bc4 and Ng5.",
+   "books": [
+    "Christian Bauer: The Philidor Files (2006)"
+   ],
+   "videos": [
+    [
+     "Introduction to the Philidor Defense",
+     "https://www.youtube.com/watch?v=Q4bp4qlRqGg"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "philctr",
+   "level": 1100,
+   "group": "Black against 1.e4",
+   "title": "Philidor Countergambit",
+   "side": "b",
+   "line": "e4 e5 Nf3 d6 d4 f5",
+   "idea": "Philidor’s own idea, also played by Morphy: Black attacks e4 at once instead of defending e5.",
+   "plans": [
+    "4.dxe5 fxe4 5.Ng5 d5",
+    "…Bc5 and …Nh6 aiming at f2",
+    "A strong pawn on e4"
+   ],
+   "watch": "White is clearly better after 4.Bc4 or 4.Nc3. Know these two answers before you play it.",
+   "books": [],
+   "videos": [
+    [
+     "Paul Morphy’s Philidor Countergambit (ChessNetwork)",
+     "https://www.youtube.com/watch?v=yOHadvFWP_Q"
+    ],
+    [
+     "The Philidor Counter Gambit (PowerPlayChess)",
+     "https://www.youtube.com/watch?v=cY4qdkiQY_U"
+    ]
+   ],
+   "via": [
+    "dxe5 fxe4 Ng5 d5",
+    "Bc4",
+    "Nc3",
+    "exf5",
+    "Nxe5"
+   ]
+  },
+  {
+   "id": "latvian",
+   "level": 900,
+   "group": "Black against 1.e4",
+   "title": "Latvian Gambit",
+   "side": "b",
+   "line": "e4 e5 Nf3 f5",
+   "idea": "A King’s Gambit with colors reversed. Black goes for open lines from the second move.",
+   "plans": [
+    "3.Nxe5 Qf6 and then …fxe4",
+    "3.exf5 e4 to drive the knight away",
+    "…d5 and quick development"
+   ],
+   "watch": "Objectively White is clearly better. The e8–h5 diagonal is weak, so watch out for Qh5+.",
+   "books": [],
+   "videos": [
+    [
+     "Learn the Latvian Gambit in 10 Minutes",
+     "https://www.youtube.com/watch?v=aw-yaJO48qQ"
+    ],
+    [
+     "Chess Openings: Latvian Gambit",
+     "https://www.youtube.com/watch?v=2flPdsk9uz4"
+    ]
+   ],
+   "via": [
+    "Nxe5 Qf6 d4 d6 Nc4 fxe4",
+    "Nxe5 Qf6 Nc4 fxe4",
+    "exf5 e4"
+   ]
+  },
+  {
+   "id": "elephant",
+   "level": 800,
+   "group": "Black against 1.e4",
+   "title": "Elephant Gambit",
+   "side": "b",
+   "line": "e4 e5 Nf3 d5",
+   "idea": "Black strikes in the center at once instead of defending e5.",
+   "plans": [
+    "3.exd5 e4 to chase the knight",
+    "…Nf6 and …Qxd5 to win the pawn back",
+    "Quick castling"
+   ],
+   "watch": "Objectively White is better after both 3.exd5 and 3.Nxe5. It works best as a surprise in quick games.",
+   "books": [],
+   "videos": [
+    [
+     "Learn the Elephant Gambit",
+     "https://www.youtube.com/watch?v=l3OvypYIL1A"
+    ],
+    [
+     "Learn to Play the Elephant Gambit!",
+     "https://www.youtube.com/watch?v=W6aWEFLzJDQ"
+    ]
+   ],
+   "via": [
+    "exd5 e4"
+   ]
+  },
+  {
+   "id": "falkbeer",
+   "level": 1100,
+   "group": "Black against 1.e4",
+   "title": "Against the King’s Gambit: Falkbeer",
+   "side": "b",
+   "line": "e4 e5 f4 d5",
+   "idea": "Black does not take the pawn but strikes back in the center. The pawn on e4 cramps White.",
+   "plans": [
+    "3.exd5 e4 and then …Nf6",
+    "…Bc5 or …Bb4 with active pieces",
+    "…O-O and …Re8 on the e-file"
+   ],
+   "watch": "White plays d3 to remove the pawn on e4. Black has to stay active then.",
+   "books": [
+    "John Shaw: The King’s Gambit (2013)"
+   ],
+   "videos": [
+    [
+     "Falkbeer Countergambit",
+     "https://www.youtube.com/watch?v=_zW3DLLlXQs"
+    ],
+    [
+     "King’s Gambit Declined: Falkbeer, plans and strategies",
+     "https://www.youtube.com/watch?v=sKfwNPiFIhw"
+    ]
+   ],
+   "via": [
+    "exd5 e4 d3 Nf6"
+   ]
+  },
+  {
+   "id": "najdorf",
+   "level": 1900,
+   "group": "Black against 1.e4",
+   "title": "Sicilian: Najdorf",
+   "side": "b",
+   "line": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6",
+   "idea": "…a6 takes b5 from White’s pieces and prepares …e5 or …b5. The most ambitious answer to 1.e4.",
+   "plans": [
+    "…e5 with space and play against f5 and d5",
+    "…b5, …Bb7, pressure on e4",
+    "The exchange sacrifice …Rxc3"
+   ],
+   "watch": "After …e5 the d5 square stays weak. Try to trade off a knight that lands there.",
+   "books": [
+    "Kiril Georgiev, Atanas Kolev: The Sharpest Sicilian (2007)"
+   ],
+   "videos": [
+    [
+     "The Najdorf Sicilian explained by GM Anish Giri",
+     "https://www.youtube.com/watch?v=mcyquJNlj8E"
+    ],
+    [
+     "How to Play the Sicilian Najdorf",
+     "https://www.youtube.com/watch?v=JuLYgClRe-Q"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "dragon",
+   "level": 1600,
+   "group": "Black against 1.e4",
+   "title": "Sicilian: Dragon",
+   "side": "b",
+   "line": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6",
+   "idea": "The g7 bishop rakes down to b2. With opposite castling both sides race at the king.",
+   "plans": [
+    "…Rc8 and …Ne5–c4",
+    "Exchange sacrifice on c3",
+    "…h5 slows White’s pawns"
+   ],
+   "watch": "Trading the bishop with Bh6 is White’s main idea. After that the best defender is gone.",
+   "books": [
+    "Chris Ward: Winning with the Sicilian Dragon 2 (2001)"
+   ],
+   "videos": [
+    [
+     "Sicilian Defense – Dragon Variation",
+     "https://www.youtube.com/watch?v=esbm4nL5G-A"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "accdragon",
+   "level": 1500,
+   "group": "Black against 1.e4",
+   "title": "Sicilian: Accelerated Dragon",
+   "side": "b",
+   "line": "e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6",
+   "idea": "Black saves …d6 and can often play …d5 in one go. White’s best reply is the Maroczy Bind with c4.",
+   "plans": [
+    "A quick …d5",
+    "Against the Maroczy: trade pieces, then …a5 and …f5"
+   ],
+   "watch": "After Bc4 move order matters: …O-O before …Na5 and …d6 is precise.",
+   "books": [
+    "John Donaldson, Jeremy Silman: Accelerated Dragons (1998)"
+   ],
+   "videos": [
+    [
+     "Accelerated Dragon (GM Seirawan)",
+     "https://www.youtube.com/watch?v=13Y4QR_-Upc"
+    ],
+    [
+     "Hyperaccelerated Dragon – Theory",
+     "https://www.youtube.com/watch?v=TfEVReirrtI"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "svesh",
+   "level": 1900,
+   "group": "Black against 1.e4",
+   "title": "Sicilian: Sveshnikov",
+   "side": "b",
+   "line": "e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 Nf6 Nc3",
+   "idea": "With …e5 Black drives the knight away and accepts a hole on d5 in return for active pieces.",
+   "plans": [
+    "…a6, …b5 and …f5",
+    "Bishop pair and pressure on the g-file"
+   ],
+   "watch": "The knight on a3 is on the rim. White wants to bring it via c2 to e3 and clamp d5.",
+   "books": [
+    "Vassilios Kotronias: The Sicilian Sveshnikov, Grandmaster Repertoire 18 (2014)"
+   ],
+   "videos": [
+    [
+     "Sveshnikov Variation – Theory (Hanging Pawns)",
+     "https://www.youtube.com/watch?v=vM5KUWXPkbo"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "taimanov",
+   "level": 1700,
+   "group": "Black against 1.e4",
+   "title": "Sicilian: Taimanov",
+   "side": "b",
+   "line": "e4 c5 Nf3 e6",
+   "idea": "A flexible set-up with a small center on e6 and d6 or a6. Black reveals the plan late.",
+   "plans": [
+    "…a6, …Qc7, …b5",
+    "Hedgehog: a6, b6, d6, e6 with …d5 or …b5 at the right moment"
+   ],
+   "watch": "Nb5 with an eye on d6 and c7 is common. Plan …a6 in time.",
+   "books": [
+    "A. Delchev, S. Semkov: The Most Flexible Sicilian (2014)"
+   ],
+   "videos": [
+    [
+     "Taimanov Sicilian – Basics, Strategy, Theory",
+     "https://www.youtube.com/watch?v=urpEN-6XDoY"
+    ]
+   ],
+   "via": [
+    "d4 cxd4 Nxd4 Nc6"
+   ]
+  },
+  {
+   "id": "kan",
+   "level": 1600,
+   "group": "Black against 1.e4",
+   "title": "Sicilian: Kan",
+   "side": "b",
+   "line": "e4 c5 Nf3 e6 d4 cxd4 Nxd4 a6",
+   "idea": "Black keeps b5 under control and leaves the pieces at home for a moment. Every set-up stays possible.",
+   "plans": [
+    "…Qc7, …b5 and …Bb7",
+    "…Nf6 and …d6",
+    "Hedgehog against c4: …b6, …d6, …Nbd7"
+   ],
+   "watch": "Black is behind in development. Against Bd3 and c4 the break …b5 or …d5 needs patience.",
+   "books": [],
+   "videos": [
+    [
+     "Sicilian Kan (Hanging Pawns)",
+     "https://www.youtube.com/watch?v=9CxgfDX44Ug"
+    ],
+    [
+     "Sicilian Defense: Kan Variation",
+     "https://www.youtube.com/watch?v=w40R3zBk6x4"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "schev",
+   "level": 1800,
+   "group": "Black against 1.e4",
+   "title": "Sicilian: Scheveningen",
+   "side": "b",
+   "line": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 e6",
+   "idea": "The small center on d6 and e6 holds everything together. Black expands on the queenside.",
+   "plans": [
+    "…a6, …Qc7 and …b5",
+    "…Nc6, …Be7 and …O-O",
+    "The break …d5 when White attacks on the wing"
+   ],
+   "watch": "The Keres Attack 6.g4 is the most dangerous reply. Learn it first.",
+   "books": [],
+   "videos": [
+    [
+     "Learn the Sicilian Scheveningen (Saint Louis Chess Club)",
+     "https://www.youtube.com/watch?v=kmPf2mwFK2Y"
+    ],
+    [
+     "Scheveningen Variation – Theory (Hanging Pawns)",
+     "https://www.youtube.com/watch?v=8G9jKtm8Sds"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "classical",
+   "level": 1700,
+   "group": "Black against 1.e4",
+   "title": "Sicilian: Classical",
+   "side": "b",
+   "line": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 Nc6",
+   "idea": "Both knights come out to their natural squares. Black keeps the choice between …e6, …e5 and …g6.",
+   "plans": [
+    "Richter-Rauzer 6.Bg5: …e6, …a6 and …Bd7",
+    "Against 6.Bc4: …Qb6 or …e6",
+    "Against 6.Be2: …e5"
+   ],
+   "watch": "After Bg5 and Bxf6 the pawns are doubled. The bishop pair and the center make up for it.",
+   "books": [],
+   "videos": [
+    [
+     "Introduction to the Classical Sicilian",
+     "https://www.youtube.com/watch?v=L-Xn3iEgsEQ"
+    ],
+    [
+     "The Classical Sicilian Explained (GM Arnaudov)",
+     "https://www.youtube.com/watch?v=5O-2_-dnRrc"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "antisic",
+   "level": 1300,
+   "group": "Black against 1.e4",
+   "title": "Sicilian: against the side lines",
+   "side": "b",
+   "line": "e4 c5",
+   "idea": "Many opponents avoid the open lines. With clear answers to the Alapin, Morra, Grand Prix and Bb5, Black is fine.",
+   "plans": [
+    "Against 2.c3: …Nf6 or …d5",
+    "Against the Grand Prix: …g6, …Bg7, …e6",
+    "Against Bb5+: …Bd7"
+   ],
+   "watch": "In the Morra do not underestimate Bc4 and Qe2 followed by Rd1.",
+   "books": [],
+   "videos": [
+    [
+     "Anti-Sicilians for Black: the Alapin (GM King)",
+     "https://www.youtube.com/watch?v=VR4jobxCXuw"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "french",
+   "level": 1000,
+   "group": "Black against 1.e4",
+   "title": "French Defense",
+   "side": "b",
+   "line": "e4 e6",
+   "idea": "Black sets up …d5 and attacks the white center with …c5 and …f6. The c8 bishop is the problem child.",
+   "plans": [
+    "…c5 and …Qb6 against d4",
+    "…f6 against the spearhead on e5",
+    "…b6 and …Ba6 trades the bad bishop"
+   ],
+   "watch": "The bishop sacrifice on h7 (Bxh7+, Ng5+, Qh5) is in the air once the f6 knight is gone.",
+   "books": [
+    "John Watson: Play the French, 4th edition (2012)",
+    "Viktor Moskalenko: The Even More Flexible French (2015)"
+   ],
+   "videos": [
+    [
+     "How to Play the French Defense",
+     "https://www.youtube.com/watch?v=LxfeZTg-vF8"
+    ],
+    [
+     "The French Defense Explained",
+     "https://www.youtube.com/watch?v=rNnx4Y5c6wU"
+    ],
+    [
+     "French Defense (playlist)",
+     "https://www.youtube.com/playlist?list=PL9plvGjsxRk-2eY-t8ANw_eABB0Hk4-KO"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "caro",
+   "level": 900,
+   "group": "Black against 1.e4",
+   "title": "Caro-Kann Defense",
+   "side": "b",
+   "line": "e4 c6",
+   "idea": "Like the French, but the c8 bishop gets out before …e6. A very sturdy pawn structure.",
+   "plans": [
+    "…Bf5 or …Bg4, then …e6",
+    "…c5 against the Advance",
+    "Endgames are often pleasant"
+   ],
+   "watch": "In the main line with h4 the bishop on g6 needs an escape square: …h6.",
+   "books": [
+    "Lars Schandorff: The Caro-Kann, Grandmaster Repertoire 7 (2010)",
+    "Jovanka Houska: Opening Repertoire – The Caro-Kann (2015)"
+   ],
+   "videos": [
+    [
+     "Introduction to the Caro-Kann Defense",
+     "https://www.youtube.com/watch?v=67gr8tQwGrI"
+    ],
+    [
+     "Caro-Kann Opening Theory (playlist)",
+     "https://www.youtube.com/playlist?list=PLssNbVBYrGcBZfLbeAU7d8llHf2jxBEl7"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "scandi",
+   "level": 600,
+   "group": "Black against 1.e4",
+   "title": "Scandinavian Defense",
+   "side": "b",
+   "line": "e4 d5",
+   "idea": "Black opens the center at once. Easy to learn, because White can hardly avoid it.",
+   "plans": [
+    "…Qa5 or …Qd6, …c6, …Bf5, …e6",
+    "…Nf6 with quick piece play"
+   ],
+   "watch": "The queen is out early. Avoid losing time to Bd2 and Nd5.",
+   "books": [
+    "Christian Bauer: Play the Scandinavian (2010)"
+   ],
+   "videos": [
+    [
+     "Mastering the Scandinavian Defense",
+     "https://www.youtube.com/watch?v=iIN3ZyLk6kg"
+    ],
+    [
+     "GM Kramnik about the Scandinavian",
+     "https://www.youtube.com/watch?v=62YtWGl8HvM"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "portuguese",
+   "level": 1200,
+   "group": "Black against 1.e4",
+   "title": "Scandinavian: Portuguese and Icelandic Gambits",
+   "side": "b",
+   "line": "e4 d5 exd5 Nf6",
+   "idea": "Black leaves the pawn on d5 and develops quickly. Against c4 or d4 the game becomes sharp.",
+   "plans": [
+    "3.d4 Bg4: the Portuguese",
+    "3.c4 e6: the Icelandic",
+    "…Qxd5, …Nc6 and castling long"
+   ],
+   "watch": "Black often plays a pawn down. Slow moves are punished more than in other openings.",
+   "books": [],
+   "videos": [
+    [
+     "How to Play the Icelandic Gambit",
+     "https://www.youtube.com/watch?v=XHPWs6ibt-c"
+    ],
+    [
+     "Portuguese Gambit",
+     "https://www.youtube.com/watch?v=KW5sdQlCfks"
+    ]
+   ],
+   "via": [
+    "d4 Bg4",
+    "c4 e6"
+   ]
+  },
+  {
+   "id": "alekhine",
+   "level": 1400,
+   "group": "Black against 1.e4",
+   "title": "Alekhine Defense",
+   "side": "b",
+   "line": "e4 Nf6",
+   "idea": "Black lures the white pawns forward and then attacks them.",
+   "plans": [
+    "…d6 and …Bg4 with pressure on d4",
+    "…g6 and …Bg7"
+   ],
+   "watch": "Against the Four Pawns Attack tempo is everything. Too slow means getting crushed.",
+   "books": [
+    "Timothy Taylor: Alekhine Alert! (2010)"
+   ],
+   "videos": [
+    [
+     "Chess Openings: Alekhine Defense",
+     "https://www.youtube.com/watch?v=G0ctAe7bGzs"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "pirc",
+   "level": 1500,
+   "group": "Black against 1.e4",
+   "title": "Pirc Defense",
+   "side": "b",
+   "line": "e4 d6 d4 Nf6 Nc3 g6",
+   "idea": "White may take the center. Black strikes at it later with …c5 or …e5.",
+   "plans": [
+    "…Bg7, …O-O, then …c5 or …e5",
+    "…c6 and …b5 against long castling"
+   ],
+   "watch": "Against Be3, Qd2 and Bh6 do not castle too early.",
+   "books": [
+    "James Vigus: The Pirc in Black and White (2007)"
+   ],
+   "videos": [
+    [
+     "Pirc: Let White Take the Center, Then Strike Back",
+     "https://www.youtube.com/watch?v=Q_KxbGDotCs"
+    ],
+    [
+     "PIRC Defense: Introduction, Plans, Tactics",
+     "https://www.youtube.com/watch?v=2R0Ws5yvFJs"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "modern",
+   "level": 1600,
+   "group": "Black against 1.e4",
+   "title": "Modern Defense",
+   "side": "b",
+   "line": "e4 g6",
+   "idea": "The bishop goes to g7 at once and the knight waits. Very flexible, but Black has to know when to strike.",
+   "plans": [
+    "…a6, …b5, …Bb7 (Tiger’s Modern)",
+    "…c5 against d4",
+    "…d5 in the Gurgenidze System"
+   ],
+   "watch": "Bc4 and Qf3 aim at f7. Play …e6 in time.",
+   "books": [
+    "Tiger Hillarp Persson: Tiger’s Modern (2005)"
+   ],
+   "videos": [
+    [
+     "Modern Defense – Ideas, Principles, Variations",
+     "https://www.youtube.com/watch?v=slNeLTit2J8"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "odd",
+   "level": 1400,
+   "group": "Black against 1.e4",
+   "title": "Nimzowitsch Defense (1…Nc6)",
+   "side": "b",
+   "line": "e4 Nc6",
+   "idea": "Black presses the center with pieces and takes the opponent out of book early.",
+   "plans": [
+    "…d5 and …Bg4",
+    "…e5, reaching the open games"
+   ],
+   "watch": "Black has less space: White’s d5 comes with tempo.",
+   "books": [],
+   "videos": [
+    [
+     "Nimzowitsch Defense for Black",
+     "https://www.youtube.com/watch?v=i3SZlCXYjkg"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "colorado",
+   "level": 1000,
+   "group": "Black against 1.e4",
+   "title": "Nimzowitsch: Colorado Countergambit",
+   "side": "b",
+   "line": "e4 Nc6 Nf3 f5",
+   "idea": "Black gives the f-pawn and builds a center with …d5 while the bishop comes to f5.",
+   "plans": [
+    "3.exf5 d5 4.d4 Bxf5",
+    "…Qd6 and …O-O-O",
+    "…e5 to open the center"
+   ],
+   "watch": "White is better with natural moves such as Bb5. The king is safest on the queenside.",
+   "books": [],
+   "videos": [
+    [
+     "Learn to Play the Colorado Gambit (The Chess Giant)",
+     "https://www.youtube.com/watch?v=SxoJG4dZgVw"
+    ],
+    [
+     "Colorado Gambit in 10 Minutes (KaspaChess)",
+     "https://www.youtube.com/watch?v=IqYoNLRK7R8"
+    ]
+   ],
+   "via": [
+    "exf5 d5"
+   ]
+  },
+  {
+   "id": "qgdw",
+   "level": 800,
+   "group": "White: 1.d4",
+   "title": "Queen’s Gambit against 2…e6",
+   "side": "w",
+   "line": "d4 d5 c4 e6",
+   "idea": "White presses d5 with c4. It is no real sacrifice, since Black can hardly keep the pawn.",
+   "plans": [
+    "Exchange on d5 and the minority attack b4–b5",
+    "Bg5, e3, Rc1 with pressure on the c-file",
+    "e4 at the right moment"
+   ],
+   "watch": "After 4.Bg5 Nbd7 5.cxd5 exd5 the capture 6.Nxd5? loses a piece to 6…Nxd5! 7.Bxd8 Bb4+.",
+   "books": [
+    "Matthew Sadler: Queen’s Gambit Declined (2000)"
+   ],
+   "videos": [
+    [
+     "How to Play the Queen’s Gambit",
+     "https://www.youtube.com/watch?v=pXMG4KCXo94"
+    ],
+    [
+     "Queen’s Gambit – Opening Theory (playlist)",
+     "https://www.youtube.com/playlist?list=PL9RQPxG_e-Ln7LKSgIniZQNV0gflmcK5K"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "qgaw",
+   "level": 800,
+   "group": "White: 1.d4",
+   "title": "Queen’s Gambit: accepted",
+   "side": "w",
+   "line": "d4 d5 c4 dxc4",
+   "idea": "Black gives up the center and wants to attack it with …c5. White wins the pawn back with e3 or e4.",
+   "plans": [
+    "e3, Bxc4, O-O, Qe2 and e4",
+    "e4 at once with a big center"
+   ],
+   "watch": "Black cannot hold c4: 3.e3 b5? 4.a4 c6? 5.axb5 cxb5? 6.Qf3 hits a8.",
+   "books": [],
+   "videos": [
+    [
+     "Every Queen’s Gambit Player Must Know These 9 Ideas",
+     "https://www.youtube.com/watch?v=ONB_yxkpAws"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "slavw",
+   "level": 1000,
+   "group": "White: 1.d4",
+   "title": "Queen’s Gambit against the Slav",
+   "side": "w",
+   "line": "d4 d5 c4 c6",
+   "idea": "Black guards d5 without locking in the c8 bishop. White chooses between the main line, a quiet e3 and the exchange.",
+   "plans": [
+    "a4 stops …b5",
+    "Ne5 and f3 with e4",
+    "Exchange on d5 with pressure on the c-file"
+   ],
+   "watch": "After …dxc4 Black threatens …b5. Win the pawn back in time.",
+   "books": [],
+   "videos": [
+    [
+     "Slav Defense Main Line – Guide for White",
+     "https://www.youtube.com/watch?v=t2MqFWC8SYM"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "marshsemi",
+   "level": 1700,
+   "group": "White: 1.d4",
+   "title": "Against the Semi-Slav: Marshall Gambit",
+   "side": "w",
+   "line": "d4 d5 c4 e6 Nc3 c6 e4",
+   "idea": "White gives a pawn or two and gets the dark squares. The black king stays in the center for a long time.",
+   "plans": [
+    "4…dxe4 5.Nxe4 Bb4+ 6.Bd2 Qxd4 7.Bxb4 Qxe4+ 8.Be2",
+    "Bd6 to keep the king from castling",
+    "Qd6 or Qd2 and O-O-O"
+   ],
+   "watch": "Black may also stop with 5…Nf6. Learn both, as they lead to very different games.",
+   "books": [],
+   "videos": [
+    [
+     "Marshall Gambit Madness (Saint Louis Chess Club)",
+     "https://www.youtube.com/watch?v=Lvi3O2HknCQ"
+    ],
+    [
+     "The Marshall Gambit in Action (GingerGM)",
+     "https://www.youtube.com/watch?v=bELbe_ZAqEw"
+    ]
+   ],
+   "via": [
+    "dxe4 Nxe4 Bb4+ Bd2 Qxd4 Bxb4 Qxe4+ Be2"
+   ]
+  },
+  {
+   "id": "geller",
+   "level": 1500,
+   "group": "White: 1.d4",
+   "title": "Against the Slav: Geller Gambit",
+   "side": "w",
+   "line": "d4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4 e4",
+   "idea": "White lets Black keep the pawn on c4 and takes the whole center instead.",
+   "plans": [
+    "5…b5 6.e5 Nd5 7.a4",
+    "Ng5 and Qf3 or Qh5",
+    "Ne4–d6 with a knight in the heart of the position"
+   ],
+   "watch": "Black’s queenside pawns are dangerous in an endgame. Keep the initiative and the queens.",
+   "books": [],
+   "videos": [
+    [
+     "Smash the Slav Defense with the Geller Gambit (Jonathan Schrantz)",
+     "https://www.youtube.com/watch?v=raXWercdp6c"
+    ],
+    [
+     "The Geller Gambit (GM Ben Finegold)",
+     "https://www.youtube.com/watch?v=qStqvbUdXVo"
+    ]
+   ],
+   "via": [
+    "b5 e5 Nd5 a4 e6",
+    "b5 e5 Nd5 a4 Nxc3",
+    "b5 e5 Nd5 a4 Bf5",
+    "b5 e5 Nd5 a4 h6",
+    "b5 e5 Ne4",
+    "Bg4",
+    "e6",
+    "b5 e5 Nd5 a4 a6"
+   ]
+  },
+  {
+   "id": "catalan",
+   "level": 1800,
+   "group": "White: 1.d4",
+   "title": "Catalan Opening",
+   "side": "w",
+   "line": "d4 Nf6 c4 e6 g3",
+   "idea": "The g2 bishop presses down the long diagonal on d5 and b7. Quiet, lasting pressure.",
+   "plans": [
+    "Qc2 or Qa4 wins c4 back",
+    "e4 opens the center",
+    "Pressure on the c-file"
+   ],
+   "watch": "Black often takes on c4 and plays …b5. Ne5 or a4 are the typical answers.",
+   "books": [
+    "Boris Avrukh: 1.d4, Grandmaster Repertoire 1 (2008)"
+   ],
+   "videos": [
+    [
+     "Learn the Catalan Opening in 10 minutes",
+     "https://www.youtube.com/watch?v=6zfgCP633io"
+    ],
+    [
+     "How to Play the Catalan: The Fundamentals",
+     "https://www.youtube.com/watch?v=cp754wAj5QA"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "london",
+   "level": 400,
+   "group": "White: 1.d4",
+   "title": "London System",
+   "side": "w",
+   "line": "d4 d5 Bf4",
+   "idea": "One firm set-up against almost everything: d4, Bf4, e3, Nf3, c3, Bd3. Little theory, clear plans.",
+   "plans": [
+    "Ne5 and f4 with a king attack",
+    "e4 after preparation",
+    "h4–h5 against …g6"
+   ],
+   "watch": "…c5 and …Qb6 attack b2. Qb3 is usually the right answer.",
+   "books": [
+    "Vlatko Kovačević, Sverre Johnsen: Win with the London System (2005)"
+   ],
+   "videos": [
+    [
+     "How to Play the London System",
+     "https://www.youtube.com/watch?v=nqzB_iz14qo"
+    ],
+    [
+     "London System (playlist, S. Jones)",
+     "https://www.youtube.com/playlist?list=PL2A81DE3CC341D860"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "colle",
+   "level": 600,
+   "group": "White: 1.d4",
+   "title": "Colle System",
+   "side": "w",
+   "line": "d4 d5 Nf3 Nf6 e3",
+   "idea": "A modest set-up with one aim: push e4 and attack h7.",
+   "plans": [
+    "Bd3, c3, Nbd2, O-O, e4",
+    "Zukertort: b3, Bb2, Ne5"
+   ],
+   "watch": "Against …Bf5 or …Bg4 the bishop on d3 does little. Prefer c4 then.",
+   "books": [
+    "Richard Palliser: Starting Out – The Colle (2007)"
+   ],
+   "videos": [
+    [
+     "Colle System (Colle-Koltanowski)",
+     "https://www.youtube.com/watch?v=IjDs1qLm-DM"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "stonewall",
+   "level": 700,
+   "group": "White: 1.d4",
+   "title": "Stonewall Attack",
+   "side": "w",
+   "line": "d4 d5 e3",
+   "idea": "White builds a wall with pawns on c3, d4, e3 and f4, puts a knight on e5 and attacks the king.",
+   "plans": [
+    "Bd3, f4, c3, Nf3–e5",
+    "Qf3 or Rf3–h3 against h7",
+    "Nbd2 and O-O before the attack"
+   ],
+   "watch": "The bishop on c1 is shut in, and e4 is a hole. Black does well to trade the bishop on d3.",
+   "books": [],
+   "videos": [
+    [
+     "Learn the Stonewall Defense & Attack (GothamChess)",
+     "https://www.youtube.com/watch?v=4_brAnORWGw"
+    ],
+    [
+     "The Ultimate Tutorial to the Stonewall System",
+     "https://www.youtube.com/watch?v=59FiW19B2WM"
+    ]
+   ],
+   "via": [
+    "Nf6 Bd3 e6 f4",
+    "Nf6 Bd3 c5 c3 Nc6 f4",
+    "Nf6 Bd3 Nc6 f4",
+    "Nf6 Bd3 g6 f4"
+   ]
+  },
+  {
+   "id": "tromp",
+   "level": 1200,
+   "group": "White: 1.d4",
+   "title": "Trompowsky Attack",
+   "side": "w",
+   "line": "d4 Nf6 Bg5",
+   "idea": "White avoids nearly all Indian theory and threatens to double Black’s pawns.",
+   "plans": [
+    "Bxf6 and play against the doubled pawns",
+    "After …Ne4: Bf4 and f3"
+   ],
+   "watch": "…c5 and …Qb6 attack b2.",
+   "books": [
+    "Peter Wells: Winning with the Trompowsky (2003)"
+   ],
+   "videos": [
+    [
+     "The Trompowsky Attack (GothamChess)",
+     "https://www.youtube.com/watch?v=79-toxo-ebU"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "torre",
+   "level": 1000,
+   "group": "White: 1.d4",
+   "title": "Torre Attack",
+   "side": "w",
+   "line": "d4 Nf6 Nf3",
+   "idea": "White brings the bishop to g5 before closing the center with e3. A solid system with clear plans.",
+   "plans": [
+    "Bg5, e3, Nbd2, Bd3 and c3",
+    "Ne5 and f4 with an attack",
+    "e4 in one go when Black is slow"
+   ],
+   "watch": "The pawn on b2 is loose once the bishop has left. Think of it when …Qb6 comes.",
+   "books": [],
+   "videos": [
+    [
+     "The Torre Attack: plans and structures (Hanging Pawns)",
+     "https://www.youtube.com/watch?v=xbUgaJGb5Ps"
+    ],
+    [
+     "The Torre Attack: a complete repertoire",
+     "https://www.youtube.com/watch?v=E1Vf3LPqt0k"
+    ]
+   ],
+   "via": [
+    "e6 Bg5",
+    "g6 Bg5",
+    "d5 Bg5"
+   ]
+  },
+  {
+   "id": "veresov",
+   "level": 1100,
+   "group": "White: 1.d4",
+   "title": "Jobava London",
+   "side": "w",
+   "line": "d4 d5 Nc3",
+   "idea": "White develops the knight before c4 and aims for e4 or Nb5.",
+   "plans": [
+    "Bf4 and Nb5 against c7",
+    "e3, f3 and g4 with an attack",
+    "Bg5 instead: see the course Veresov Attack"
+   ],
+   "watch": "The c-pawn is blocked. Without e4 White often lacks a pawn break.",
+   "books": [],
+   "videos": [
+    [
+     "Basics of Jobava London (Daniel Naroditsky)",
+     "https://www.youtube.com/watch?v=pzAJJEysViA"
+    ]
+   ],
+   "via": [
+    "Nf6 Bf4"
+   ]
+  },
+  {
+   "id": "richter",
+   "level": 1100,
+   "group": "White: 1.d4",
+   "title": "Veresov Attack",
+   "side": "w",
+   "line": "d4 d5 Nc3 Nf6 Bg5",
+   "idea": "White pins the knight and wants to push e4. The game leaves the usual 1.d4 paths at once.",
+   "plans": [
+    "f3 or Qd3 to prepare e4",
+    "Bxf6 to double Black’s pawns",
+    "Castling long and a pawn storm"
+   ],
+   "watch": "The c-pawn is blocked. Without e4 White often lacks a pawn break.",
+   "books": [
+    "Nigel Davies: The Veresov (2003)"
+   ],
+   "videos": [
+    [
+     "The Richter-Veresov Attack: plans and variations (Hanging Pawns)",
+     "https://www.youtube.com/watch?v=Q8vB7eWjDaY"
+    ],
+    [
+     "How to Play the Veresov Attack",
+     "https://www.youtube.com/watch?v=P7SDwstnwUo"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "bdg",
+   "level": 900,
+   "group": "White: 1.d4",
+   "title": "Blackmar-Diemer Gambit",
+   "side": "w",
+   "line": "d4 d5 e4",
+   "idea": "A pawn for time and open lines. Dangerous in quick games, objectively not quite enough.",
+   "plans": [
+    "Nc3, f3, Nxf3, Bd3, Qe1–h4"
+   ],
+   "watch": "After calm development and …e6 or …c6 Black is better.",
+   "books": [
+    "Christoph Scheerer: The Blackmar-Diemer Gambit (2011)"
+   ],
+   "videos": [
+    [
+     "Chess Openings: Blackmar-Diemer Gambit",
+     "https://www.youtube.com/watch?v=BakZpcj_Yek"
+    ]
+   ],
+   "via": [
+    "dxe4 Nc3 Nf6 f3 exf3 Nxf3"
+   ]
+  },
+  {
+   "id": "staunton",
+   "level": 1100,
+   "group": "White: 1.d4",
+   "title": "Against the Dutch: Staunton Gambit",
+   "side": "w",
+   "line": "d4 f5 e4",
+   "idea": "White opens the center at once and uses the weakened diagonal to the black king.",
+   "plans": [
+    "2…fxe4 3.Nc3 Nf6 4.Bg5",
+    "f3 to open the f-file, or d5",
+    "Qd2 and O-O-O"
+   ],
+   "watch": "Do not hurry to win the pawn back. Development matters more.",
+   "books": [],
+   "videos": [
+    [
+     "Staunton Gambit (Hanging Pawns)",
+     "https://www.youtube.com/watch?v=zoATbKixNPg"
+    ],
+    [
+     "My Fiery Antidote against the Dutch Defense (Chess Harbour)",
+     "https://www.youtube.com/watch?v=KGBmTWG9mec"
+    ]
+   ],
+   "via": [
+    "fxe4 Nc3 Nf6 Bg5"
+   ]
+  },
+  {
+   "id": "vkid",
+   "level": 1200,
+   "group": "White: 1.d4",
+   "title": "Against the King’s Indian",
+   "side": "w",
+   "line": "d4 Nf6 c4 g6 Nc3 Bg7",
+   "idea": "White takes the full center and plays for c5 on the queenside.",
+   "plans": [
+    "Classical: e4, Nf3, Be2, O-O",
+    "Sämisch: f3, Be3, Qd2",
+    "Fianchetto: g3"
+   ],
+   "watch": "After …f5–f4 the attack on the white king rolls. Have f3 and Nf2 ready in time.",
+   "books": [],
+   "videos": [
+    [
+     "The King’s Indian Is Actually Easy (Black’s view)",
+     "https://www.youtube.com/watch?v=dM2AKqzRM84"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "vgrun",
+   "level": 1500,
+   "group": "White: 1.d4",
+   "title": "Against the Grünfeld",
+   "side": "w",
+   "line": "d4 Nf6 c4 g6 Nc3 d5",
+   "idea": "White gets a big pawn center and has to hold it against piece pressure.",
+   "plans": [
+    "Exchange: cxd5, e4, bxc3",
+    "Russian: Nf3 and Qb3",
+    "Bf4 with pressure on c7"
+   ],
+   "watch": "The center is strong as long as it can move. Prepare d5.",
+   "books": [],
+   "videos": [
+    [
+     "Exchange Variation of the Grünfeld",
+     "https://www.youtube.com/watch?v=C1EbPsdB4FM"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "vnimzo",
+   "level": 1500,
+   "group": "White: 1.d4",
+   "title": "Against the Nimzo-Indian",
+   "side": "w",
+   "line": "d4 Nf6 c4 e6 Nc3 Bb4",
+   "idea": "Black pins the knight and fights for e4. White usually gets the bishop pair.",
+   "plans": [
+    "Rubinstein: e3, Bd3, Nge2 or Nf3",
+    "Classical: Qc2 avoids doubled pawns",
+    "Sämisch: a3, f3, e4"
+   ],
+   "watch": "Doubled pawns on c3 and c4 are a weakness and a center at once. Do not let the position close.",
+   "books": [],
+   "videos": [
+    [
+     "The f3 Nimzo-Indian, Part 1 (NM Denby)",
+     "https://www.youtube.com/watch?v=SyQt5MMK7Ag"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "qgd",
+   "level": 800,
+   "group": "Black against 1.d4",
+   "title": "Queen’s Gambit Declined",
+   "side": "b",
+   "line": "d4 d5 c4 e6",
+   "idea": "The classical answer. Black holds d5 and frees the position later with …c5 or …dxc4 and …e5.",
+   "plans": [
+    "…Be7, …O-O, …Nbd7, …c6",
+    "Lasker: …Ne4 trades pieces",
+    "Tartakower: …b6 and …Bb7"
+   ],
+   "watch": "The c8 bishop needs a plan: …b6, or …dxc4 with …e5.",
+   "books": [
+    "Matthew Sadler: Queen’s Gambit Declined (2000)"
+   ],
+   "videos": [
+    [
+     "How to Play the Queen’s Gambit Declined",
+     "https://www.youtube.com/watch?v=eEIeNBIHcsw"
+    ],
+    [
+     "QGD explained by GM Alex Colovic",
+     "https://www.youtube.com/watch?v=4FkLzafa8YY"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "qga",
+   "level": 1100,
+   "group": "Black against 1.d4",
+   "title": "Queen’s Gambit Accepted",
+   "side": "b",
+   "line": "d4 d5 c4 dxc4",
+   "idea": "Black takes and develops while White wins the pawn back. Then comes …c5.",
+   "plans": [
+    "…Nf6, …e6, …c5, …a6 and …b5",
+    "Play against the isolated pawn on d4"
+   ],
+   "watch": "Do not cling to the pawn on c4.",
+   "books": [
+    "A. Delchev, S. Semkov: Understanding the Queen’s Gambit Accepted (2015)"
+   ],
+   "videos": [
+    [
+     "Queen’s Gambit Accepted: Mainlines with 3.Nf3",
+     "https://www.youtube.com/watch?v=xCTnlxo-zRQ"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "slav",
+   "level": 1100,
+   "group": "Black against 1.d4",
+   "title": "Slav Defense",
+   "side": "b",
+   "line": "d4 d5 c4 c6",
+   "idea": "…c6 guards d5 and leaves the c8 bishop free. Firm and relaxed.",
+   "plans": [
+    "…dxc4 and …Bf5",
+    "…a6 (Chebanenko)",
+    "…e6 turns into the Semi-Slav"
+   ],
+   "watch": "If …Bf5 comes too early, cxd5 and Qb3 put pressure on b7.",
+   "books": [
+    "Matthew Sadler: The Slav (1997)"
+   ],
+   "videos": [
+    [
+     "Mastering the Slav Defense",
+     "https://www.youtube.com/watch?v=kE3rUYZwaAc"
+    ],
+    [
+     "Introduction to the Slav Defense",
+     "https://www.youtube.com/watch?v=9RXEvHZmbZU"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "semislav",
+   "level": 1700,
+   "group": "Black against 1.d4",
+   "title": "Semi-Slav Defense",
+   "side": "b",
+   "line": "d4 d5 c4 c6 Nf3 Nf6 Nc3 e6",
+   "idea": "The triangle c6–d5–e6 with the threat of …dxc4 and …b5. It leads to some of the sharpest lines there are.",
+   "plans": [
+    "Meran: …dxc4, …b5, …Bb7, …c5",
+    "Botvinnik: …dxc4 and …b5 against Bg5",
+    "Moscow: …h6"
+   ],
+   "watch": "Without …c5 the bishop on b7 stays buried.",
+   "books": [
+    "David Vigorito: Play the Semi-Slav (2008)"
+   ],
+   "videos": [
+    [
+     "The Semi-Slav explained by GM Sam Shankland",
+     "https://www.youtube.com/watch?v=qsW7p_keqyA"
+    ],
+    [
+     "The Complete Semi-Slav Part 1: Meran",
+     "https://www.youtube.com/watch?v=g1Uh3S-pPaA"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "tarrasch",
+   "level": 1300,
+   "group": "Black against 1.d4",
+   "title": "Tarrasch Defense",
+   "side": "b",
+   "line": "d4 d5 c4 e6 Nc3 c5",
+   "idea": "Black accepts an isolated pawn on d5 and gets free piece play for it.",
+   "plans": [
+    "…Nf6, …Be7, …O-O, …Bg4 or …Re8",
+    "The …d4 push"
+   ],
+   "watch": "In endgames the isolated pawn becomes a burden. Keep pieces on the board.",
+   "books": [
+    "J. Aagaard, N. Ntirlis: The Tarrasch Defence, Grandmaster Repertoire 10 (2011)"
+   ],
+   "videos": [
+    [
+     "Tarrasch Defense Opening Theory",
+     "https://www.youtube.com/watch?v=esjT83wWr78"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "hennig",
+   "level": 1500,
+   "group": "Black against 1.d4",
+   "title": "Hennig-Schara Gambit",
+   "side": "b",
+   "line": "d4 d5 c4 e6 Nc3 c5 cxd5 cxd4",
+   "idea": "Black gives a pawn in the Tarrasch and gets fast development and open files.",
+   "plans": [
+    "Qa4+ Bd7 Qxd4 exd5 Qxd5 Nc6 or …Nf6",
+    "…Bc5, …Qe7 and castling long",
+    "Rooks on the d- and e-files"
+   ],
+   "watch": "With careful play White gets the king to safety and keeps the pawn.",
+   "books": [],
+   "videos": [
+    [
+     "The Von Hennig-Schara Gambit (Saint Louis Chess Club)",
+     "https://www.youtube.com/watch?v=7RnposC955A"
+    ],
+    [
+     "GM Ben Finegold’s Gambit Series: Hennig-Schara",
+     "https://www.youtube.com/watch?v=poDbUajU0Wo"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "nimzo",
+   "level": 1600,
+   "group": "Black against 1.d4",
+   "title": "Nimzo-Indian Defense",
+   "side": "b",
+   "line": "d4 Nf6 c4 e6 Nc3 Bb4",
+   "idea": "Black pins the c3 knight and stops e4. Positionally demanding and sound at every level.",
+   "plans": [
+    "Create doubled pawns and blockade them: …d6, …e5, …c5",
+    "…b6 and …Bb7 to control e4",
+    "Classical play with …d5 and …c5"
+   ],
+   "watch": "White’s bishop pair gets strong as soon as the position opens.",
+   "books": [
+    "John Emms: The Nimzo-Indian Move by Move (2011)",
+    "Michael Roiz: The Nimzo-Indian Defence (2017)"
+   ],
+   "videos": [
+    [
+     "Nimzo-Indian, Classical Variation",
+     "https://www.youtube.com/watch?v=3SzZnyyWpIA"
+    ],
+    [
+     "Beginners Guide to the Nimzo Indian",
+     "https://www.youtube.com/watch?v=ZHkBgGjzC7I"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "qid",
+   "level": 1700,
+   "group": "Black against 1.d4",
+   "title": "Queen’s Indian Defense",
+   "side": "b",
+   "line": "d4 Nf6 c4 e6 Nf3",
+   "idea": "White avoids the Nimzo-Indian. Black controls e4 with …b6 and …Bb7.",
+   "plans": [
+    "…Ba6 against g3",
+    "…Be7, …O-O, …Ne4",
+    "…Bb4+ instead: see the course Bogo-Indian Defense"
+   ],
+   "watch": "White’s d5 push can shut the b7 bishop out.",
+   "books": [
+    "Jacob Aagaard: Queen’s Indian Defence (2002)"
+   ],
+   "videos": [
+    [
+     "Queen’s Indian Defense Main Line",
+     "https://www.youtube.com/watch?v=1cdvhAziDTg"
+    ]
+   ],
+   "via": [
+    "b6"
+   ]
+  },
+  {
+   "id": "bogo",
+   "level": 1500,
+   "group": "Black against 1.d4",
+   "title": "Bogo-Indian Defense",
+   "side": "b",
+   "line": "d4 Nf6 c4 e6 Nf3 Bb4+",
+   "idea": "A check that develops a piece and avoids heavy theory. Black trades a bishop and builds on dark squares.",
+   "plans": [
+    "4.Bd2 Qe7 or …a5",
+    "…d6 and …e5",
+    "…b6 and …Bb7 against 4.Nbd2"
+   ],
+   "watch": "After the trade White has more space. Put the pawns on dark squares, so that the light-squared bishop stays free.",
+   "books": [],
+   "videos": [
+    [
+     "Introduction to the Bogo-Indian Defense (Hanging Pawns)",
+     "https://www.youtube.com/watch?v=mfe1Jb22VHM"
+    ],
+    [
+     "Bogo-Indian Defense (GM Ben Finegold)",
+     "https://www.youtube.com/watch?v=3HqUziP4nhE"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "kid",
+   "level": 1400,
+   "group": "Black against 1.d4",
+   "title": "King’s Indian Defense",
+   "side": "b",
+   "line": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6",
+   "idea": "Black leaves the center to White and hits back with …e5. Then the attack on the kingside begins.",
+   "plans": [
+    "…e5, …Nc6–e7, …f5, …f4, …g5",
+    "…c5 with Benoni structures",
+    "…Na6–c5"
+   ],
+   "watch": "White is faster on the queenside if Black hesitates.",
+   "books": [
+    "Joe Gallagher: Play the King’s Indian (2004)",
+    "Vassilios Kotronias: Kotronias on the King’s Indian (2013)"
+   ],
+   "videos": [
+    [
+     "KID: Introduction, Middlegame Ideas & Tactics",
+     "https://www.youtube.com/watch?v=u2vc9OQy6FQ"
+    ],
+    [
+     "King’s Indian – Main Line (NM Heisman)",
+     "https://www.youtube.com/watch?v=gXIuwWpH1bI"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "grunfeld",
+   "level": 1900,
+   "group": "Black against 1.d4",
+   "title": "Grünfeld Defense",
+   "side": "b",
+   "line": "d4 Nf6 c4 g6 Nc3 d5",
+   "idea": "Black lets White build a big center and bombards it with …c5, …Nc6, …Bg4 and the g7 bishop.",
+   "plans": [
+    "…c5 and …cxd4 with pressure on d4",
+    "…Qa5 and …Rc8",
+    "Queenside majority in the endgame"
+   ],
+   "watch": "If the d-pawn becomes passed, blockade it early.",
+   "books": [
+    "Jonathan Rowson: Understanding the Grünfeld (1999)",
+    "A. Delchev, E. Agrest: The Safest Grünfeld (2011)"
+   ],
+   "videos": [
+    [
+     "The Grünfeld Defence – Chess Openings Explained",
+     "https://www.youtube.com/watch?v=pHBHoXrbXhg"
+    ],
+    [
+     "Basics of Grunfeld Defense",
+     "https://www.youtube.com/watch?v=h783fD-M2fw"
+    ],
+    [
+     "Grünfeld Repertoire for Black",
+     "https://www.youtube.com/watch?v=WX6RVHYn4cc"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "benoni",
+   "level": 1800,
+   "group": "Black against 1.d4",
+   "title": "Modern Benoni",
+   "side": "b",
+   "line": "d4 Nf6 c4 c5 d5 e6",
+   "idea": "An unbalanced pawn structure: Black has the queenside majority, White the center.",
+   "plans": [
+    "…a6 and …b5",
+    "…Re8 with pressure on e4",
+    "…Na6–c7 or …Nbd7"
+   ],
+   "watch": "White’s e5 push is the main danger. Watch the e-file.",
+   "books": [
+    "Marian Petrov: The Modern Benoni, Grandmaster Repertoire 12 (2013)"
+   ],
+   "videos": [
+    [
+     "A Detailed Guide to the Modern Benoni",
+     "https://www.youtube.com/watch?v=9dokTA8p8tM"
+    ],
+    [
+     "Modern Benoni, Part 1 – Chess Openings Explained",
+     "https://www.youtube.com/watch?v=R3sT1d_npnQ"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "benko",
+   "level": 1400,
+   "group": "Black against 1.d4",
+   "title": "Benko Gambit",
+   "side": "b",
+   "line": "d4 Nf6 c4 c5 d5 b5",
+   "idea": "A pawn for lasting pressure on the open a- and b-files. Pleasant even in the endgame.",
+   "plans": [
+    "…a6, …Bxa6, …g6, …Bg7, …O-O",
+    "Rooks to a8 and b8",
+    "…Qa5 and …c4"
+   ],
+   "watch": "Do not look for a quick mate. The pressure works in the long run.",
+   "books": [
+    "Jan Pinski: The Benko Gambit (2005)"
+   ],
+   "videos": [
+    [
+     "Introduction to the Benko Gambit",
+     "https://www.youtube.com/watch?v=i8OKaEfdCBE"
+    ],
+    [
+     "Benko Gambit (playlist, Kingscrusher)",
+     "https://www.youtube.com/playlist?list=PLF6A3187B7A13D8CF"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "blumenfeld",
+   "level": 1500,
+   "group": "Black against 1.d4",
+   "title": "Blumenfeld Gambit",
+   "side": "b",
+   "line": "d4 Nf6 c4 e6 Nf3 c5 d5 b5",
+   "idea": "Black offers the b-pawn to break up the white center and then rolls forward with …d5.",
+   "plans": [
+    "6.dxe6 fxe6 7.cxb5 d5 with a strong center",
+    "…Bd6 and …O-O",
+    "…Bb7 on the long diagonal"
+   ],
+   "watch": "White can also decline with 6.Bg5. Then Black needs …exd5 and …d6 or …h6. In both cases White is a little better.",
+   "books": [],
+   "videos": [
+    [
+     "Blumenfeld Gambit",
+     "https://www.youtube.com/watch?v=2qJg3WaHVnw"
+    ],
+    [
+     "Blumenfeld Gambit for Black",
+     "https://www.youtube.com/watch?v=p-cfJtxEzt8"
+    ]
+   ],
+   "via": [
+    "dxe6 fxe6 cxb5 d5"
+   ]
+  },
+  {
+   "id": "dutch",
+   "level": 1400,
+   "group": "Black against 1.d4",
+   "title": "Dutch Defense",
+   "side": "b",
+   "line": "d4 f5",
+   "idea": "Black fights for e4 with the f-pawn and plays for a king attack.",
+   "plans": [
+    "Stonewall: d5, e6, f5, c6",
+    "Leningrad: …g6, …Bg7, …d6, …Qe8",
+    "Classical: …e6, …Be7, …d6"
+   ],
+   "watch": "The e8–h5 diagonal is open. Be ready for 2.Bg5, 2.e4 and 2.Nc3.",
+   "books": [
+    "Viktor Moskalenko: The Diamond Dutch (2014)"
+   ],
+   "videos": [
+    [
+     "Learn the Leningrad Dutch Part 1",
+     "https://www.youtube.com/watch?v=oss1kuxKoQM"
+    ],
+    [
+     "Learn to Play the Stonewall Dutch",
+     "https://www.youtube.com/watch?v=_YqiAoKVe7Y"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "budapest",
+   "level": 1000,
+   "group": "Black against 1.d4",
+   "title": "Budapest Gambit",
+   "side": "b",
+   "line": "d4 Nf6 c4 e5",
+   "idea": "Black gives a pawn for a moment, wins it back with …Ng4, …Nc6 and …Qe7, and plays freely.",
+   "plans": [
+    "…Bb4+ or …Bc5",
+    "The rook lift …a5 and …Ra6–h6"
+   ],
+   "watch": "Trap: 4.Bf4 Nc6 5.Nf3 Bb4+ 6.Nbd2 Qe7 7.a3 Ngxe5! and now 8.axb4?? Nd3 is mate.",
+   "books": [
+    "Viktor Moskalenko: The Fabulous Budapest Gambit (2007)"
+   ],
+   "videos": [
+    [
+     "The Budapest Gambit (Hanging Pawns)",
+     "https://www.youtube.com/watch?v=GHAYsm8FOh0"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "fajaro",
+   "level": 1200,
+   "group": "Black against 1.d4",
+   "title": "Budapest: Fajarowicz Gambit",
+   "side": "b",
+   "line": "d4 Nf6 c4 e5 dxe5 Ne4",
+   "idea": "The knight goes to e4 instead of g4. Black develops fast and sets traps around d2 and b4.",
+   "plans": [
+    "…Bb4+ and …Qe7",
+    "…d6 to open lines, even for a second pawn",
+    "…Nc5 when the knight is attacked"
+   ],
+   "watch": "4.a3 is the best answer and takes away the check on b4.",
+   "books": [
+    "Viktor Moskalenko: The Fabulous Budapest Gambit (2007)"
+   ],
+   "videos": [
+    [
+     "Win Fast with the Fajarowicz Gambit (Jonathan Schrantz)",
+     "https://www.youtube.com/watch?v=7QNPWtVKaNg"
+    ],
+    [
+     "Fajarowicz Gambit (thechesswebsite)",
+     "https://www.youtube.com/watch?v=QxAwSA79Bkw"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "englund",
+   "level": 900,
+   "group": "Black against 1.d4",
+   "title": "Englund Gambit",
+   "side": "b",
+   "line": "d4 e5",
+   "idea": "Black gives a pawn on move one and hopes for traps along the e1–a5 diagonal.",
+   "plans": [
+    "2.dxe5 Nc6 3.Nf3 Qe7",
+    "…Qb4+ with a fork on b2 and f4",
+    "…b6 and …Bb7 when the trap fails"
+   ],
+   "watch": "The trap after 4.Bf4 Qb4+ 5.Bd2 Qxb2 works only against 6.Bc3?. After 6.Nc3 White is clearly better.",
+   "books": [],
+   "videos": [
+    [
+     "The Englund Gambit (GothamChess)",
+     "https://www.youtube.com/watch?v=w7r5mP6rw1w"
+    ],
+    [
+     "Englund Gambit: The Tricky Trap",
+     "https://www.youtube.com/watch?v=3d6qKMNHB2M"
+    ]
+   ],
+   "via": [
+    "dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Bc3 Bb4 Qd2 Bxc3 Qxc3 Qc1#"
+   ]
+  },
+  {
+   "id": "charlick",
+   "level": 900,
+   "group": "Black against 1.d4",
+   "title": "Hartlaub-Charlick Gambit",
+   "side": "b",
+   "line": "d4 e5 dxe5 d6",
+   "idea": "Black does not try to win the pawn back but opens lines for both bishops.",
+   "plans": [
+    "3.exd6 Bxd6 with quick castling",
+    "…Nf6, …O-O and …Re8",
+    "…Qe7 and …Nc6 with pressure on the e-file"
+   ],
+   "watch": "It is a real pawn. White is better after 3.Nf3 as well, so do not trade pieces for nothing.",
+   "books": [],
+   "videos": [
+    [
+     "Aggressive Englund Gambit Line (Remote Chess Academy)",
+     "https://www.youtube.com/watch?v=Lp8meubsfDI"
+    ],
+    [
+     "How to Play the Charlick Gambit (The Chess Giant)",
+     "https://www.youtube.com/watch?v=mJfIUtGnKWQ"
+    ]
+   ],
+   "via": [
+    "exd6 Bxd6"
+   ]
+  },
+  {
+   "id": "albin",
+   "level": 1000,
+   "group": "Black against 1.d4",
+   "title": "Albin Countergambit",
+   "side": "b",
+   "line": "d4 d5 c4 e5",
+   "idea": "Black gives a pawn for a thorn on d4 that gets in White’s way.",
+   "plans": [
+    "3.dxe5 d4 and …Nc6",
+    "…Be6 or …Bg4, …Qd7 and castling long",
+    "…Nge7–g6 to win back the pawn on e5"
+   ],
+   "watch": "The famous trap is 4.e3? Bb4+ 5.Bd2 dxe3!. Against 4.Nf3 and g3 Black has to work for the pawn.",
+   "books": [],
+   "videos": [
+    [
+     "Crush the Queen’s Gambit: the Albin (GothamChess)",
+     "https://www.youtube.com/watch?v=WU9ai7VYylk"
+    ],
+    [
+     "Chess Openings: Albin Counter Gambit",
+     "https://www.youtube.com/watch?v=VDfjsMXlcek"
+    ]
+   ],
+   "via": [
+    "dxe5 d4 Nf3 Nc6",
+    "dxe5 d4 e3 Bb4+ Bd2 dxe3 Bxb4 exf2+ Ke2 fxg1=N+"
+   ]
+  },
+  {
+   "id": "chigorin",
+   "level": 1300,
+   "group": "Black against 1.d4",
+   "title": "Chigorin Defense",
+   "side": "b",
+   "line": "d4 d5 c4 Nc6",
+   "idea": "Black develops a piece instead of holding d5 with a pawn and plays for activity.",
+   "plans": [
+    "…Bg4 and …Bxf3",
+    "…e5 to open the center",
+    "…Bb4 and …Nge7"
+   ],
+   "watch": "White gets the bishop pair and often a broad center. Black must hit it before it moves forward.",
+   "books": [],
+   "videos": [
+    [
+     "Introduction to the Chigorin Defense (Hanging Pawns)",
+     "https://www.youtube.com/watch?v=CASr3pqMjYk"
+    ],
+    [
+     "Learn to Play the Chigorin Defense!",
+     "https://www.youtube.com/watch?v=CYxb9Mms2cQ"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "oldindian",
+   "level": 1100,
+   "group": "Black against 1.d4",
+   "title": "Old Indian Defense",
+   "side": "b",
+   "line": "d4 Nf6 c4 d6",
+   "idea": "More modest than the King’s Indian: the bishop goes to e7, and the king is safe.",
+   "plans": [
+    "…e5, …Nbd7, …Be7, …c6, …O-O"
+   ],
+   "watch": "Black has little space. Aim to trade a piece.",
+   "books": [
+    "Cyrus Lakdawala: The Old Indian Move by Move (2015)"
+   ],
+   "videos": [
+    [
+     "The Old Indian Defense – Plans, Structures, Variations",
+     "https://www.youtube.com/watch?v=s1QszMatwVc"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "vlondon",
+   "level": 800,
+   "group": "Black against 1.d4",
+   "title": "Against the London and friends",
+   "side": "b",
+   "line": "d4 Nf6 Nf3",
+   "idea": "Systems without c4 are popular. With an early …c5 or …g6 Black equalises without effort.",
+   "plans": [
+    "…c5 and …Qb6 against b2",
+    "…d5 and …Bf5, symmetrical",
+    "…g6, …Bg7, …d6"
+   ],
+   "watch": "Question the bishop on f4 with …Bd6 or …Nh5.",
+   "books": [],
+   "videos": [
+    [
+     "Want to Crush the London System?",
+     "https://www.youtube.com/watch?v=Nc8rzTIfFCw"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "english",
+   "level": 1400,
+   "group": "Flank openings",
+   "title": "English Opening",
+   "side": "w",
+   "line": "c4",
+   "idea": "White controls d5 from the side and decides later whether d4 follows.",
+   "plans": [
+    "Nc3, g3, Bg2 with pressure on d5",
+    "Rb1 and b4–b5 on the queenside",
+    "Transpose to queen’s pawn games with d4"
+   ],
+   "watch": "Against …e5 White plays a Sicilian with an extra tempo, but there is no hurry.",
+   "books": [
+    "Mihail Marin: The English Opening, Grandmaster Repertoire 3 (2009)"
+   ],
+   "videos": [
+    [
+     "The English Opening – Chess Openings Explained",
+     "https://www.youtube.com/watch?v=_SE4lLEo2Rs"
+    ],
+    [
+     "Introduction to the English Opening",
+     "https://www.youtube.com/watch?v=3aedSwUI9UU"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "venglish",
+   "level": 1100,
+   "group": "Flank openings",
+   "title": "Against the English",
+   "side": "b",
+   "line": "c4 e5",
+   "idea": "Black takes space in the center and plays a Sicilian with colours reversed.",
+   "plans": [
+    "…Nf6, …d5, …Nxd5, …Nb6",
+    "…Bb4 against Nc3",
+    "…f5 with a king attack"
+   ],
+   "watch": "The g2 bishop bites on b7. Do not delay …Rb8 or …a5 too long.",
+   "books": [],
+   "videos": [
+    [
+     "A Simple System to Beat the English",
+     "https://www.youtube.com/watch?v=N74FM5kG-PA"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "reti",
+   "level": 1600,
+   "group": "Flank openings",
+   "title": "Réti Opening",
+   "side": "w",
+   "line": "Nf3",
+   "idea": "The most flexible first move. White waits and can still turn into almost anything.",
+   "plans": [
+    "c4 against …d5",
+    "g3, Bg2 and O-O with pressure along the long diagonal"
+   ],
+   "watch": "Know your move orders: Black may steer into systems you wanted to avoid.",
+   "books": [
+    "Nigel Davies: The Dynamic Réti (2004)"
+   ],
+   "videos": [
+    [
+     "Réti Opening: Ideas, Theory, Structures",
+     "https://www.youtube.com/watch?v=eStsxnEzvI4"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "lisitsin",
+   "level": 1200,
+   "group": "Flank openings",
+   "title": "Against the Dutch: Lisitsin Gambit",
+   "side": "w",
+   "line": "Nf3 f5 e4",
+   "idea": "The Staunton idea without d4: after the capture the knight goes to g5 and d3 opens the center.",
+   "plans": [
+    "2…fxe4 3.Ng5 and then d3",
+    "Bd3 or Bxd3 aiming at h7",
+    "Qh5+ when g6 is weak"
+   ],
+   "watch": "3…e5 and 3…d5 are the critical answers.",
+   "books": [],
+   "videos": [
+    [
+     "Beat the Dutch! Lisitsyn Gambit (Milan Jocev)",
+     "https://www.youtube.com/watch?v=3UP5Kp_r0wE"
+    ],
+    [
+     "Improved Lisitsin Gambit (US Chess)",
+     "https://www.youtube.com/watch?v=hCmxtThhkAQ"
+    ]
+   ],
+   "via": [
+    "fxe4 Ng5 d5",
+    "fxe4 Ng5 e5",
+    "fxe4 Ng5 Nf6",
+    "fxe4 Ng5 Nc6",
+    "d6",
+    "Nf6",
+    "e6"
+   ]
+  },
+  {
+   "id": "bird",
+   "level": 1000,
+   "group": "Flank openings",
+   "title": "Bird Opening",
+   "side": "w",
+   "line": "f4",
+   "idea": "A Dutch with an extra tempo. White controls e5 and plays on the kingside.",
+   "plans": [
+    "Nf3, e3, Be2, O-O, Qe1–h4",
+    "Leningrad: g3 and Bg2"
+   ],
+   "watch": "1…e5 (From’s Gambit) is dangerous: 2.fxe5 d6 3.exd6 Bxd6 threatens …Qh4+.",
+   "books": [
+    "Timothy Taylor: Bird’s Opening (2005)"
+   ],
+   "videos": [
+    [
+     "Bird Opening: Ideas, Structures, Theory",
+     "https://www.youtube.com/watch?v=wtTk2pd1xlk"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "from",
+   "level": 900,
+   "group": "Flank openings",
+   "title": "Against the Bird: From’s Gambit",
+   "side": "b",
+   "line": "f4 e5",
+   "idea": "Black gives a pawn and gets a bishop on d6 that looks straight at h2 and g3.",
+   "plans": [
+    "2.fxe5 d6 3.exd6 Bxd6",
+    "…Qh4+ and …Bxg3+ is already a threat",
+    "…g5–g4 to chase the knight from f3"
+   ],
+   "watch": "White can play 2.e4 and reach a King’s Gambit. Be ready for that.",
+   "books": [],
+   "videos": [
+    [
+     "From’s Gambit (Hanging Pawns)",
+     "https://www.youtube.com/watch?v=4fXvAdX8pqo"
+    ],
+    [
+     "Beat the Bird Fast with From’s Gambit",
+     "https://www.youtube.com/watch?v=paKcxNelAfs"
+    ]
+   ],
+   "via": [
+    "fxe5 d6 exd6 Bxd6 Nf3 g5"
+   ]
+  },
+  {
+   "id": "larsen",
+   "level": 1100,
+   "group": "Flank openings",
+   "title": "Nimzo-Larsen Attack",
+   "side": "w",
+   "line": "b3",
+   "idea": "The b2 bishop presses on e5 and g7. White waits to see what Black does in the center.",
+   "plans": [
+    "e3 and Bb5 against …Nc6",
+    "f4 and Nf3 to control e5"
+   ],
+   "watch": "Black likes to take the whole center with …e5 and …d5. Attack it in time.",
+   "books": [
+    "B. Jacobs, J. Tait: Nimzo-Larsen Attack (2001)"
+   ],
+   "videos": [
+    [
+     "Carlsen Teaches 1.b3",
+     "https://www.youtube.com/watch?v=hdzCCTjUoN8"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "sokolski",
+   "level": 1000,
+   "group": "Flank openings",
+   "title": "Sokolsky (1.b4)",
+   "side": "w",
+   "line": "b4",
+   "idea": "1.b4 takes space on the queenside and puts the bishop on b2. Unfamiliar to most opponents.",
+   "plans": [
+    "Bb2, a3, e3, c4"
+   ],
+   "watch": "1…e5 2.Bb2 Bxb4 3.Bxe5 swaps the b-pawn for the e-pawn, but Black develops quickly.",
+   "books": [],
+   "videos": [
+    [
+     "Learn to Play the Polish / Orangutan / Sokolsky",
+     "https://www.youtube.com/watch?v=U1AnrPSqau8"
+    ]
+   ],
+   "via": []
+  },
+  {
+   "id": "grob",
+   "level": 800,
+   "group": "Flank openings",
+   "title": "Grob Attack and Grob Gambit",
+   "side": "w",
+   "line": "g4",
+   "idea": "White offers the g-pawn to pull the bishop from c8 away from b7. The bishop on g2 then rules the long diagonal.",
+   "plans": [
+    "1…d5 2.Bg2 Bxg4 3.c4",
+    "Qb3 with a double attack on b7 and d5",
+    "h3 when the pawn is not taken"
+   ],
+   "watch": "The kingside is weak for the whole game, and Black is better with calm play. Do not castle there without thought.",
+   "books": [],
+   "videos": [
+    [
+     "Grob’s Attack Explained (Remote Chess Academy)",
+     "https://www.youtube.com/watch?v=OSk3cTszyZs"
+    ],
+    [
+     "Grob Gambit Opening Theory (KeSetoKaiba)",
+     "https://www.youtube.com/watch?v=ZJmfzpoThS8"
+    ]
+   ],
+   "via": [
+    "d5 Bg2 Bxg4 c4"
+   ]
+  },
+  {
+   "id": "nc3",
+   "level": 1100,
+   "group": "Flank openings",
+   "title": "Van Geet Opening (1.Nc3)",
+   "side": "w",
+   "line": "Nc3",
+   "idea": "Develops at once and holds the pawns back. It often continues e4 or d4 and reaches known positions.",
+   "plans": [
+    "e4 against …d5 with quick play",
+    "d4 with Veresov ideas"
+   ],
+   "watch": "1…d5 2.e4 d4 chases the knight, but Nce2–g3 is fine.",
+   "books": [],
+   "videos": [
+    [
+     "This Rare Chess Opening is Underrated (1.Nc3)",
+     "https://www.youtube.com/watch?v=pogv0YLR7sc"
+    ]
+   ],
+   "via": []
+  }
+ ],
+ "gambits": [
+  "evans",
+  "maxlange",
+  "nakhmanson",
+  "jerome",
+  "scotchg",
+  "goring",
+  "viennag",
+  "allgaier",
+  "kg",
+  "kbg",
+  "kiese",
+  "muzio",
+  "halloween",
+  "belgrade",
+  "cochrane",
+  "urusov",
+  "boden",
+  "danish",
+  "morra",
+  "wingsic",
+  "milner",
+  "wingfr",
+  "ortho",
+  "duhm",
+  "hillbilly",
+  "tennison",
+  "traxler",
+  "rousseau",
+  "shilling",
+  "calabrese",
+  "schliemann",
+  "marshall",
+  "stafford",
+  "philctr",
+  "latvian",
+  "elephant",
+  "falkbeer",
+  "portuguese",
+  "colorado",
+  "qgdw",
+  "qgaw",
+  "slavw",
+  "marshsemi",
+  "geller",
+  "bdg",
+  "staunton",
+  "qgd",
+  "qga",
+  "hennig",
+  "benko",
+  "blumenfeld",
+  "budapest",
+  "fajaro",
+  "englund",
+  "charlick",
+  "albin",
+  "lisitsin",
+  "from",
+  "grob"
+ ],
+ "groups": [
+  "White: 1.e4",
+  "Black against 1.e4",
+  "White: 1.d4",
+  "Black against 1.d4",
+  "Flank openings"
+ ],
+ "freeBooks": [
+  [
+   "Wikibooks: Chess Opening Theory (built into the explorer)",
+   "https://en.wikibooks.org/wiki/Chess_Opening_Theory"
+  ],
+  [
+   "J. R. Capablanca: Chess Fundamentals (1921)",
+   "https://www.gutenberg.org/ebooks/33870"
+  ],
+  [
+   "Edward Lasker: Chess Strategy (1915)",
+   "https://www.gutenberg.org/ebooks/5614"
+  ],
+  [
+   "The Blue Book of Chess (after Staunton)",
+   "https://www.gutenberg.org/ebooks/16377"
+  ]
+ ],
+ "generalBooks": [
+  "Paul van der Sterren: Fundamental Chess Openings (2009)",
+  "John Watson: Mastering the Chess Openings, volumes 1–4 (2006–2010)",
+  "Reuben Fine: The Ideas Behind the Chess Openings (1943)",
+  "John Emms: Discovering Chess Openings (2006)",
+  "Nick de Firmian: Modern Chess Openings, 15th edition (2008)"
+ ],
+ "structures": [
+  [
+   "Isolated queen’s pawn",
+   "w",
+   1200,
+   "d4 d5 c4 e6 Nc3 c5 e3 Nf6 Nf3 Nc6 cxd5 Nxd5 Bd3 cxd4 exd4 Be7 O-O O-O Re1 Nf6 a3 b6",
+   "The pawn on d4 is weak in the endgame, but it gives space, the e5 square and open lines.",
+   "Point the pieces at the king: Bc2, Qd3, Ne5. The d5 break is always in the air."
+  ],
+  [
+   "Playing against the isolani",
+   "b",
+   1200,
+   "d4 d5 c4 e6 Nc3 c5 e3 Nf6 Nf3 Nc6 cxd5 Nxd5 Bd3 cxd4 exd4 Be7 O-O O-O Re1 Bf6",
+   "Black blockades d5 and trades minor pieces.",
+   "Hold d5, trade pieces and lay siege to the pawn on d4."
+  ],
+  [
+   "Carlsbad structure",
+   "w",
+   1400,
+   "d4 d5 c4 e6 Nc3 Nf6 cxd5 exd5 Bg5 Be7 e3 O-O Bd3 Nbd7 Nge2 Re8 Qc2 c6 O-O Nf8",
+   "White has two pawns against three on the queenside and creates a weakness on c6 with b4–b5. Or White plays f3 and e4.",
+   "Pick the minority attack (Rab1, b4, b5) or the central plan (f3, Rad1, e4) and see it through."
+  ],
+  [
+   "Carlsbad with Black",
+   "b",
+   1400,
+   "d4 d5 c4 e6 Nc3 Nf6 cxd5 exd5 Bg5 Be7 e3 O-O Bd3 Nbd7 Nf3 Re8 Qc2 c6 O-O Nf8 Rab1",
+   "White is coming on the queenside. Black looks for counterplay against the king.",
+   "…Ne4, …Ng6 and pieces towards the kingside. …a5 slows b4 down."
+  ],
+  [
+   "Maroczy Bind",
+   "w",
+   1600,
+   "e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6 c4 Bg7 Be3 Nf6 Nc3 O-O Be2 d6 O-O Bd7",
+   "The pawns on c4 and e4 take the …d5 break away from Black.",
+   "Keep the space, avoid needless trades, and play Nd5 at the right moment."
+  ],
+  [
+   "King’s Indian chain with Black",
+   "b",
+   1400,
+   "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O Nc6 d5 Ne7 Ne1 Nd7 Nd3 f5 Bd2",
+   "The center is closed. White plays c5, Black attacks the king.",
+   "…Nf6, …f4, …g5, …Ng6, …Rf7–g7. Do not dawdle on the queenside."
+  ],
+  [
+   "King’s Indian chain with White",
+   "w",
+   1400,
+   "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O Nc6 d5 Ne7 Ne1 Nd7 Be3 f5 f3 f4 Bf2 g5",
+   "White is faster on the queenside, provided the play is direct.",
+   "b4, c5, Rc1, Nb5, then break in on c7 or d6."
+  ],
+  [
+   "French chain",
+   "w",
+   1200,
+   "e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Qb6 a3 c4 Nbd2 Na5",
+   "With …c4 Black has fixed the queenside. White has a free hand on the kingside.",
+   "g3 and Bh3, or h4 to gain space. b3 opens lines when it fits."
+  ],
+  [
+   "Spanish center",
+   "w",
+   1500,
+   "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 d6 c3 O-O h3 Na5 Bc2 c5 d4 Qc7 Nbd2",
+   "The tension between d4 and e5 favors White for as long as it can be held.",
+   "Nf1–g3, keep the tension, then d5 or dxe5 at the best moment."
+  ],
+  [
+   "Hedgehog",
+   "b",
+   1800,
+   "c4 c5 Nf3 Nf6 Nc3 e6 g3 b6 Bg2 Bb7 O-O Be7 d4 cxd4 Qxd4 d6 Rd1 a6 b3 Nbd7 e4 Qc7",
+   "Black sits on three ranks but has no weaknesses. The pawns strike back from a crouch.",
+   "Rooks to c8 and e8, …Qb8, …Bf8. Then …b5 or …d5."
+  ],
+  [
+   "Opposite-side castling",
+   "w",
+   1300,
+   "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3 O-O Qd2 Nc6 Bc4 Bd7 O-O-O Rc8 Bb3 Ne5",
+   "Both kings are under fire. Whoever opens lines first wins.",
+   "h4–h5, Bh6, and remove the defender on f6 (Nd5)."
+  ],
+  [
+   "Benoni structure",
+   "b",
+   1700,
+   "d4 Nf6 c4 c5 d5 e6 Nc3 exd5 cxd5 d6 e4 g6 Nf3 Bg7 Be2 O-O O-O Re8 Nd2 Nbd7",
+   "Black has the queenside majority and the g7 bishop, White has space.",
+   "…a6, …b5, …Ne5. Keep White’s e5 push under control."
+  ],
+  [
+   "Stonewall",
+   "b",
+   1400,
+   "d4 f5 g3 Nf6 Bg2 e6 Nf3 d5 O-O Bd6 c4 c6 b3 Qe7 Bb2 O-O Nbd2 Bd7",
+   "The pawns stand on light squares: e4 belongs to Black, e5 to White.",
+   "…Ne4, …Be8–h5 and an attack along the g- and h-files."
+  ],
+  [
+   "Hanging pawns",
+   "b",
+   1700,
+   "d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O Nf3 h6 Bh4 b6 cxd5 Nxd5 Bxe7 Qxe7 Nxd5 exd5 Rc1 Be6 Qa4 c5 Qa3 Rc8 Bb5",
+   "The pawns on c5 and d5 give space but need protection.",
+   "Keep the pieces active, and push …c4 or …d4 only if it makes them more active."
+  ],
+  [
+   "Pressure on the big center",
+   "b",
+   1700,
+   "d4 Nf6 c4 g6 Nc3 d5 cxd5 Nxd5 e4 Nxc3 bxc3 Bg7 Bc4 c5 Ne2 Nc6 Be3 O-O O-O",
+   "White has the center, Black the pieces that attack it.",
+   "…Bg4, …Na5, …cxd4 and the c-file. Keep d4 under constant pressure."
+  ],
+  [
+   "Space against the Caro-Kann",
+   "w",
+   1300,
+   "e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2 c5 Be3 Nd7 O-O Ne7",
+   "White has space, Black has sturdy pawns and pressure on d4.",
+   "c4 or dxc5 opens the game before Black has finished developing."
+  ]
+ ],
+ "endgames": [
+  [
+   "Basic mates",
+   "Two rooks",
+   400,
+   "8/8/4k3/8/8/8/8/RR2K3 w - - 0 1",
+   "win",
+   "The staircase: the rooks take turns giving check and cutting off the rank behind."
+  ],
+  [
+   "Basic mates",
+   "Queen and king",
+   400,
+   "8/8/8/4k3/8/8/8/3QK3 w - - 0 1",
+   "win",
+   "Shrink the king’s box with the queen and bring your own king to help. Beware of stalemate."
+  ],
+  [
+   "Basic mates",
+   "Rook and king",
+   600,
+   "8/8/8/4k3/8/8/8/R3K3 w - - 0 1",
+   "win",
+   "Push the king back rank by rank. When the kings stand face to face, the rook gives check."
+  ],
+  [
+   "Basic mates",
+   "Two bishops",
+   1500,
+   "8/8/8/4k3/8/8/8/2B1KB2 w - - 0 1",
+   "win",
+   "Side by side the bishops form a wall. Mate only happens in the corner."
+  ],
+  [
+   "Basic mates",
+   "Bishop and knight",
+   2000,
+   "8/8/8/4k3/8/8/8/2B1K1N1 w - - 0 1",
+   "win",
+   "Mate only in the corner of the bishop’s color. The knight’s W-maneuver drives the king there."
+  ],
+  [
+   "Pawn endings",
+   "Square of the pawn",
+   600,
+   "8/8/8/7k/P7/8/8/K7 w - - 0 1",
+   "win",
+   "Draw the square from the pawn to its queening rank. If the king is outside, the pawn runs through."
+  ],
+  [
+   "Pawn endings",
+   "Opposition wins",
+   800,
+   "4k3/8/4K3/4P3/8/8/8/8 w - - 0 1",
+   "win",
+   "The king stands on the sixth rank in front of its pawn. That always wins."
+  ],
+  [
+   "Pawn endings",
+   "Opposition holds the draw",
+   800,
+   "8/8/4k3/8/3K4/4P3/8/8 b - - 0 1",
+   "draw",
+   "Keep the opposition: your king stays directly opposite the other."
+  ],
+  [
+   "Pawn endings",
+   "King in front of the pawn",
+   1000,
+   "8/4k3/8/8/4K3/8/4P3/8 w - - 0 1",
+   "win",
+   "First the king advances, then the pawn. A spare move wins the opposition."
+  ],
+  [
+   "Pawn endings",
+   "Rook pawn",
+   1000,
+   "8/8/8/8/k7/8/P1K5/8 b - - 0 1",
+   "draw",
+   "Against a rook pawn it is enough to reach the corner."
+  ],
+  [
+   "Pawn endings",
+   "Outside passed pawn",
+   1200,
+   "8/5pk1/6p1/7p/P6P/6P1/5PK1/8 w - - 0 1",
+   "win",
+   "The a-pawn lures the king away, then the kingside pawns fall."
+  ],
+  [
+   "Pawn endings",
+   "Breakthrough",
+   1300,
+   "6k1/ppp5/8/PPP5/8/8/8/6K1 w - - 0 1",
+   "win",
+   "Three against three: b6! and one of the pawns gets through."
+  ],
+  [
+   "Pawn endings",
+   "Protected passed pawn",
+   1500,
+   "8/8/1p2k3/1Pp5/2P1K3/8/6P1/8 w - - 0 1",
+   "win",
+   "Two threats far apart are more than one king can handle."
+  ],
+  [
+   "Pawn endings",
+   "Réti’s idea",
+   1600,
+   "7K/8/k1P5/7p/8/8/8/8 w - - 0 1",
+   "draw",
+   "The king runs diagonally and chases two goals at once."
+  ],
+  [
+   "Rook endings",
+   "Rook against pawn",
+   1200,
+   "8/8/8/8/3k4/3p4/8/R3K3 w - - 0 1",
+   "win",
+   "The king stands in front of the pawn and the rook attacks it."
+  ],
+  [
+   "Rook endings",
+   "Philidor position",
+   1300,
+   "4k3/7R/r7/3KP3/8/8/8/8 b - - 0 1",
+   "draw",
+   "Keep the rook on the sixth rank. Once the pawn advances, check from behind."
+  ],
+  [
+   "Rook endings",
+   "Lucena position",
+   1400,
+   "1K1k4/1P6/8/8/8/8/r7/2R5 w - - 0 1",
+   "win",
+   "Building a bridge: Rd1+, then Rd4. The king steps out and the rook shields it from checks."
+  ],
+  [
+   "Rook endings",
+   "Three against three on one wing",
+   1500,
+   "8/5pk1/6p1/7p/r6P/4R1P1/5PK1/8 b - - 0 1",
+   "draw",
+   "This is a draw. Stay active and do not allow a second weakness."
+  ],
+  [
+   "Rook endings",
+   "Rook behind the passed pawn",
+   1600,
+   "8/5pk1/6p1/7p/P6P/6P1/r4PK1/4R3 w - - 0 1",
+   "draw",
+   "Rooks belong behind passed pawns. Here the wrong one is there, so keep the balance."
+  ],
+  [
+   "Rook endings",
+   "Short side defense",
+   1700,
+   "3k4/R7/3KP3/8/8/8/8/4r3 b - - 0 1",
+   "draw",
+   "The defender needs checking distance. Stay active instead of guarding passively."
+  ],
+  [
+   "Rook endings",
+   "Vančura position",
+   2000,
+   "R7/6k1/P4r2/8/8/1K6/8/8 b - - 0 1",
+   "draw",
+   "The rook attacks the rook pawn from the side and checks as soon as the king protects it."
+  ],
+  [
+   "Queen endings",
+   "Queen against pawn on the seventh",
+   1300,
+   "8/8/8/8/8/2K5/3pk3/7Q w - - 0 1",
+   "win",
+   "Check until the king has to step in front of the pawn, then bring your own king closer."
+  ],
+  [
+   "Queen endings",
+   "Queen against bishop pawn",
+   1600,
+   "8/8/8/8/7K/1Q6/2p5/1k6 b - - 0 1",
+   "draw",
+   "With a bishop pawn or a rook pawn, stalemate in the corner saves the draw."
+  ],
+  [
+   "Queen endings",
+   "Queen against rook",
+   2000,
+   "1k6/1r6/2K5/Q7/8/8/8/8 w - - 0 1",
+   "win",
+   "Separate king and rook, then win the rook with a double attack."
+  ],
+  [
+   "Minor pieces",
+   "Bishop and pawn",
+   800,
+   "8/8/3k4/3P4/3K4/8/8/5B2 w - - 0 1",
+   "win",
+   "The bishop takes squares from the king and the pawn walks."
+  ],
+  [
+   "Minor pieces",
+   "Wrong bishop",
+   1100,
+   "7k/8/8/7P/8/3B4/8/6K1 b - - 0 1",
+   "draw",
+   "The bishop does not control the queening square. The king stays in the corner."
+  ],
+  [
+   "Minor pieces",
+   "Opposite-colored bishops",
+   1500,
+   "8/8/3bk3/8/2BPP3/4K3/8/8 b - - 0 1",
+   "draw",
+   "A blockade on the bishop’s color often holds even two pawns down."
+  ]
+ ],
+ "principles": [
+  [
+   "center",
+   "Opening",
+   400,
+   "Take the center",
+   "Pieces in the center reach more squares, and a pawn on e4 or d4 takes good squares away from the opponent. The first moves should fight for e4, d4, e5 and d5.",
+   "",
+   "e4 e5 Nf3 Nc6 Bc4",
+   "White occupies e4, attacks e5 and controls d5. Every move touches the center.",
+   [
+    "course",
+    "italian"
+   ],
+   "w",
+   [
+    "The pawn takes d5 and f5 away from Black. It also opens the way for the bishop and the queen.",
+    "Black claims an equal share: this pawn guards d4 and f4.",
+    "The knight attacks e5, so Black has to react, and it looks at d4 as well.",
+    "The knight protects e5 and has an eye on d4.",
+    "The bishop controls d5 and points at f7. Three moves, and each of them was about the center."
+   ]
+  ],
+  [
+   "develop",
+   "Opening",
+   400,
+   "Bring out your pieces",
+   "A piece on its first square does nothing. Aim to have both knights and both bishops out within about ten moves, knights usually first.",
+   "e4 e5",
+   "Nf3 Nc6 Bc4 Bc5 O-O Nf6 d3 d6",
+   "Eight natural moves. Both sides are ready for the middlegame.",
+   [
+    "course",
+    "e5black"
+   ],
+   "w",
+   [
+    "A new piece comes out and attacks e5 at once. That is why knights often go first: their best squares are clear early.",
+    "Black develops too and protects the pawn with the same move.",
+    "The bishop leaves the first rank. Now nothing stands between king and rook.",
+    "The same idea from the other side: the bishop looks at f2.",
+    "The king is safe, and the rook on h1 has joined the game without a move of its own.",
+    "Another new piece, and it attacks the pawn on e4.",
+    "The pawn protects e4 and lets the last bishop out.",
+    "Black does the same. Nobody has moved a piece twice."
+   ]
+  ],
+  [
+   "once",
+   "Opening",
+   600,
+   "Do not move the same piece twice",
+   "Each extra move with one piece is a move the others do not get. Break this rule only to win something or to save something.",
+   "e4 e5 Nf3 Nc6 d4 exd4 Nxd4",
+   "Nxd4 Qxd4",
+   "Black spent two knight moves on a trade. White’s queen stands well in the center and cannot be chased by a knight on c6.",
+   [
+    "course",
+    "scotch"
+   ],
+   "w",
+   [
+    "Black’s knight moves for the second time, only to be traded.",
+    "The recapture brings your queen to the center for free. Normally it would be chased by a knight on c6, but that knight is gone."
+   ]
+  ],
+  [
+   "queen",
+   "Opening",
+   400,
+   "Keep the queen back early on",
+   "An early queen gets attacked by weaker pieces and has to run, while the opponent develops with tempo.",
+   "e4 e5",
+   "Qh5 Nc6 Bc4 g6 Qf3 Nf6",
+   "Black stops the mate on f7 and develops with every move. White’s queen is in the way of the knight.",
+   [
+    "puzzle",
+    "opening"
+   ],
+   "b",
+   [
+    "White attacks e5 and hopes for a quick mate on f7.",
+    "You protect e5 and bring out a piece. The queen has made a threat, you have made progress.",
+    "Now White threatens mate on f7.",
+    "The pawn blocks the way to f7 and attacks the queen. She has to move again.",
+    "The queen keeps f7 in sight, but takes the best square of the knight on g1.",
+    "The knight closes the line to f7 and develops. You have two pieces out, White has spent two moves on the queen."
+   ]
+  ],
+  [
+   "castle",
+   "Opening",
+   400,
+   "Castle early",
+   "Castling does two jobs in one move: the king leaves the center, and a rook joins the game. An uncastled king is a target once lines open.",
+   "e4 e5 Nf3 Nc6 Bc4 Bc5",
+   "O-O Nf6 d3 O-O",
+   "Both kings are safe before the center opens.",
+   [
+    "puzzle",
+    "opening"
+   ],
+   "w",
+   [
+    "The king leaves the center before the lines open, and the rook comes closer to the e-file. Two jobs in one move.",
+    "Black develops and attacks e4.",
+    "The pawn holds e4. With a safe king you can take your time for such quiet moves.",
+    "Black castles as well. Now both sides can open the center."
+   ]
+  ],
+  [
+   "f7",
+   "Opening",
+   500,
+   "Watch f7 and f2",
+   "At the start only the king guards f7 (or f2 for White). That makes it the first target of many attacks and traps.",
+   "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5",
+   "Nxf7 Kxf7 Qf3+ Ke6 Nc3",
+   "The famous Fried Liver attack: the black king is dragged into the open.",
+   [
+    "course",
+    "italian"
+   ],
+   "w",
+   [
+    "The knight gives itself up on the weakest point. It attacks the queen and the rook, so the king must take it.",
+    "The king captures and has lost the right to castle.",
+    "Check, and the queen attacks the knight on d5 at the same time.",
+    "Only here does the king still protect the knight on d5. It now stands in the middle of the board.",
+    "The knight on d5 is pinned by your bishop. You attack it a third time and bring out a new piece."
+   ]
+  ],
+  [
+   "open_up",
+   "Opening",
+   1000,
+   "Open the center when you are ahead in development",
+   "If your pieces are out and the opponent’s are not, open lines at once. If you are behind, keep the center closed.",
+   "e4 c5 d4 cxd4 c3 dxc3 Nxc3 Nc6 Nf3 d6 Bc4 Nf6",
+   "e5",
+   "White has three pieces out and gives another pawn to open files against the king on e8.",
+   [
+    "course",
+    "morra"
+   ],
+   "w",
+   [
+    "The pawn attacks the knight and opens lines. If Black takes it, the d-file opens towards queen and king, while most black pieces are still at home."
+   ]
+  ],
+  [
+   "hanging",
+   "Tactics and safety",
+   400,
+   "Check what is unprotected",
+   "Before every move ask: what does my opponent threaten, and which of my pieces have no protection? Most games below 1500 are decided by loose pieces.",
+   "e4 e5 Nf3 Nf6 Nxe5 Nxe4 Qe2",
+   "Nf6 Nc6+",
+   "Discovered check from the queen on e2. The knight on c6 takes the queen next.",
+   [
+    "puzzle",
+    "hangingPiece"
+   ],
+   "w",
+   [
+    "Black saves the knight but does not ask what the queen on e2 is looking at.",
+    "The knight steps aside and the queen gives check. The knight attacks the queen on d8 at the same time, and Black can only answer the check."
+   ]
+  ],
+  [
+   "forcing",
+   "Tactics and safety",
+   600,
+   "Look at checks, captures and threats first",
+   "Forcing moves leave few replies, so you can calculate them to the end. Look at them first, then at quiet moves.",
+   "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4",
+   "Qxf7#",
+   "One look at the captures finds the mate.",
+   [
+    "puzzle",
+    "mateIn1"
+   ],
+   "w",
+   [
+    "Only the king guards f7, and your bishop on c4 protects the queen there. The king cannot take and has no free square."
+   ]
+  ],
+  [
+   "fork",
+   "Tactics and safety",
+   600,
+   "Fork: attack two things at once",
+   "One piece attacks two targets and the opponent can only save one. Knights are best at it, because nothing can block them.",
+   "r3k3/8/8/3N4/8/8/8/4K3 w - - 0 1",
+   "Nc7+ Kd7 Nxa8",
+   "King and rook are both attacked. The king must move, the rook falls.",
+   [
+    "puzzle",
+    "fork"
+   ],
+   "w",
+   [
+    "The knight attacks king and rook at once. Because it is check, Black has no time to save the rook.",
+    "The king has to move.",
+    "You collect the rook. A knight for a rook would be good already, here you even get it for nothing."
+   ]
+  ],
+  [
+   "pin",
+   "Tactics and safety",
+   700,
+   "Pin: make a piece stand still",
+   "A pinned piece shields a more valuable one behind it. Attack it again, best of all with a pawn, because it cannot run.",
+   "4k3/8/2n5/8/3P4/8/8/4KB2 w - - 0 1",
+   "Bb5 Kd7 d5",
+   "The knight on c6 is pinned to the king and attacked by a pawn.",
+   [
+    "puzzle",
+    "pin"
+   ],
+   "w",
+   [
+    "If the knight moves, the king is in check. So it has to stand still.",
+    "The king protects the knight, but the knight is still pinned.",
+    "You attack the pinned piece with the cheapest one you have. It cannot run, and a pawn for a knight is a fine trade."
+   ]
+  ],
+  [
+   "see",
+   "Tactics and safety",
+   800,
+   "Count before you trade",
+   "Count attackers and defenders of a square and compare the values: pawn 1, knight and bishop 3, rook 5, queen 9.",
+   "e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6",
+   "Nxe5 Qd4 Nf3 Qxe4+",
+   "The pawn on e5 looks free, but the queen hits knight and pawn at the same time and wins it back.",
+   [
+    "course",
+    "ruy"
+   ],
+   "b",
+   [
+    "White takes a pawn that looks free. But the knight on e5 and the pawn on e4 have no protection now.",
+    "One move, two targets: the queen attacks both the knight and the pawn. White can only save one.",
+    "The knight goes back and attacks your queen.",
+    "You take the pawn back, with check. Count again: both sides have lost the same."
+   ]
+  ],
+  [
+   "shield",
+   "Tactics and safety",
+   800,
+   "Leave the pawns in front of your king alone",
+   "Every pawn move in front of the castled king leaves a hole that never closes. Move them only for a clear reason.",
+   "f3 e5 g4",
+   "Qh4#",
+   "The extreme case: two pawn moves and the king is mated.",
+   [
+    "puzzle",
+    "kingsideAttack"
+   ],
+   "b",
+   [
+    "The pawns on f3 and g4 have opened the diagonal from h4 to e1. Nothing can step in between, and the king has no square."
+   ]
+  ],
+  [
+   "back_rank",
+   "Tactics and safety",
+   800,
+   "Give your king some air",
+   "If all three pawns stand in front of a castled king, a rook on the last rank is mate. One small pawn move at a quiet moment prevents it.",
+   "6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1",
+   "Rd8#",
+   "The king is locked in by its own pawns.",
+   [
+    "puzzle",
+    "backRankMate"
+   ],
+   "w",
+   [
+    "The rook gives check along the last rank. The three pawns that should protect the king take away all of its squares."
+   ]
+  ],
+  [
+   "open_file",
+   "Middlegame",
+   1000,
+   "Rooks belong on open files",
+   "A rook needs a file without pawns. Whoever controls the only open file decides where the game is played.",
+   "3r2k1/pp3ppp/8/8/8/8/PP3PPP/2R3K1 w - - 0 1",
+   "h3 h6 Rc7",
+   "The rook uses the open c-file to reach the seventh rank and attacks b7.",
+   [
+    "puzzle",
+    "rookEndgame"
+   ],
+   "w",
+   [
+    "First give your king some air. Now the rook can leave the first rank without a mate there.",
+    "Black does the same.",
+    "There are no pawns on the c-file, so the rook runs straight into the enemy camp. From c7 it attacks b7."
+   ]
+  ],
+  [
+   "seventh",
+   "Middlegame",
+   1200,
+   "A rook on the seventh rank",
+   "There it attacks the pawns from the side and cuts off the king. It is often worth a pawn.",
+   "6k1/pp3pp1/7p/8/8/8/PP3PPP/2R3K1 w - - 0 1",
+   "Rc7 b6 Rxa7",
+   "The rook hits b7, and once that pawn moves the one on a7 falls.",
+   [
+    "puzzle",
+    "rookEndgame"
+   ],
+   "w",
+   [
+    "On the seventh rank the rook attacks the pawns from the side, where they cannot protect each other.",
+    "The attacked pawn steps forward.",
+    "Now the pawn on a7 has no protection. The rook wins it and stays on the seventh rank."
+   ]
+  ],
+  [
+   "rim",
+   "Middlegame",
+   700,
+   "A knight on the rim is dim",
+   "In the center a knight reaches eight squares, on the edge four, in the corner two. Bring it back to the middle.",
+   "8/8/8/8/3N4/8/8/N3K2k w - - 0 1",
+   "Nac2",
+   "The knight on d4 reaches eight squares, the one on a1 only two.",
+   null,
+   "w",
+   [
+    "In the corner the knight had two squares. From c2 it is on its way back to the middle and protects its partner on d4."
+   ]
+  ],
+  [
+   "outpost",
+   "Middlegame",
+   1300,
+   "Find an outpost",
+   "A square no enemy pawn can attack, guarded by a pawn of your own, is the best home for a knight.",
+   "r2q1rk1/pp2bppp/3p4/2p1p3/2P1P3/2N5/PP3PPP/R2Q1RK1 w - - 0 1",
+   "Nd5",
+   "No black pawn can ever attack d5. The knight dominates the board.",
+   null,
+   "w",
+   [
+    "The black pawns on c5 and e5 have already passed this square, so none of them can ever chase the knight. Your own pawns protect it."
+   ]
+  ],
+  [
+   "worst",
+   "Middlegame",
+   1200,
+   "Improve your worst piece",
+   "When there is nothing to attack, find the piece that does the least and give it a better job. This rule almost always yields a useful move.",
+   "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 d6 c3 O-O h3 Na5 Bc2 c5 d4 Qc7",
+   "Nbd2 cxd4 cxd4 Nc6 Nb3",
+   "The last sleeping knight heads for active squares.",
+   [
+    "structure",
+    "Spanish center"
+   ],
+   "w",
+   [
+    "The knight on b1 is the piece that does the least. From d2 it protects e4 and can go on to b3 or f1.",
+    "Black opens the c-file for the queen.",
+    "You take back with the pawn and keep a strong center.",
+    "Black improves a piece as well: the knight leaves the edge and attacks d4.",
+    "The knight protects d4 and clears the way for the bishop on c1. The worst piece now has a job."
+   ]
+  ],
+  [
+   "break",
+   "Middlegame",
+   1200,
+   "Prepare the pawn break",
+   "Pawn breaks open lines for your pieces. Find yours early (for example d4, f4 or …c5) and set the pieces up behind it.",
+   "e4 e6 d4 d5 e5",
+   "c5 c3 Nc6 Nf3 Qb6",
+   "Black attacks the base of the pawn chain on d4 and piles up on it.",
+   [
+    "course",
+    "french"
+   ],
+   "b",
+   [
+    "The pawn attacks d4, the base of the white chain. If the base falls, e5 becomes weak as well.",
+    "White supports the base.",
+    "The knight attacks d4 a second time.",
+    "White adds another defender.",
+    "The queen joins in against d4 and looks at b2 too. All your pieces work on the same point."
+   ]
+  ],
+  [
+   "weak_pawn",
+   "Middlegame",
+   1300,
+   "Attack weak pawns",
+   "An isolated or backward pawn needs pieces to guard it. First block it, then attack it, then trade the defenders.",
+   "d4 d5 c4 e6 Nc3 c5 cxd5 exd5 Nf3 Nc6 g3 Nf6 Bg2 Be7 O-O O-O",
+   "dxc5 Bxc5 Bg5",
+   "Black is left with an isolated pawn on d5. White fights for the square in front of it.",
+   [
+    "structure",
+    "Playing against the isolani"
+   ],
+   "w",
+   [
+    "After this trade the pawn on d5 has no neighbor left that could protect it. It will need pieces from now on.",
+    "Black takes back, but the bishop has moved twice.",
+    "You do not attack the pawn itself but its defender: the knight on f6 guards d5."
+   ]
+  ],
+  [
+   "bishops",
+   "Middlegame",
+   1300,
+   "Bishop pair and good bishop",
+   "Two bishops are strong in open positions. A single bishop is good when your pawns stand on the other color.",
+   "e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6 d4",
+   "exd4 Qxd4 Qxd4 Nxd4",
+   "Black has doubled pawns but the two bishops in return. A fair trade.",
+   [
+    "course",
+    "ruy"
+   ],
+   "b",
+   [
+    "You open the position. That is what two bishops need: long, free diagonals.",
+    "White takes back with the queen.",
+    "You trade queens. White’s lead in development counts less now, and your bishops have a whole endgame ahead of them.",
+    "White has the better pawns, you have the bishop pair. A fair trade."
+   ]
+  ],
+  [
+   "ahead",
+   "Middlegame",
+   900,
+   "Trade pieces when you are ahead",
+   "With extra material every trade of pieces makes your advantage bigger. When you are behind, trade pawns and keep the pieces.",
+   "3r2k1/5pp1/7p/8/8/1P6/P4PPP/3R2K1 w - - 0 1",
+   "Rxd8+ Kh7 Kf1 Kg6 Ke2",
+   "White is two pawns up and happy to trade rooks. The pawn ending wins easily.",
+   [
+    "puzzle",
+    "pawnEndgame"
+   ],
+   "w",
+   [
+    "You have two extra pawns. Without rooks Black has nothing left to make threats with.",
+    "The king steps out of the check.",
+    "The king sets off for the center, because in a pawn ending it is your strongest piece.",
+    "Black’s king comes closer as well.",
+    "Step by step towards your passed pawns on the other side. Black cannot watch both wings."
+   ]
+  ],
+  [
+   "king_active",
+   "Endgame",
+   700,
+   "The king is a fighting piece",
+   "Once the queens are gone the king is rarely in danger. Bring it to the center at once, it is worth about four points.",
+   "4k3/5ppp/8/8/8/8/5PPP/4K3 w - - 0 1",
+   "Ke2 Ke7 Ke3 Ke6 Ke4",
+   "Whoever gets the king to the center first is a step ahead.",
+   [
+    "endgame",
+    "King in front of the pawn"
+   ],
+   "w",
+   [
+    "Without queens there is no mate to fear. The king starts walking at once.",
+    "Black has the same idea.",
+    "Every step towards the center brings the king closer to both wings.",
+    "Black keeps pace.",
+    "You arrive first. From e4 the king takes d5 and f5 away from the other one."
+   ]
+  ],
+  [
+   "opposition",
+   "Endgame",
+   800,
+   "Take the opposition",
+   "If the kings face each other with one square between them, the side that does not have to move is better off: the other king must step aside.",
+   "8/4k3/8/8/4K3/8/4P3/8 w - - 0 1",
+   "Ke5 Kf7 Kd6",
+   "The black king has to give way and White’s king goes around it.",
+   [
+    "endgame",
+    "Opposition wins"
+   ],
+   "w",
+   [
+    "The kings face each other with one square between them, and it is Black’s turn. That is the opposition.",
+    "Black has to give way. Any other step would lose ground as well.",
+    "You walk past on the other side. The king now clears the path for the pawn."
+   ]
+  ],
+  [
+   "passed",
+   "Endgame",
+   900,
+   "Passed pawns must be pushed",
+   "A pawn that no enemy pawn can stop ties down a piece. Every step makes it more dangerous. Give it an escort.",
+   "8/8/8/7k/P7/8/8/K7 w - - 0 1",
+   "a5 Kg6 a6 Kf7 a7",
+   "The king is outside the square and comes too late.",
+   [
+    "endgame",
+    "Square of the pawn"
+   ],
+   "w",
+   [
+    "The black king is too far away to catch the pawn. So do not wait, run.",
+    "Black’s king hurries back.",
+    "Keep going. Every other move would let the king come closer.",
+    "Still too far away.",
+    "One more step and it is a queen. The king would need two more moves."
+   ]
+  ],
+  [
+   "rook_behind",
+   "Endgame",
+   1200,
+   "Rooks belong behind passed pawns",
+   "Behind your own pawn the rook gains room with every step. Behind the opponent’s pawn it stays active and still holds it.",
+   "r7/5pk1/6p1/P6p/7P/6P1/5PK1/R7 w - - 0 1",
+   "a6 Ra7 Kf3 Kf6 Ke4",
+   "White’s rook pushes from behind. Black’s rook is stuck in front of the pawn while the white king walks in.",
+   [
+    "endgame",
+    "Rook against pawn"
+   ],
+   "w",
+   [
+    "The pawn advances, and the rook behind it gets one more square.",
+    "Black’s rook has to stop the pawn. In front of it, it can hardly move any more.",
+    "The rook holds the pawn alone, so your king is free to go.",
+    "Black’s king cannot help the rook without leaving the pawns on the kingside.",
+    "Your king walks towards the pawn. Black can only wait."
+   ]
+  ],
+  [
+   "two",
+   "Endgame",
+   1500,
+   "Create a second weakness",
+   "One weakness can be defended. A second one on the other side of the board stretches the defender until something gives.",
+   "8/5pk1/6p1/7p/P6P/6P1/5PK1/8 w - - 0 1",
+   "a5 Kf6 a6 Ke6 a7 Kd7 a8=Q",
+   "The outside pawn runs, and the king cannot guard both wings.",
+   [
+    "endgame",
+    "Outside passed pawn"
+   ],
+   "w",
+   [
+    "On the kingside nobody gets ahead. The outside pawn creates a second problem for Black.",
+    "The king has to chase it and leaves its own pawns.",
+    "The pawn keeps running.",
+    "The king is a step too late.",
+    "Do not stop now.",
+    "The king comes close, but not close enough.",
+    "A new queen. Had the king caught the pawn, yours would have eaten the pawns on the other side."
+   ]
+  ]
+ ],
+ "principleGroups": [
+  "Opening",
+  "Tactics and safety",
+  "Middlegame",
+  "Endgame"
+ ],
+ "themes": [
+  [
+   "",
+   "Mixed"
+  ],
+  [
+   "middlegame",
+   "Middlegame"
+  ],
+  [
+   "opening",
+   "Opening tactics"
+  ],
+  [
+   "fork",
+   "Fork"
+  ],
+  [
+   "pin",
+   "Pin"
+  ],
+  [
+   "skewer",
+   "Skewer"
+  ],
+  [
+   "discoveredAttack",
+   "Discovered attack"
+  ],
+  [
+   "deflection",
+   "Deflection"
+  ],
+  [
+   "attraction",
+   "Attraction"
+  ],
+  [
+   "sacrifice",
+   "Sacrifice"
+  ],
+  [
+   "hangingPiece",
+   "Hanging piece"
+  ],
+  [
+   "trappedPiece",
+   "Trapped piece"
+  ],
+  [
+   "defensiveMove",
+   "Defensive move"
+  ],
+  [
+   "quietMove",
+   "Quiet move"
+  ],
+  [
+   "kingsideAttack",
+   "Kingside attack"
+  ],
+  [
+   "backRankMate",
+   "Back-rank mate"
+  ],
+  [
+   "mateIn1",
+   "Mate in 1"
+  ],
+  [
+   "mateIn2",
+   "Mate in 2"
+  ],
+  [
+   "mateIn3",
+   "Mate in 3"
+  ]
+ ],
+ "endThemes": [
+  [
+   "endgame",
+   "All endgames"
+  ],
+  [
+   "pawnEndgame",
+   "Pawn endings"
+  ],
+  [
+   "rookEndgame",
+   "Rook endings"
+  ],
+  [
+   "queenEndgame",
+   "Queen endings"
+  ],
+  [
+   "bishopEndgame",
+   "Bishop endings"
+  ],
+  [
+   "knightEndgame",
+   "Knight endings"
+  ],
+  [
+   "promotion",
+   "Promotion"
+  ],
+  [
+   "zugzwang",
+   "Zugzwang"
+  ]
+ ],
+ "puzzleGroups": [
+  [
+   "Tactics",
+   [
+    [
+     "middlegame",
+     "Middlegame"
+    ],
+    [
+     "opening",
+     "Opening tactics"
+    ],
+    [
+     "fork",
+     "Fork"
+    ],
+    [
+     "pin",
+     "Pin"
+    ],
+    [
+     "skewer",
+     "Skewer"
+    ],
+    [
+     "discoveredAttack",
+     "Discovered attack"
+    ],
+    [
+     "deflection",
+     "Deflection"
+    ],
+    [
+     "attraction",
+     "Attraction"
+    ],
+    [
+     "sacrifice",
+     "Sacrifice"
+    ],
+    [
+     "hangingPiece",
+     "Hanging piece"
+    ],
+    [
+     "trappedPiece",
+     "Trapped piece"
+    ],
+    [
+     "defensiveMove",
+     "Defensive move"
+    ],
+    [
+     "quietMove",
+     "Quiet move"
+    ],
+    [
+     "kingsideAttack",
+     "Kingside attack"
+    ]
+   ]
+  ],
+  [
+   "Checkmates",
+   [
+    [
+     "backRankMate",
+     "Back-rank mate"
+    ],
+    [
+     "mateIn1",
+     "Mate in 1"
+    ],
+    [
+     "mateIn2",
+     "Mate in 2"
+    ],
+    [
+     "mateIn3",
+     "Mate in 3"
+    ]
+   ]
+  ],
+  [
+   "Endgames",
+   [
+    [
+     "endgame",
+     "All endgames"
+    ],
+    [
+     "pawnEndgame",
+     "Pawn endings"
+    ],
+    [
+     "rookEndgame",
+     "Rook endings"
+    ],
+    [
+     "queenEndgame",
+     "Queen endings"
+    ],
+    [
+     "bishopEndgame",
+     "Bishop endings"
+    ],
+    [
+     "knightEndgame",
+     "Knight endings"
+    ],
+    [
+     "promotion",
+     "Promotion"
+    ],
+    [
+     "zugzwang",
+     "Zugzwang"
+    ]
+   ]
+  ]
+ ],
+ "themeOrder": [
+  "middlegame",
+  "opening",
+  "fork",
+  "pin",
+  "skewer",
+  "discoveredAttack",
+  "deflection",
+  "attraction",
+  "sacrifice",
+  "hangingPiece",
+  "trappedPiece",
+  "defensiveMove",
+  "quietMove",
+  "kingsideAttack",
+  "backRankMate",
+  "mateIn1",
+  "mateIn2",
+  "mateIn3",
+  "endgame",
+  "pawnEndgame",
+  "rookEndgame",
+  "queenEndgame",
+  "bishopEndgame",
+  "knightEndgame",
+  "promotion",
+  "zugzwang"
+ ],
+ "bands": [
+  300,
+  400,
+  500,
+  600,
+  700,
+  800,
+  900,
+  1000,
+  1100,
+  1200,
+  1300,
+  1400,
+  1500,
+  1600,
+  1700,
+  1800,
+  1900,
+  2000,
+  2100,
+  2200,
+  2300,
+  2400,
+  2500,
+  2600,
+  2700,
+  2800,
+  2900
+ ],
+ "counts": {
+  "attraction": 5224,
+  "backRankMate": 2686,
+  "bishopEndgame": 2934,
+  "defensiveMove": 7003,
+  "deflection": 5114,
+  "discoveredAttack": 4546,
+  "endgame": 35021,
+  "fork": 6606,
+  "hangingPiece": 3551,
+  "kingsideAttack": 6108,
+  "knightEndgame": 2652,
+  "mateIn1": 4244,
+  "mateIn2": 6396,
+  "mateIn3": 4674,
+  "middlegame": 21001,
+  "opening": 3978,
+  "pawnEndgame": 5610,
+  "pin": 4998,
+  "promotion": 4175,
+  "queenEndgame": 2696,
+  "quietMove": 5852,
+  "rookEndgame": 4776,
+  "sacrifice": 9436,
+  "skewer": 3311,
+  "trappedPiece": 2311,
+  "zugzwang": 3139
+ },
+ "puzzles": 60000,
+ "short": {
+  "Sicilian": "Sicilian Defense",
+  "Spanish": "Ruy Lopez",
+  "French": "French Defense",
+  "Caro-Kann": "Caro-Kann Defense",
+  "Vienna": "Vienna Game",
+  "Alekhine": "Alekhine Defense",
+  "English": "English Opening",
+  "Italian": "Italian Game",
+  "Scotch": "Scotch Game",
+  "Petroff": "Petrov's Defense",
+  "Russian Game": "Petrov's Defense",
+  "Dutch": "Dutch Defense",
+  "Slav": "Slav Defense",
+  "Semi-Slav": "Semi-Slav Defense",
+  "QGD": "Queen's Gambit Declined",
+  "QGA": "Queen's Gambit Accepted",
+  "QGD Slav": "Slav Defense",
+  "QGD Semi-Slav": "Semi-Slav Defense",
+  "QGD Tarrasch": "Tarrasch Defense",
+  "KID": "King's Indian Defense",
+  "King's Indian": "King's Indian Defense",
+  "Nimzo-Indian": "Nimzo-Indian Defense",
+  "Queen's Indian": "Queen's Indian Defense",
+  "Bogo-Indian": "Bogo-Indian Defense",
+  "Grünfeld": "Grünfeld Defense",
+  "Neo-Grünfeld": "Neo-Grünfeld Defense",
+  "Catalan": "Catalan Opening",
+  "Scandinavian": "Scandinavian Defense",
+  "KGA": "King's Gambit Accepted",
+  "KGD": "King's Gambit Declined",
+  "Budapest": "Budapest Defense",
+  "Four Knights": "Four Knights Game",
+  "Three Knights": "Three Knights Opening",
+  "Bird": "Bird Opening",
+  "Old Indian": "Old Indian Defense",
+  "Van Geet": "Van Geet Opening",
+  "Trompowsky": "Trompowsky Attack",
+  "Philidor": "Philidor Defense",
+  "Pirc": "Pirc Defense",
+  "Réti": "Réti Opening",
+  "Reti": "Réti Opening",
+  "Benoni": "Benoni Defense",
+  "Tarrasch": "Tarrasch Defense",
+  "Nimzowitsch": "Nimzowitsch Defense",
+  "Modern": "Modern Defense",
+  "Two Knights": "Two Knights Defense"
+ },
+ "special": {
+  "Classical": "Classical Variation",
+  "Exchange": "Exchange Variation",
+  "Advance": "Advance Variation",
+  "Winawer": "Winawer Variation",
+  "Najdorf": "Najdorf Variation",
+  "Dragon": "Dragon Variation",
+  "Symmetrical": "Symmetrical Variation",
+  "Fianchetto": "Fianchetto Variation",
+  "Closed": "Closed Variation",
+  "Open": "Open Variation",
+  "Berlin": "Berlin Defense",
+  "Morphy": "Morphy Defense",
+  "Marshall": "Marshall Attack"
+ },
+ "pieces": [
+  [
+   "Classic",
+   "cburnett"
+  ],
+  [
+   "Merida",
+   "merida"
+  ],
+  [
+   "Chessnut",
+   "chessnut"
+  ],
+  [
+   "Fantasy",
+   "fantasy"
+  ],
+  [
+   "Celtic",
+   "celtic"
+  ],
+  [
+   "Spatial",
+   "spatial"
+  ],
+  [
+   "Block",
+   "mpchess"
+  ],
+  [
+   "Rhos",
+   "rhosgfx"
+  ],
+  [
+   "Papercut",
+   "papercut"
+  ],
+  [
+   "Totoy",
+   "totoy"
+  ],
+  [
+   "Pixel",
+   "pixel"
+  ],
+  [
+   "Letters",
+   "letter"
+  ]
+ ],
+ "games": 5195,
+ "sizes": {
+  "italian": 88,
+  "evans": 20,
+  "fried": 29,
+  "maxlange": 8,
+  "nakhmanson": 11,
+  "jerome": 8,
+  "ruy": 169,
+  "scotch": 49,
+  "scotchg": 44,
+  "goring": 38,
+  "vienna": 59,
+  "viennag": 30,
+  "allgaier": 8,
+  "kg": 70,
+  "kbg": 30,
+  "kiese": 11,
+  "muzio": 7,
+  "fourkn": 25,
+  "halloween": 7,
+  "belgrade": 4,
+  "cochrane": 7,
+  "bishop": 130,
+  "urusov": 29,
+  "boden": 10,
+  "centre": 17,
+  "danish": 44,
+  "ponziani": 31,
+  "opensic": 64,
+  "alapin": 89,
+  "closedsic": 29,
+  "grandprix": 28,
+  "morra": 55,
+  "wingsic": 16,
+  "rosso": 64,
+  "moscow": 38,
+  "vfrench": 60,
+  "milner": 53,
+  "wingfr": 9,
+  "ortho": 7,
+  "duhm": 22,
+  "kia": 25,
+  "vcaro": 34,
+  "fantasy": 39,
+  "hillbilly": 4,
+  "tennison": 22,
+  "e5black": 339,
+  "traxler": 6,
+  "rousseau": 19,
+  "shilling": 15,
+  "calabrese": 10,
+  "berlin": 87,
+  "morphy": 112,
+  "schliemann": 21,
+  "marshall": 40,
+  "petrov": 131,
+  "stafford": 16,
+  "philidor": 68,
+  "philctr": 8,
+  "latvian": 30,
+  "elephant": 32,
+  "falkbeer": 29,
+  "najdorf": 143,
+  "dragon": 27,
+  "accdragon": 30,
+  "svesh": 38,
+  "taimanov": 102,
+  "kan": 37,
+  "schev": 37,
+  "classical": 49,
+  "antisic": 400,
+  "french": 177,
+  "caro": 201,
+  "scandi": 66,
+  "portuguese": 40,
+  "alekhine": 83,
+  "pirc": 34,
+  "modern": 129,
+  "odd": 94,
+  "colorado": 6,
+  "qgdw": 113,
+  "qgaw": 29,
+  "slavw": 52,
+  "marshsemi": 9,
+  "geller": 8,
+  "catalan": 93,
+  "london": 59,
+  "colle": 41,
+  "stonewall": 60,
+  "tromp": 29,
+  "torre": 143,
+  "veresov": 110,
+  "richter": 32,
+  "bdg": 120,
+  "staunton": 8,
+  "vkid": 45,
+  "vgrun": 16,
+  "vnimzo": 59,
+  "qgd": 152,
+  "qga": 42,
+  "slav": 92,
+  "semislav": 35,
+  "tarrasch": 27,
+  "hennig": 11,
+  "nimzo": 101,
+  "qid": 35,
+  "bogo": 46,
+  "kid": 63,
+  "grunfeld": 78,
+  "benoni": 40,
+  "benko": 26,
+  "blumenfeld": 13,
+  "dutch": 56,
+  "budapest": 30,
+  "fajaro": 3,
+  "englund": 55,
+  "charlick": 27,
+  "albin": 26,
+  "chigorin": 22,
+  "oldindian": 47,
+  "vlondon": 131,
+  "english": 355,
+  "venglish": 59,
+  "reti": 380,
+  "lisitsin": 8,
+  "bird": 53,
+  "from": 32,
+  "larsen": 109,
+  "sokolski": 27,
+  "grob": 33,
+  "nc3": 218
+ },
+ "meta": {
+  "lichess_games": 235990,
+  "elo_games": 554875,
+  "games_scanned": 262633
+ },
+ "positions": 80458,
+ "variations": 12323
+}

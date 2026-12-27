@@ -1,0 +1,283 @@
+"""Colours and style sheet. The model is a printed score sheet: paper grey, thin rules, one ink colour."""
+import os
+import re
+
+from PyQt6.QtCore import QPointF, Qt
+from PyQt6.QtGui import QColor, QGuiApplication, QLinearGradient, QPalette, QRadialGradient
+
+LIGHT = dict(bg='#eff1f0', surface='#fafbfa', ink='#1c2120', muted='#5f6865', line='#d3d8d5', hover='#e5e9e7', on='#ffffff', good='#47793a', bad='#b23a2e')
+DARK = dict(bg='#16191a', surface='#1e2223', ink='#e3e6e4', muted='#8f9995', line='#31373a', hover='#282d2f', on='#10161c', good='#8fbf7c', bad='#e0776a')
+BLACK = dict(DARK, bg='#000000', surface='#0d0f10', line='#25292b', hover='#1a1d1f')
+# translucent colours are written #AARRGGBB
+GLASS = dict(bg='#e8eef7', surface='#80ffffff', ink='#142030', muted='#43516a', line='#38405a80', hover='#8cffffff', on='#ffffff', good='#28692f', bad='#a82c25',
+             base='transparent', sep='#28405a80', pop='#f5f9fe', r='13')
+GLASS_DARK = dict(bg='#161c2e', surface='#1fffffff', ink='#f1f5fc', muted='#b9c4d8', line='#36ffffff', hover='#30ffffff', on='#0b1626', good='#8fdc9a', bad='#ff9d94',
+                  base='transparent', sep='#1cffffff', pop='#252d44', r='13')
+LINUX = dict(bg='#1b1925', surface='#24212f', ink='#dedbec', muted='#a19cba', line='#403b57', hover='#312d42', on='#17151f', good='#98d18a', bad='#ef8a8a',
+             base='transparent', r='2')
+CLUB = dict(bg='#302e2b', surface='#262522', ink='#f1f1ef', muted='#b5b3ae', line='#46433f', hover='#3d3a37', on='#ffffff', good='#8fcb57', bad='#fa7466', r='6')
+THEMES = [('System', 'system'), ('Light', 'light'), ('Dark', 'dark'), ('Black', 'black'), ('Liquid glass', 'glass'), ('Dark glass', 'glassdark'),
+          ('Linux desktop', 'linux'), ('Chess site', 'club')]
+LOOKS = {'light': LIGHT, 'dark': DARK, 'black': BLACK, 'glass': GLASS, 'glassdark': GLASS_DARK, 'linux': LINUX, 'club': CLUB}
+MATCH = {'glass': ('aqua', 'frost'), 'glassdark': ('aqua', 'frost'), 'linux': ('violet', 'dusk'), 'club': ('lime', 'club')}      # accent and board that belong to a theme
+#          key: name, on light (accent, soft), on dark (accent, soft)
+ACCENTS = {
+    'ink': ('Ink blue', '#26507f', '#dde6ef', '#8db4dc', '#26333f'),
+    'forest': ('Forest', '#2f6b4a', '#dbe9e1', '#86c29f', '#21352b'),
+    'wine': ('Wine', '#8a2f45', '#f1dfe3', '#dd8fa2', '#3b252b'),
+    'ochre': ('Ochre', '#8a5a14', '#efe5d3', '#d9b06c', '#392f1f'),
+    'plum': ('Plum', '#5e4387', '#e6dfee', '#b9a0dd', '#302939'),
+    'graphite': ('Graphite', '#3c4543', '#dfe3e1', '#c3cbc8', '#2f3537'),
+    'aqua': ('Aqua', '#0a5cb0', '#cfe3f8', '#86c5ff', '#2a4a6b'),
+    'violet': ('Violet', '#54487a', '#e2ddf0', '#b5a3f5', '#3b3459'),
+    'lime': ('Lime', '#4a7523', '#e0edd2', '#8cc255', '#41502f'),
+}
+#          key: name, light squares, dark squares, last-move colour
+BOARDS = {
+    'slate': ('Slate', '#e6e4da', '#8a9ea9', '#c9b458'),
+    'walnut': ('Walnut', '#ecd9b9', '#ae8463', '#cdc04e'),
+    'green': ('Green', '#ebecd3', '#7a9a5b', '#e8d94a'),
+    'blue': ('Blue', '#dfe6ec', '#7592b3', '#9fc05a'),
+    'olive': ('Olive', '#e3dfc4', '#96905f', '#7fa6b8'),
+    'rose': ('Rose', '#f1e2df', '#b98a8b', '#d0b04a'),
+    'mono': ('Paper', '#f4f4f2', '#b9bcba', '#e0cb62'),
+    'night': ('Night', '#8b98a1', '#4a5963', '#b59f45'),
+    'frost': ('Frost', '#eaf2fa', '#8db0d3', '#ffd45e'),
+    'dusk': ('Dusk', '#b7b1d2', '#6a628c', '#86d49b'),
+    'club': ('Club', '#ebecd0', '#739552', '#f2ea55'),
+}
+T = {}
+SCALE = 1.0
+THEME = 'system'
+_dark = None
+CLEAR = .7            # how much the glass themes let through
+
+
+def dark(theme):
+    if theme != 'system':
+        return theme not in ('light', 'glass')
+    h = QGuiApplication.styleHints()
+    if hasattr(h, 'colorScheme'):
+        return h.colorScheme() == Qt.ColorScheme.Dark
+    global _dark                # Qt 6.4 (Debian 12, Ubuntu 24.04): the palette the desktop gave us, before we change it
+    if _dark is None:
+        _dark = QGuiApplication.palette().window().color().lightness() < 128
+    return _dark
+
+
+def colours(theme, accent=None, board=None):
+    """All colours of a theme; without accent and board those that belong to it."""
+    own = MATCH.get(theme, ('ink', 'slate'))
+    d = dark(theme)
+    a, b = ACCENTS.get(accent or own[0], ACCENTS['ink']), BOARDS.get(board or own[1], BOARDS['slate'])
+    c = dict(LOOKS.get(theme) or (DARK if d else LIGHT))
+    c.update(accent=a[3 if d else 1], soft=a[4 if d else 2], sq_l=b[1], sq_d=b[2], mark=b[3])
+    for k, v in (('base', c['bg']), ('sep', c['bg']), ('pop', c['surface']), ('r', '4')):
+        c.setdefault(k, v)
+    c['fill'] = c['edge'] = c['accent']
+    if theme == 'club':                     # solid buttons that stand out from the page
+        c['fill'], c['edge'] = QColor(c['accent']).darker(138).name(), QColor(c['accent']).darker(210).name()
+    return c
+
+
+def choose(theme='system', accent='ink', board='slate', scale=1.0, clear=80):
+    global SCALE, THEME, CLEAR
+    CLEAR = max(0, min(100, clear)) / 100
+    T.clear()
+    T.update(colours(theme, accent, board))
+    SCALE, THEME = float(scale), theme
+
+
+def match(store, theme):
+    """Switch the theme. Special themes bring their own accent and board; going back restores the learner's choice."""
+    old = store.get('theme')
+    if theme in MATCH:
+        if old not in MATCH:
+            store.set('plain', [store.get('accent'), store.get('board')])
+        pair = MATCH[theme]
+    else:
+        pair = (store.get('plain') or ('ink', 'slate')) if old in MATCH else (store.get('accent'), store.get('board'))
+    for k, v in zip(('theme', 'accent', 'board'), (theme, *pair)):
+        store.set(k, v)
+
+
+def wallpaper(p, theme, r, c=None, alpha=1.0):
+    """What lies under everything."""
+    c = c or T
+    if theme not in ('glass', 'glassdark', 'linux'):
+        p.fillRect(r, QColor(c['bg']))
+        return
+    ends, blobs = {
+        'glass': (('#d5e5fa', '#efe3f6'), ((.12, .1, .5, '#8fc6ff'), (.92, .16, .45, '#ffbfd8'), (.75, .95, .55, '#a3ead9'), (.2, .95, .45, '#c5b6ff'))),
+        'glassdark': (('#10172b', '#1d1633'), ((.1, .08, .5, '#1f5fae'), (.95, .2, .45, '#83305f'), (.75, 1, .55, '#14655f'), (.15, 1, .45, '#4b379c'))),
+        'linux': (('#191428', '#0f1119'), ((.95, .05, .6, '#3a2c63'), (.05, 1, .5, '#1d3347')))}[theme]
+
+    def ink(x, a=1.0):
+        q = QColor(x)
+        q.setAlphaF(a)
+        return q
+    g = QLinearGradient(QPointF(r.left(), r.top()), QPointF(r.right(), r.bottom()))
+    g.setColorAt(0, ink(ends[0], alpha)); g.setColorAt(1, ink(ends[1], alpha))
+    p.fillRect(r, g)
+    for x, y, size, col in blobs:
+        g = QRadialGradient(QPointF(r.left() + x * r.width(), r.top() + y * r.height()), size * max(r.width(), r.height()))
+        g.setColorAt(0, ink(col, .85 * alpha)); g.setColorAt(1, ink(col, 0))
+        p.fillRect(r, g)
+
+
+def palette():
+    """For everything Qt draws itself, so that nothing keeps the colours of the desktop."""
+    p, R = QPalette(), QPalette.ColorRole
+    for r, k in ((R.Window, 'bg'), (R.Base, 'pop'), (R.AlternateBase, 'hover'), (R.Button, 'pop'), (R.ToolTipBase, 'pop'), (R.WindowText, 'ink'),
+                 (R.Text, 'ink'), (R.ButtonText, 'ink'), (R.ToolTipText, 'ink'), (R.PlaceholderText, 'muted'), (R.Highlight, 'accent'), (R.HighlightedText, 'on'),
+                 (R.Link, 'accent'), (R.LinkVisited, 'accent'), (R.Light, 'hover'), (R.Midlight, 'hover'), (R.Mid, 'line'), (R.Dark, 'muted')):
+        p.setColor(r, QColor(T[k]))
+    for r in (R.WindowText, R.Text, R.ButtonText):
+        p.setColor(QPalette.ColorGroup.Disabled, r, QColor(T['muted']))
+    return p
+
+
+def pane():
+    """The panes of the glass themes; the clearer the glass, the thinner they are."""
+    light, k = THEME == 'glass', 1.15 - CLEAR
+    a = lambda v: f'#{max(4, min(255, round(v * k))):02x}ffffff'
+    return PANE % (dict(hi=a(200), lo=a(120), mid=a(150), rim='#d9ffffff', knob='#ccffffff') if light else dict(hi=a(64), lo=a(24), mid=a(38), rim='#4dffffff', knob='#40ffffff'))
+
+
+def tint():
+    """How much of its own colour the ground keeps in front of the desktop."""
+    return 1 - CLEAR * (.96 if THEME == 'glass' else .88)
+
+
+PANE = '''
+#window, #nav { background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 %(hi)s, stop:.45 %(lo)s, stop:1 %(mid)s); border: 1px solid %(rim)s; border-radius: 22px; }
+#nav QPushButton { margin: 1px 10px; padding: 9px 12px; border: 1px solid transparent; border-radius: 13px; }
+#nav QPushButton:checked { background: %(knob)s; border: 1px solid %(rim)s; }
+QPushButton { border-color: %(rim)s; background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 %(knob)s, stop:1 %(lo)s); }
+QTreeWidget, QListWidget, QTextBrowser, #card { border-color: %(rim)s; }
+'''
+EXTRA = {
+    'linux': '''
+* { font-family: "JetBrains Mono", "Fira Code", "Hack", "DejaVu Sans Mono", "Liberation Mono", monospace; }
+QWidget { font-size: 13px; }
+QLabel[role="h1"] { font-size: 21px; } QLabel[role="h2"] { font-size: 15px; } QLabel[role="num"] { font-size: 21px; }
+#panel { background: #14121c; }
+#panel QPushButton { background: transparent; border: none; border-radius: 0; padding: 4px 10px; color: %(muted)s; }
+#panel QPushButton:hover { background: %(hover)s; }
+#panel QPushButton:checked { background: %(accent)s; color: %(on)s; font-weight: 600; }
+#window { background: %(bg)s; border: 2px solid %(accent)s; }
+#nav { background: %(bg)s; border: 2px solid %(line)s; }
+#titlebar { background: %(surface)s; color: %(muted)s; padding: 4px 10px; border-bottom: 1px solid %(line)s; font-size: 12px; }
+#nav QPushButton { padding: 7px 14px; }
+#nav QPushButton:checked { color: %(accent)s; }
+''',
+    'club': '''
+QLabel[role="h1"], QLabel[role="h2"], QLabel[role="h3"], QLabel[role="num"] { font-weight: 800; }
+#nav { border: none; }
+#nav QPushButton { font-weight: 600; font-size: 15px; padding: 10px 18px; }
+#nav QPushButton:checked { background: %(hover)s; font-weight: 800; }
+QPushButton { background: #45423e; border: none; border-bottom: 3px solid #1f1e1b; font-weight: 600; padding: 8px 15px; }
+QPushButton:hover { background: #524e49; }
+QPushButton:pressed { border-bottom-width: 1px; margin-top: 2px; }
+QPushButton:focus { border-bottom-color: %(accent)s; }
+QPushButton[role="primary"] { border-bottom: 3px solid %(edge)s; font-weight: 800; padding: 10px 22px; }
+QPushButton[role="primary"]:hover { background: %(accent)s; }
+QPushButton[role="primary"]:focus { border-bottom-color: %(ink)s; }
+QPushButton[role="tab"], QPushButton[role="link"] { background: transparent; border-bottom: 2px solid transparent; }
+QPushButton[role="tab"] { padding: 7px 4px; }
+QPushButton[role="link"] { border: none; padding: 2px 0; }
+QPushButton[role="tab"]:checked { border-bottom-color: %(accent)s; }
+''',
+}
+
+
+def sheet():
+    icons = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'icons').replace(os.sep, '/')
+    return re.sub(r'font-size: (\d+)px', lambda m: f'font-size: {round(int(m[1]) * SCALE)}px', ('''
+* { outline: none; }
+QWidget { background: %(base)s; color: %(ink)s; font-size: 14px; }
+QMainWindow { background: transparent; }
+QDialog { background: %(bg)s; }
+QMenu { background: %(pop)s; border: 1px solid %(line)s; }
+QLabel { background: transparent; }
+QLabel[role="h1"] { font-size: 25px; font-weight: 600; }
+QLabel[role="h2"] { font-size: 17px; font-weight: 600; }
+QLabel[role="h3"] { font-size: 14px; font-weight: 600; }
+QLabel[role="muted"] { color: %(muted)s; }
+QLabel[role="good"] { color: %(good)s; font-weight: 600; }
+QLabel[role="bad"] { color: %(bad)s; font-weight: 600; }
+#bubble QLabel[role="run"] { background: #f2c14e; color: #2b2008; border-radius: 9px; padding: 2px 9px; font-size: 12px; font-weight: 600; }
+QLabel[role="num"] { font-size: 25px; font-weight: 600; }
+#nav { background: %(surface)s; border-right: 1px solid %(line)s; }
+#nav QLabel { background: transparent; }
+#nav QPushButton { text-align: left; padding: 9px 18px; border: none; border-left: 3px solid transparent; border-radius: 0; background: transparent; font-weight: 400; }
+#nav QPushButton:hover { background: %(hover)s; }
+#nav QPushButton:focus { background: %(hover)s; }
+#nav #home { font-size: 17px; font-weight: 700; padding-top: 10px; padding-bottom: 10px; }
+#nav QPushButton:checked { background: %(hover)s; border-left-color: %(accent)s; font-weight: 600; }
+QPushButton { background: %(surface)s; border: 1px solid %(line)s; border-radius: %(r)spx; padding: 7px 14px; }
+QPushButton:hover { background: %(hover)s; }
+QPushButton:pressed { background: %(line)s; }
+QPushButton:focus { border-color: %(accent)s; }
+QPushButton:disabled { color: %(muted)s; background: %(base)s; }
+QPushButton[role="primary"] { background: %(fill)s; color: %(on)s; border-color: %(edge)s; font-weight: 600; }
+QPushButton[role="primary"]:focus { border-color: %(ink)s; }
+QPushButton[role="primary"]:disabled { background: %(line)s; color: %(muted)s; border-color: %(line)s; }
+QPushButton[role="tab"] { border: none; border-bottom: 2px solid transparent; border-radius: 0; background: transparent; padding: 7px 4px; margin-right: 16px; color: %(muted)s; }
+QPushButton[role="tab"]:checked { color: %(ink)s; border-bottom-color: %(accent)s; font-weight: 600; }
+QPushButton[role="tab"]:focus { color: %(accent)s; }
+QPushButton[role="step"] { padding: 0; min-width: 28px; max-width: 28px; min-height: 26px; max-height: 26px; font-size: 16px; }
+QPushButton[role="chip"] { padding: 5px 13px; font-weight: 400; }
+#bubble QPushButton[role="ask"] { background: transparent; color: %(accent)s; border: 1px solid %(accent)s; border-radius: 13px; padding: 4px 11px; font-weight: 500; }
+#bubble QPushButton[role="ask"]:hover, #bubble QPushButton[role="ask"]:focus { background: %(accent)s; color: %(on)s; }
+QPushButton[role="chip"]:checked { background: %(fill)s; color: %(on)s; border-color: %(edge)s; font-weight: 600; }
+QPushButton[role="link"] { border: none; background: transparent; color: %(accent)s; padding: 2px 0; text-align: left; }
+QPushButton[role="link"]:hover, QPushButton[role="link"]:focus { text-decoration: underline; }
+QLineEdit { background: %(surface)s; border: 1px solid %(line)s; border-radius: %(r)spx; padding: 7px 9px; selection-background-color: %(accent)s; selection-color: %(on)s; }
+QLineEdit:focus { border-color: %(accent)s; }
+QComboBox, QSpinBox { background: %(surface)s; border: 1px solid %(line)s; border-radius: %(r)spx; padding: 6px 9px; selection-background-color: %(accent)s; selection-color: %(on)s; }
+QComboBox:hover { background: %(hover)s; }
+QComboBox:focus, QSpinBox:focus { border-color: %(accent)s; }
+QComboBox::drop-down { border: none; width: 28px; }
+QComboBox::down-arrow { image: url("%(icons)s/down.svg"); width: 16px; height: 16px; }
+QSpinBox { padding-right: 28px; }
+QSpinBox::up-button, QSpinBox::down-button { subcontrol-origin: border; border: none; background: transparent; width: 26px; }
+QSpinBox::up-button { subcontrol-position: top right; margin-top: 2px; }
+QSpinBox::down-button { subcontrol-position: bottom right; margin-bottom: 2px; }
+QSpinBox::up-button:hover, QSpinBox::down-button:hover { background: %(hover)s; }
+QSpinBox::up-arrow { image: url("%(icons)s/up.svg"); width: 14px; height: 14px; }
+QSpinBox::down-arrow { image: url("%(icons)s/down.svg"); width: 14px; height: 14px; }
+QComboBox QAbstractItemView { background: %(pop)s; border: 1px solid %(line)s; selection-background-color: %(soft)s; selection-color: %(ink)s; }
+QTreeWidget, QListWidget, QTextBrowser { background: %(surface)s; border: 1px solid %(line)s; border-radius: %(r)spx; }
+QTreeWidget::item, QListWidget::item { padding: 6px 4px; border-bottom: 1px solid %(sep)s; }
+QTreeWidget::item:hover, QListWidget::item:hover { background: %(hover)s; }
+QTreeWidget::item:selected, QListWidget::item:selected { background: %(soft)s; color: %(ink)s; }
+QListWidget#picker { background: transparent; border: none; }
+QListWidget#picker::item { border: 2px solid transparent; border-radius: %(r)spx; padding: 4px; }
+QListWidget#picker::item:selected { border-color: %(accent)s; background: %(soft)s; }
+QHeaderView { background: transparent; }
+QHeaderView::section { background: transparent; color: %(muted)s; border: none; border-bottom: 1px solid %(line)s; padding: 6px 4px; }
+QTextBrowser { padding: 6px; }
+QScrollArea { border: none; }
+QScrollBar:vertical { background: transparent; width: 10px; margin: 0; }
+QScrollBar::handle:vertical { background: %(line)s; border-radius: 5px; min-height: 30px; }
+QScrollBar:horizontal { background: transparent; height: 10px; }
+QScrollBar::handle:horizontal { background: %(line)s; border-radius: 5px; min-width: 30px; }
+QScrollBar::add-line, QScrollBar::sub-line { width: 0; height: 0; }
+QScrollBar::add-page, QScrollBar::sub-page { background: transparent; }
+QSlider { background: transparent; min-height: 22px; }
+QSlider::groove:horizontal { height: 4px; background: %(line)s; border-radius: 2px; }
+QSlider::handle:horizontal { width: 16px; height: 16px; margin: -6px 0; border-radius: 8px; background: %(accent)s; }
+QCheckBox { spacing: 8px; background: transparent; }
+QCheckBox::indicator { width: 16px; height: 16px; border: 1px solid %(muted)s; border-radius: 3px; background: %(surface)s; }
+QCheckBox::indicator:hover, QCheckBox:focus::indicator { border-color: %(accent)s; }
+QCheckBox::indicator:checked { background: %(accent)s; border-color: %(accent)s; image: url("%(icons)s/check-%(tick)s.svg"); }
+QCheckBox:focus::indicator:checked { border-color: %(ink)s; }
+QToolTip { background: %(pop)s; color: %(ink)s; border: 1px solid %(line)s; padding: 4px; }
+#rule { background: %(line)s; }
+#bubble { background: transparent; border: none; }
+#bubble QWidget { background: transparent; }
+#card { background: %(surface)s; border: 1px solid %(line)s; border-radius: %(card)spx; }
+#plain { background: transparent; }
+#panel, #titlebar { background: transparent; }
+''' + (pane() if THEME.startswith('glass') else EXTRA.get(THEME, ''))) % dict(T, icons=icons, tick='light' if T['on'] == '#ffffff' else 'dark', card=max(4, round(int(T['r']) * 1.4))))
