@@ -70,7 +70,7 @@ if ! portageq has_version / 'dev-python/pyqt6[gui,svg,widgets]'; then
 	fi
 fi
 
-args=(--getbinpkg --binpkg-respect-use=y --update "$@" "=games-board/ouverture-1.3")
+args=(--getbinpkg --binpkg-respect-use=y --update "$@" "=games-board/ouverture-1.4")
 if emerge --usepkgonly --pretend "${args[@]}" >/dev/null 2>&1; then
 	args=(--usepkgonly "${args[@]}")
 	echo "Everything is available ready-made, nothing has to be compiled."
