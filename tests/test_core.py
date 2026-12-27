@@ -308,6 +308,33 @@ class Looks(unittest.TestCase):
         self.assertTrue(seen[0] > seen[1] > seen[2] < .1)
         style.choose('light')
 
+    def test_against(self):
+        """The filter “Against” names the courses whose lines really meet that opening."""
+        bk = Book(st.Store(':memory:'))
+        ids = {c['id'] for c in content.COURSES}
+        reach = {}
+        for c in content.COURSES:
+            lines = bk.course(c['line'].split(), c['side'], via=c['via'])
+            tot = sum(l.weight for l in lines)
+            for l in lines:
+                b, seen = chess.Board(), set()
+                for u in l.uci:
+                    b.push_uci(u); seen.add(key(b))
+                for k in seen:
+                    reach.setdefault((c['side'], k), {}).setdefault(c['id'], 0)
+                    reach[c['side'], k][c['id']] += l.weight / tot
+        first = {c['id']: c['line'].split()[0] for c in content.COURSES}
+        for a in content.AGAINST:
+            self.assertLessEqual(set(a['courses']), ids)
+            want = set()
+            for line in a['lines']:
+                b = chess.Board()
+                for t in line.split():
+                    b.push_san(t)
+                self.assertEqual(b.turn == chess.WHITE, a['side'] == 'w', a['id'])
+                want |= {i for i, w in reach.get((a['side'], key(b)), {}).items() if w >= .015 and first[i] == line.split()[0]}
+            self.assertEqual(set(a['courses']), want, a['id'])
+
     def test_find_opening(self):
         """The search takes names, ECO codes and moves."""
         from ouverture import names

@@ -11,7 +11,7 @@ from PyQt6.QtWidgets import (QButtonGroup, QCheckBox, QComboBox, QFileDialog, QF
 
 from . import __version__, engine, imports, levels, names, paths, principles, sound, style, update
 from .board import SETS, SPEEDS, Board, piece_renderer
-from .content import COURSES, FREE_BOOKS, GENERAL_BOOKS, GROUPS
+from .content import AGAINST, COURSES, FREE_BOOKS, GENERAL_BOOKS, GROUPS
 from .positions import ENDGAMES, STRUCTURES
 from .puzzles import GROUPS as PUZZLES
 from .widgets import Flow, Gallery, Tree, Avatar, logo, tick, Picker, Progress, Week, button, clear, label, open_url, row, rule, scroll
@@ -19,7 +19,7 @@ from .widgets import Flow, Gallery, Tree, Avatar, logo, tick, Picker, Progress, 
 ROLE = Qt.ItemDataRole.UserRole
 SIDE = {'w': 'White', 'b': 'Black'}
 BY_ID = {c['id']: c for c in COURSES}
-SHORT = dict(zip(GROUPS, ('1.e4', 'Against 1.e4', '1.d4', 'Against 1.d4', 'Flank')))
+FIRST = {'e4': GROUPS[:2], 'd4': GROUPS[2:4], 'other': GROUPS[4:]}
 STATES = ('', 'learned', 'solid', 'mastered')
 
 
@@ -252,27 +252,40 @@ class Openings(Page):
             b = button(text, None, 'chip', tip)
             b.setCheckable(True); b.setChecked(on)
             return b
-        self.kind = QButtonGroup(self)
-        kinds = [chip(t, i == 0, g) for i, (t, g) in enumerate((('All', 'Every course'), *((SHORT[g], g) for g in GROUPS)))]
-        for i, b in enumerate(kinds):
-            self.kind.addButton(b, i)
-        self.kind.idClicked.connect(lambda _: (self.shelf.verticalScrollBar().setValue(0), self.fill_courses()))
+        self.side = QButtonGroup(self)
+        sides = [chip(t, i == 0, g) for i, (t, g) in enumerate((('Both colors', 'Every course'), ('White', 'Only openings you play with White'), ('Black', 'Only openings you play with Black')))]
+        for i, b in enumerate(sides):
+            self.side.addButton(b, i)
+        self.side.idClicked.connect(self.pick_side)
+        self.first = {k: chip(t, False, g) for k, t, g in (('e4', '1.e4', 'Openings after 1.e4'), ('d4', '1.d4', 'Openings after 1.d4'), ('other', 'Other', 'All other first moves'))}
+        for k, b in self.first.items():
+            b.clicked.connect(lambda _, k=k: self.pick_first(k))
+        self.against = QComboBox()
+        self.against.setAccessibleName('Against an opening')
+        self.against.setMaxVisibleItems(16)
+        self.against.activated.connect(lambda _: self.pick_against())
+        self.fill_against()
         self.sharp = chip('Gambits', False, 'Only openings that offer material')
         self.sharp.toggled.connect(lambda _: self.fill_courses())
         self.fit = chip('My level', app.store.get('only_mine'))
         self.fit.toggled.connect(lambda b: (app.store.set('only_mine', b), self.fill_courses()))
-        gap = QFrame(objectName='rule'); gap.setFixedSize(1, 24)
-        v.addLayout(row(self.find, self.by, spacing=10, stretch=False))
-        v.addLayout(Flow(*kinds, gap, self.sharp, self.fit))
+        gaps = [QFrame(objectName='rule') for _ in range(2)]
+        for g in gaps:
+            g.setFixedSize(1, 24)
+        v.addLayout(row(self.find, self.against, self.by, spacing=10, stretch=False))
+        v.addLayout(Flow(*sides, gaps[0], *self.first.values(), gaps[1], self.sharp, self.fit))
         self.courses = Gallery()
         self.courses.opened.connect(lambda d: app.open_course(*d))
         self.shelf = scroll(self.courses)
         self.shelf.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.empty = label('No course fits this choice.', 'muted')
+        self.more = button('', self.see_foe, 'link')
         v.addWidget(self.empty)
+        v.addWidget(self.more)
         v.addWidget(self.shelf, 1)
         self.none = button('', self.search_all, 'link')
         v.addWidget(self.none)
+        v.addStretch()                 # only takes room while the shelf is hidden
         self.stack.addWidget(w)
 
         w = QWidget(); v = QVBoxLayout(w); v.setContentsMargins(0, 0, 0, 0)
@@ -332,23 +345,81 @@ class Openings(Page):
             self.show_tab(0)
         box.setFocus(); box.selectAll()
 
+    def see_foe(self):
+        a = self.against.currentData()
+        b = chess.Board()
+        for t in a['lines'][0].split():
+            b.push_san(t)
+        self.show_from(' '.join(m.uci() for m in b.move_stack), a['name'])
+
     def search_all(self):
         self.show_tab(1)
         self.q.setText(self.find.text())
 
+    # --- filters: color, first move, opening of the opponent
+    def fill_against(self):
+        """The openings on offer in the list, for the chosen color."""
+        box, now, side = self.against, self.against.currentData(), ' wb'[max(0, self.side.checkedId())]
+        box.clear()
+        box.addItem('Against any opening', None)
+        for s, t in (('w', 'You play White'), ('b', 'You play Black')):
+            if side in (' ', s):
+                box.addItem(t)
+                box.model().item(box.count() - 1).setEnabled(False)
+                for a in AGAINST:
+                    if a['side'] == s:
+                        box.addItem('Against ' + a['name'], a)
+        box.setCurrentIndex(next((i for i in range(1, box.count()) if now and (box.itemData(i) or {}) == now), 0))
+
+    def pick_side(self, _=0):
+        self.fill_against()
+        self.filtered()
+
+    def pick_first(self, k):
+        for x, b in self.first.items():
+            b.setChecked(x == k and b.isChecked())
+        a = self.against.currentData()
+        if a and self.first[k].isChecked() and self.first_of(a) != k:
+            self.against.setCurrentIndex(0)
+        self.filtered()
+
+    def pick_against(self):
+        a = self.against.currentData()
+        for k, b in self.first.items():
+            b.setChecked(b.isChecked() and (not a or self.first_of(a) == k))
+        self.filtered()
+
+    @staticmethod
+    def first_of(a):
+        m = a['lines'][0].split()[0]
+        return m if m in FIRST else 'other'
+
+    def filtered(self):
+        self.shelf.verticalScrollBar().setValue(0)
+        self.fill_courses()
+
     def fill_courses(self):
         elo, want = self.app.elo(), self.find.text()
-        typed, found, kind = bool(want.strip()), names.finder(want), self.kind.checkedId()
+        typed, found = bool(want.strip()), names.finder(want)
+        side, first, foe = ' wb'[self.side.checkedId()].strip(), next((k for k, b in self.first.items() if b.isChecked()), None), self.against.currentData()
+        some = side or first or foe or self.sharp.isChecked()
         self.fit.setToolTip(f'Only what suits your rating of {elo}')
         self.none.setText(f'Search all {self.app.book.names_total():,} variations for “{want.strip()}”' if typed else '')
         self.none.setVisible(typed)
-        ok = lambda c: (found(c['title'], c['line'], self.app.book.eco(c['line'])) and (not self.sharp.isChecked() or names.gambit(c)) and (not kind or c['group'] == GROUPS[kind - 1])
+        self.more.setVisible(bool(foe))
+        if foe:
+            self.more.setText(f'See all variations: {foe["name"]}')
+            self.empty.setText('No course fits this choice.' if foe['courses'] else 'There is no course against this opening yet. You can study its variations:')
+        else:
+            self.empty.setText('No course fits this choice.')
+        ok = lambda c: (found(c['title'], c['line'], self.app.book.eco(c['line'])) and (not self.sharp.isChecked() or names.gambit(c)) and (not side or c['side'] == side)
+                        and (not first or c['group'] in FIRST[first]) and (not foe or c['side'] == foe['side'] and c['id'] in foe['courses'])
                         and (typed or not self.fit.isChecked() or elo - 900 <= c['level'] <= elo + levels.STRETCH))
         mine, groups = self.app.store.courses(), []
-        own = [self.card_of(*c) for c in mine if c[0] not in BY_ID and found(c[1], '', '')] if not kind and not self.sharp.isChecked() else []
+        own = [self.card_of(*c) for c in mine if c[0] not in BY_ID and found(c[1], '', '') and side in ('', c[2])] if not first and not foe and not self.sharp.isChecked() else []
         if own:
             groups.append(('Your own courses', own))
-        if not typed and not kind and not self.sharp.isChecked() and not self.fit.isChecked():
+        if not typed and not some and not self.fit.isChecked():
             open_ = [c for c in (self.card_of(*c) for c in mine if c[0] in BY_ID) if c['done'] < c['total']]
             if open_:
                 groups.append(('Keep going', open_[:3]))

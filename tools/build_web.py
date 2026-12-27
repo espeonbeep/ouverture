@@ -80,7 +80,7 @@ if __name__ == '__main__':
         write(f'puzzles/{b}.json', r)
     meta = dict(db.execute('select k, v from meta'))
     write('content.json', dict(
-        courses=content.COURSES, gambits=[c['id'] for c in content.COURSES if names.gambit(c)], groups=content.GROUPS, freeBooks=content.FREE_BOOKS, generalBooks=content.GENERAL_BOOKS,
+        courses=content.COURSES, gambits=[c['id'] for c in content.COURSES if names.gambit(c)], groups=content.GROUPS, against=content.AGAINST, freeBooks=content.FREE_BOOKS, generalBooks=content.GENERAL_BOOKS,
         structures=positions.STRUCTURES, endgames=positions.ENDGAMES, principles=principles.LIST, principleGroups=principles.GROUPS,
         themes=puzzles.THEMES, endThemes=puzzles.END_THEMES, puzzleGroups=puzzles.GROUPS, themeOrder=order, bands=sorted(bands),
         counts=dict(pz.execute('select theme, count(*) from theme group by theme')), puzzles=pz.execute('select count(*) from puzzle').fetchone()[0],

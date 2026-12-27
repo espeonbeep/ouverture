@@ -135,8 +135,9 @@ ul.links li { overflow-wrap: anywhere; }
 .it span:not(:first-child) { color: var(--muted); }
 .it.dim span:first-child { color: var(--muted); }
 /* --- cards of the openings */
-.find { display: flex; gap: .6rem; }
-.find input { flex: 1; max-width: none; }
+.find { display: flex; flex-wrap: wrap; gap: .6rem; }
+.find input { flex: 1 1 15rem; max-width: none; }
+.find select { flex: 0 1 auto; max-width: 100%; }
 .chips { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; }
 .chips .gap { width: 1px; height: 1.5rem; background: var(--line); margin: 0 .2rem; }
 button.chip { min-height: 38px; padding: .3rem .85rem; border-color: var(--line); }

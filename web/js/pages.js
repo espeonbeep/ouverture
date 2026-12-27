@@ -87,7 +87,8 @@ export function openings(app) {
     tabs('openings', [['Courses', () => courses(app)], ['All variations', () => directory(app)], ['Your own books', () => own(app)]]));
 }
 const MOVE = /^(o-o(-o)?|[kqrbn]?[a-h]?[1-8]?x?[a-h][1-8](=[qrbn])?)[+#]?$/;
-const SHORT = ['1.e4', 'Against 1.e4', '1.d4', 'Against 1.d4', 'Flank'];
+const FIRST = { e4: [0, 1], d4: [2, 3], other: [4] };       // first move -> groups of courses
+const firstOf = a => { const m = a.lines[0].split(' ')[0]; return FIRST[m] ? m : 'other'; };
 /** The boards of the cards are drawn when they come near the screen. */
 const drawer = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { drawer.unobserve(e.target); e.target.append(...e.target.draw()); } }, { rootMargin: '600px' });
 function courseCard(app, c) {
@@ -98,25 +99,36 @@ function courseCard(app, c) {
     h('span', { class: 'foot' }, info && h('span', { class: 'lvl' + (c.level > app.elo + names.STRETCH ? ' far' : '') }, names.show(c.level)), h('span', null, SIDE[c.side]), h('span', null, d ? `${d} / ${n}` : `${n} line${n === 1 ? '' : 's'}`)), d > 0 && bar(d / n)));
 }
 function courses(app) {
-  const s = app.store, box = h('div', { class: 'shelves' }), elo = app.elo, f = app.wanted ??= { q: '', kind: '' }, low = t => t.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f'’]/g, '');
+  const s = app.store, box = h('div', { class: 'shelves' }), elo = app.elo, f = app.wanted ??= { q: '', side: '', first: '', foe: null }, low = t => t.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f'’]/g, '');
   const fill = () => {
     const typed = low(f.q).replace(/\b\d+\.+\s*/g, '').split(/\s+/).filter(Boolean), asMoves = typed.length && typed.every(w => MOVE.test(w)) ? typed.map(w => w.replace(/[+#]$/, '')) : null, words = asMoves || typed.flatMap(w => w.split('-')).filter(Boolean), by = s.get('group_by'), mineOnly = s.get('only_mine'),
       hit = c => { if (!asMoves) return words.every(w => low(c.title).replace(/-/g, ' ').includes(w)); const own = (c.line || '').toLowerCase().replace(/[+#]/g, '').split(' '), n = Math.min(own.length, words.length); return own.slice(0, n).every((m, i) => m === words[i]) && (words.length <= own.length || n > 1); },
-      ok = c => (!f.sharp || app.content.gambits.includes(c.id)) && (!f.kind || c.group === f.kind) && (words.length ? hit(c) : !mineOnly || c.level >= elo - 900 && c.level <= elo + names.STRETCH), list = app.content.courses.filter(ok);
-    const mine = s.courses(), own = f.kind || f.sharp ? [] : mine.filter(c => !app.byId[c.id] && (!words.length || hit(c))), groups = own.length ? [['Your own courses', own]] : [];
-    if (!words.length && !f.kind && !f.sharp && !mineOnly) groups.push(['Keep going', mine.map(c => app.byId[c.id]).filter(c => c && (([d, n]) => d < n)(app.progressOf(c))).slice(0, 3)]);
+      ok = c => (!f.sharp || app.content.gambits.includes(c.id)) && (!f.side || c.side === f.side) && (!f.first || FIRST[f.first].includes(app.content.groups.indexOf(c.group))) && (!f.foe || c.side === f.foe.side && f.foe.courses.includes(c.id)) && (words.length ? hit(c) : !mineOnly || c.level >= elo - 900 && c.level <= elo + names.STRETCH), list = app.content.courses.filter(ok);
+    const mine = s.courses(), own = f.first || f.foe || f.sharp ? [] : mine.filter(c => !app.byId[c.id] && (!f.side || c.side === f.side) && (!words.length || hit(c))), groups = own.length ? [['Your own courses', own]] : [];
+    if (!words.length && !f.side && !f.first && !f.foe && !f.sharp && !mineOnly) groups.push(['Keep going', mine.map(c => app.byId[c.id]).filter(c => c && (([d, n]) => d < n)(app.progressOf(c))).slice(0, 3)]);
     if (by) names.TIERS.forEach((_, i) => groups.push([names.tierName(i), list.filter(c => names.tier(c.level) === i).sort((a, b) => a.level - b.level)]));
     else for (const g of app.content.groups) groups.push([g, list.filter(c => c.group === g)]);
     drawer.disconnect();
-    if (!groups.some(g => g[1].length)) return box.replaceChildren(p(words.length ? 'No course with this name. Try the tab All variations.' : 'No course fits this choice.'));
-    box.replaceChildren(...groups.filter(g => g[1].length).map(([g, cs]) => h('section', null, h('h2', null, g, ' ', h('small', null, cs.length)), h('div', { class: 'shelf' }, cs.map(c => courseCard(app, c))))));
+    const more = f.foe ? [p(link(`See all variations: ${f.foe.name}`, () => app.showDirectory(playSan(f.foe.lines[0]).line().map(uci).join(' '), f.foe.name)))] : [];
+    if (!groups.some(g => g[1].length)) return box.replaceChildren(p(f.foe && !f.foe.courses.length ? 'There is no course against this opening yet. You can study its variations:' : words.length ? 'No course with this name. Try the tab All variations.' : 'No course fits this choice.'), ...more);
+    box.replaceChildren(...more, ...groups.filter(g => g[1].length).map(([g, cs]) => h('section', null, h('h2', null, g, ' ', h('small', null, cs.length)), h('div', { class: 'shelf' }, cs.map(c => courseCard(app, c))))));
   };
   const chip = (id, text, on, fn, title) => h('button', { type: 'button', class: 'chip', id, title, 'aria-pressed': String(!!on), onclick: e => fn(e.currentTarget) }, text);
-  const kinds = [['', 'All'], ...app.content.groups.map((g, i) => [g, SHORT[i]])].map(([g, t], i) => chip('kind' + i, t, (f.kind || '') === g, b => { f.kind = g; kinds.forEach(x => x.setAttribute('aria-pressed', x === b)); fill(); }, g || 'Every course'));
   const flip = (b, v) => b.setAttribute('aria-pressed', v);
+  const foes = h('select', { id: 'against', 'aria-label': 'Against an opening', onchange: () => { f.foe = app.content.against.find(a => a.side + a.id === foes.value) || null; if (f.foe && f.first && f.first !== firstOf(f.foe)) f.first = ''; sync(); } });
+  const sides = [['', 'Both colors', 'Every course'], ['w', 'White', 'Only openings you play with White'], ['b', 'Black', 'Only openings you play with Black']].map(([v, t, tip]) => [v, chip('side' + v, t, false, () => { f.side = v; if (f.foe && v && f.foe.side !== v) f.foe = null; sync(); }, tip)]);
+  const firsts = [['e4', '1.e4', 'Openings after 1.e4'], ['d4', '1.d4', 'Openings after 1.d4'], ['other', 'Other', 'All other first moves']].map(([v, t, tip]) => [v, chip('first' + v, t, false, () => { f.first = f.first === v ? '' : v; if (f.foe && f.first && f.first !== firstOf(f.foe)) f.foe = null; sync(); }, tip)]);
+  const show = () => {
+    for (const [v, b] of sides) flip(b, f.side === v);
+    for (const [v, b] of firsts) flip(b, f.first === v);
+    foes.replaceChildren(h('option', { value: '' }, 'Against any opening'), ...[['w', 'You play White'], ['b', 'You play Black']].filter(([s]) => !f.side || f.side === s).map(([s, t]) => h('optgroup', { label: t }, app.content.against.filter(a => a.side === s).map(a => h('option', { value: s + a.id }, 'Against ' + a.name)))));
+    foes.value = f.foe ? f.foe.side + f.foe.id : '';
+  };
+  const sync = () => { show(); fill(); };
+  show();
   fill();
-  return [h('div', { class: 'find' }, h('input', { type: 'search', id: 'findcourse', value: f.q, placeholder: 'Find an opening: name or moves, like gambit or e4 c5', 'aria-label': 'Search courses', oninput: e => { f.q = e.target.value; fill(); } }), select('by', [['By first move', 0], ['By level', 1]], s.get('group_by'), v => { s.set('group_by', v); fill(); }, 'Group courses')),
-    h('div', { class: 'chips' }, kinds, h('i', { class: 'gap' }), chip('sharp', 'Gambits', f.sharp, b => { flip(b, f.sharp = !f.sharp); fill(); }, 'Only openings that offer material'), chip('fit', 'My level', s.get('only_mine'), b => { const v = !s.get('only_mine'); s.set('only_mine', v); flip(b, v); fill(); }, `Only what suits your rating of ${elo}`)), box];
+  return [h('div', { class: 'find' }, h('input', { type: 'search', id: 'findcourse', value: f.q, placeholder: 'Find an opening: name or moves, like gambit or e4 c5', 'aria-label': 'Search courses', oninput: e => { f.q = e.target.value; fill(); } }), foes, select('by', [['By first move', 0], ['By level', 1]], s.get('group_by'), v => { s.set('group_by', v); fill(); }, 'Group courses')),
+    h('div', { class: 'chips' }, sides.map(x => x[1]), h('i', { class: 'gap' }), firsts.map(x => x[1]), h('i', { class: 'gap' }), chip('sharp', 'Gambits', f.sharp, b => { flip(b, f.sharp = !f.sharp); fill(); }, 'Only openings that offer material'), chip('fit', 'My level', s.get('only_mine'), b => { const v = !s.get('only_mine'); s.set('only_mine', v); flip(b, v); fill(); }, `Only what suits your rating of ${elo}`)), box];
 }
 const leaf = (app, n, text) => item('c4', [text, names.show(n.level), n.eco, names.sanLine(app.book.sans(n.line.split(' ')))], () => { const l = n.line.split(' '); app.explore(l, names.pretty(n.name), l.length % 2 === 0, 'openings'); }, n.level > app.elo + names.STRETCH);
 function directory(app) {
