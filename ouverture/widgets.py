@@ -110,7 +110,7 @@ def label(text='', role=None, wrap=True):
 
 
 def button(text, fn=None, role=None, tip=None):
-    b = {'link': Link, 'tab': Tab}.get(role, QPushButton)(text)
+    b = {'link': Link, 'tab': Tab, 'chip': Tab}.get(role, QPushButton)(text)
     if role:
         b.setProperty('role', role)
     if fn:
@@ -1080,10 +1080,15 @@ class Gallery(QWidget):
             p.drawRoundedRect(QRectF(x, y, w, h), min(h / 2, float(T['r']) + 2), min(h / 2, float(T['r']) + 2))
             p.setPen(QColor(T['ink' if c['near'] else 'muted']))
             p.drawText(QRectF(x, y, w, h), A.AlignCenter, c['level'])
-            x += w + 8
+            x += w + 6
         p.setPen(QColor(T['muted']))
-        p.drawText(QRectF(x, y, t.right() - x, h), A.AlignVCenter, c['side'])
-        p.drawText(QRectF(x, y, t.right() - x, h), A.AlignVCenter | A.AlignRight, f"{c['done']} / {c['total']}" if started else f"{c['total']} line{'' if c['total'] == 1 else 's'}")
+        count = f"{c['done']} / {c['total']}" if started else f"{c['total']} line{'' if c['total'] == 1 else 's'}"
+        d = fm.ascent() * .8                # a disc in the color of the side
+        if d + fm.horizontalAdvance(count) + 4 <= t.right() - x:
+            p.setPen(QPen(QColor(T['muted']), 1.2)); p.setBrush(QColor('#202020' if c['flip'] else '#ffffff'))
+            p.drawEllipse(QRectF(x, y + (h - d) / 2, d, d))
+            p.setPen(QColor(T['muted']))
+        p.drawText(QRectF(x, y, t.right() - x, h), A.AlignVCenter | A.AlignRight, count)
         if started:
             b, part = QRectF(t.x(), t.bottom() - 5, t.width(), 5), c['done'] / max(1, c['total'])
             p.setPen(Qt.PenStyle.NoPen)

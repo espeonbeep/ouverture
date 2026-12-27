@@ -16,7 +16,7 @@ export class Book {
     rows.forEach((r, i) => { const h = r.slice(0, r.indexOf(' ')); this.hash[i] = h; if (!this.at.has(h)) this.at.set(h, i); });
     this.list = list.map(([key, eco, name, line, level, seen, elo]) => ({ key, eco, name, line, level, seen, elo }));
     this.byKey = new Map(this.list.map(n => [n.key, n]));
-    this.cache = new Map();
+    this.cache = new Map(); this.past = new Map();
   }
   _head(k) { const r = this.rows[this.at.get(k)]; return r ? r.split(' ', 3) : null; }
   /** [score, best move] of a position, by key */
@@ -26,10 +26,12 @@ export class Book {
   moves(k) {
     let out = this.cache.get(k);
     if (out) return out;
+    const past = [];
     const r = this.rows[this.at.get(k)], seen = new Map();
     if (r) for (const x of r.split(' ').slice(3)) {
-      const [uci, san, child, w, d, l, li, src] = x.split(','), c = this.hash[+child];
-      seen.set(uci, { uci, san, child: c, w: +w, d: +d, l: +l, li: +li, src: +src, cp: this.pos(c)[0], comment: '' });
+      const [uci, san, child, w, d, l, li, src, ...o] = x.split(','), c = this.hash[+child], old = o.map(Number);
+      if (src === '-1') past.push({ uci, san, child: c, w: 0, d: 0, l: 0, li: 0, src: 0, cp: this.pos(c)[0], comment: '', old });
+      else seen.set(uci, { uci, san, child: c, w: +w, d: +d, l: +l, li: +li, src: +src, cp: this.pos(c)[0], comment: '', old });
     }
     for (const [uci, san, child, comment] of this.store.userEdges(k)) {
       const o = seen.get(uci);
@@ -37,8 +39,11 @@ export class Book {
     }
     out = [...seen.values()].sort((a, b) => games(b) - games(a) || b.li - a.li || (b.src & 1) - (a.src & 1) || (b.src & 8) - (a.src & 8) || (a.san < b.san ? -1 : a.san > b.san ? 1 : 0));
     this.cache.set(k, out);
+    this.past.set(k, past.filter(e => !seen.has(e.uci)).sort((a, b) => sum(b.old, x => x) - sum(a.old, x => x) || (a.san < b.san ? -1 : 1)));
     return out;
   }
+  /** The same with the moves that only historical games have. The courses do not use them. */
+  movesOld(k) { return [...this.moves(k), ...this.past.get(k)]; }
   has(pos, m) { return this.moves(pos.key).some(e => e.uci === toUci(m)); }
   /** Last named position of the game so far. */
   nameFor(pos) {

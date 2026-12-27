@@ -1,5 +1,6 @@
-"""From which rating an opening or variation is worth learning.
+"""For which players an opening or variation is worth learning: Beginner, Intermediate, Advanced or Master.
 
+Inside, a level is a number on the scale of ratings; on the screen only its name appears.
 Every course has a level set by hand in content.py: how much theory and positional
 understanding the opening asks for. A named variation starts from the level of its course and
 rises with its depth. Where Lichess data exists, it is averaged with the lowest rating band in
@@ -7,8 +8,10 @@ which the variation really shows up on the board. See tools/build_levels.py.
 """
 import math
 
-TIERS = [(0, 'Beginner', 'up to 800'), (800, 'Novice', '800–1200'), (1200, 'Intermediate', '1200–1600'), (1600, 'Advanced', '1600–2000'), (2000, 'Expert', '2000 and up')]
-STRETCH = 150           # material this far above the learner's own rating is still offered
+TIERS = [(0, 'Beginner'), (1000, 'Intermediate'), (1400, 'Advanced'), (1800, 'Master')]
+OWN = [800, 1200, 1600, 2200]       # what is stored when somebody chooses a level for themselves
+ABOUT = ['You know the rules and want to learn how to start a game.', 'You see simple tactics and know a few openings.',
+         'You play regularly and know your openings well.', 'You play tournaments and want the whole theory.']
 
 
 def snap(x):
@@ -20,11 +23,16 @@ def tier(level):
 
 
 def tier_name(i):
-    return f'{TIERS[i][1]}, {TIERS[i][2]}'
+    return TIERS[i][1]
 
 
 def show(level):
-    return f'{level}+' if level else ''
+    return tier_name(tier(level)) if level else ''
+
+
+def fits(level, own):
+    """Is material of this level right for a player of that level? Harder material comes later."""
+    return tier(level) <= tier(own)
 
 
 def variation(base, extra, seen=None):

@@ -36,11 +36,14 @@ export function sanLine(sans, start = 0) {
   return sans.map((s, i) => { const p = start + i; return p % 2 === 0 ? `${p / 2 + 1}.${san(s)}` : i === 0 ? `${(p + 1) / 2}…${san(s)}` : san(s); }).join(' ');
 }
 
-export const TIERS = [[0, 'Beginner', 'up to 800'], [800, 'Novice', '800–1200'], [1200, 'Intermediate', '1200–1600'], [1600, 'Advanced', '1600–2000'], [2000, 'Expert', '2000 and up']];
-export const STRETCH = 150;
+export const TIERS = [[0, 'Beginner'], [1000, 'Intermediate'], [1400, 'Advanced'], [1800, 'Master']];
+export const OWN = [800, 1200, 1600, 2200];       // what is stored when somebody chooses a level for themselves
+export const ABOUT = ['You know the rules and want to learn how to start a game.', 'You see simple tactics and know a few openings.', 'You play regularly and know your openings well.', 'You play tournaments and want the whole theory.'];
 const even = x => { const r = Math.round(x); return Math.abs(x % 1) === 0.5 ? 2 * Math.round(x / 2) : r; };   // round half to even
 export const snap = x => Math.max(400, Math.min(2400, even(x / 50) * 50));
 export const tier = l => TIERS.reduce((n, t, i) => l >= t[0] ? i : n, 0);
-export const tierName = i => `${TIERS[i][1]}, ${TIERS[i][2]}`;
-export const show = l => l ? `${l}+` : '';
+export const tierName = i => TIERS[i][1];
+export const show = l => l ? tierName(tier(l)) : '';
+/** Is material of this level right for a player of that level? Harder material comes later. */
+export const fits = (level, own) => tier(level) <= tier(own);
 export const lineLevel = (base, extra, share) => snap(base + 8 * Math.max(0, extra - 10) + 90 * -Math.log10(Math.max(share, 1e-5)));

@@ -30,7 +30,7 @@ LIST = [
      'e4 c5 d4 cxd4 c3 dxc3 Nxc3 Nc6 Nf3 d6 Bc4 Nf6', 'e5', 'White has three pieces out and gives another pawn to open files against the king on e8.', ('course', 'morra')),
 
     ('hanging', TACTICS, 400, 'Check what is unprotected',
-     'Before every move ask: what does my opponent threaten, and which of my pieces have no protection? Most games below 1500 are decided by loose pieces.',
+     'Before every move ask: what does my opponent threaten, and which of my pieces have no protection? Most games between amateurs are decided by loose pieces.',
      'e4 e5 Nf3 Nf6 Nxe5 Nxe4 Qe2', 'Nf6 Nc6+', 'Discovered check from the queen on e2. The knight on c6 takes the queen next.', ('puzzle', 'hangingPiece')),
     ('forcing', TACTICS, 600, 'Look at checks, captures and threats first',
      'Forcing moves leave few replies, so you can calculate them to the end. Look at them first, then at quiet moves.',

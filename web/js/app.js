@@ -136,16 +136,16 @@ class App {
     const { lines } = this.course(c);
     return [lines.filter(l => ids[l.id]).length, lines.length];
   }
-  /** First open line; those that suit the learner's rating come before the harder ones. after: stay in the variation of this line */
+  /** First open line; those that suit the learner's level come before the harder ones. after: stay in the variation of this line */
   nextLine(c, after) {
     const done = this.store.lessons(c.id), all = this.course(c).units.map(u => u[1].flatMap(s => s[1])), open = ls => ls.filter(l => !done[l.id]);
     const near = open(all.find(ls => ls.some(l => l.id === after)) || []), todo = near.length ? near : open(all.flat());
-    return todo.find(l => l.level <= this.elo + names.STRETCH) || todo.reduce((a, l) => !a || l.level < a.level ? l : a, null);
+    return todo.find(l => names.fits(l.level, this.elo)) || todo.reduce((a, l) => !a || l.level < a.level ? l : a, null);
   }
   suggestions() {
     const e = this.elo, G = this.content.groups, cs = this.content.courses, solid = ['italian', 'ruy', 'caro', 'najdorf', 'qgd', 'nimzo', 'semislav', 'scandi', 'catalan'];
     return [[G[0], G[2]], [G[1]], [G[3]]].map(g => {
-      const all = cs.filter(c => g.includes(c.group)), fit = all.filter(c => c.level <= e + 100 && !['e5black', 'antisic', 'vlondon'].includes(c.id) && !c.title.startsWith('Against') && (!this.content.gambits.includes(c.id) || c.title.includes('Queen’s'))), v = c => (c.level >= e - 500) * 1e6 + solid.includes(c.id) * 1e5 + c.level;
+      const all = cs.filter(c => g.includes(c.group)), fit = all.filter(c => names.fits(c.level, e) && !['e5black', 'antisic', 'vlondon'].includes(c.id) && !c.title.startsWith('Against') && (!this.content.gambits.includes(c.id) || c.title.includes('Queen’s'))), v = c => (c.level >= e - 500) * 1e6 + solid.includes(c.id) * 1e5 + c.level;
       return fit.length ? fit.reduce((a, c) => v(c) > v(a) ? c : a) : all.reduce((a, c) => c.level < a.level ? c : a);
     });
   }

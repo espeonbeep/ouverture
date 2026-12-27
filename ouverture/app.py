@@ -309,10 +309,10 @@ class Main(QMainWindow):
 
     # --- courses
     def suggestions(self, n=3):
-        """For a beginner's list: one opening as White, one against 1.e4, one against 1.d4, close to the own rating."""
+        """For a beginner's list: one opening as White, one against 1.e4, one against 1.d4, close to the own level."""
         elo, out = self.elo(), []
         for groups in ((pages.GROUPS[0], pages.GROUPS[2]), (pages.GROUPS[1],), (pages.GROUPS[3],)):
-            fit = [c for c in pages.COURSES if c['group'] in groups and c['level'] <= elo + 100 and c['id'] not in ('e5black', 'antisic', 'vlondon') and not c['title'].startswith('Against') and (not names.gambit(c) or 'Queen’s' in c['title'])]
+            fit = [c for c in pages.COURSES if c['group'] in groups and levels.fits(c['level'], elo) and c['id'] not in ('e5black', 'antisic', 'vlondon') and not c['title'].startswith('Against') and (not names.gambit(c) or 'Queen’s' in c['title'])]
             fit = fit or [min((c for c in pages.COURSES if c['group'] in groups), key=lambda c: c['level'])]
             solid = ('italian', 'ruy', 'caro', 'najdorf', 'qgd', 'nimzo', 'semislav', 'scandi', 'catalan')
             out.append(max(fit, key=lambda c: (c['level'] >= elo - 500, c['id'] in solid, c['level'])))
@@ -345,11 +345,11 @@ class Main(QMainWindow):
         return min(len(ids), n), n
 
     def next_line(self, units, done, after=None):
-        """First open line, those that suit the learner's rating before the harder ones. after: stay in the variation of this line"""
+        """First open line, those that suit the learner's level before the harder ones. after: stay in the variation of this line"""
         todo = [l for _, subs in units for _, ls in subs for l in ls if l.id not in done]
         near = next(([l for _, ls in subs for l in ls if l.id not in done] for _, subs in units if any(l.id == after for _, ls in subs for l in ls)), None)
         todo = near or todo
-        fit = [l for l in todo if l.level <= self.elo() + levels.STRETCH]
+        fit = [l for l in todo if levels.fits(l.level, self.elo())]
         return fit[0] if fit else min(todo, key=lambda l: l.level, default=None)
 
     def open_course(self, cid, title, side, root=None):

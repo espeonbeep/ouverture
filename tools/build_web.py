@@ -50,22 +50,28 @@ if __name__ == '__main__':
     kids = {}
     for p, *e in db.execute('select parent, uci, san, child, w, d, l, li, src from edge'):
         kids.setdefault(p, []).append(e)
+    old = {}
+    for p, u, san, child, *wdl in db.execute('select parent, uci, san, child, w, d, l from old'):
+        old.setdefault(p, {})[u] = san, child, wdl
     for k, epd, cp, best in pos:
+        mine = old.get(k, {})
         r = [hashes[k], str(cp), best or '-']
         for uci, san, child, w, d, l, li, s in kids.get(k, ()):
-            r.append(','.join(map(str, (uci, san, index[child], w, d, l, li, s))))
+            r.append(','.join(map(str, (uci, san, index[child], w, d, l, li, s, *(mine.pop(uci)[2] if uci in mine else ())))))
+        for u, (san, child, wdl) in mine.items():      # only in historical games: the courses leave these out
+            r.append(','.join(map(str, (u, san, index[child], 0, 0, 0, 0, -1, *wdl))))
         rows.append(' '.join(r))
     write('book.json', rows)
     write('names.json', [[hashes[k], eco, n, line, lvl, seen, elo] for k, eco, n, line, lvl, seen, elo in db.execute(
         'select n.key, eco, name, line, lvl, n, elo from name n join level l on l.key=n.key order by eco, length(line)')])
     write('notes.json', {hashes[k]: [t, x] for k, t, x in db.execute('select key, title, text from note')})
     games, per = [], {}
-    for w, b, we, be, res, year, ev, mv in db.execute('select white, black, we, be, result, year, event, moves from game order by we+be desc, year'):
+    for w, b, res, year, ev, mv, old in db.execute('select white, black, result, year, event, moves, old from game order by we+be desc, year'):
         mv = zlib.decompress(mv).decode()
         root = ' '.join(mv.split()[:6])
-        per[root] = per.get(root, 0) + 1
-        if per[root] <= 3 or (year.isdigit() and int(year) < 1975 and per[root] <= 9):
-            games.append([w, b, we, be, res, year, ev, mv])
+        per[root] = per.get(root, 0) + (not old)
+        if old or per[root] <= 3:
+            games.append([w, b, res, year, ev, mv, old])
     write('games.json', games)
     pz = sqlite3.connect(os.path.join(src, 'data', 'puzzles.sqlite'))
     themes, bands = {}, {}
@@ -80,7 +86,7 @@ if __name__ == '__main__':
         write(f'puzzles/{b}.json', r)
     meta = dict(db.execute('select k, v from meta'))
     write('content.json', dict(
-        courses=content.COURSES, gambits=[c['id'] for c in content.COURSES if names.gambit(c)], groups=content.GROUPS, against=content.AGAINST, freeBooks=content.FREE_BOOKS, generalBooks=content.GENERAL_BOOKS,
+        courses=content.COURSES, gambits=[c['id'] for c in content.COURSES if names.gambit(c)], historical=[c['id'] for c in content.COURSES if c['id'] in content.HISTORICAL], groups=content.GROUPS, against=content.AGAINST, freeBooks=content.FREE_BOOKS, generalBooks=content.GENERAL_BOOKS,
         structures=positions.STRUCTURES, endgames=positions.ENDGAMES, principles=principles.LIST, principleGroups=principles.GROUPS,
         themes=puzzles.THEMES, endThemes=puzzles.END_THEMES, puzzleGroups=puzzles.GROUPS, themeOrder=order, bands=sorted(bands),
         counts=dict(pz.execute('select theme, count(*) from theme group by theme')), puzzles=pz.execute('select count(*) from puzzle').fetchone()[0],

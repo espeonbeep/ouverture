@@ -80,7 +80,7 @@ class LessonScreen(BoardScreen):
             steps += quiz
         self.course, self.line = course, line
         self.info.setText(f'Level {levels.show(line.level)}' if line.level else '')
-        self.info.setToolTip('Worth learning from about this rating')
+        self.info.setToolTip('The level at which this line is worth learning')
         self.info.setVisible(bool(line.level))
         self.begin(steps, side, title, back)
 
@@ -387,7 +387,7 @@ class PuzzleScreen(BoardScreen):
         self.view.free = False
         self.view.side = self.me
         self.next.hide(); self.hint.show(); self.solve.show()
-        self.info.setText(f"Puzzle {self.p['rating']}  ·  your rating {r}")
+        self.info.setText(f"Puzzle: {levels.show(self.p['rating'])}  ·  you: {levels.show(r)}")
         self.verdict.show_kind(None, f'{SIDE[self.me]} to move', coach.pick(('Something is hiding here. Can you find it?', 'One move is much better than all the others. Which one?', 'Look at checks and captures first. What do you see?'), self.board, self.moves[self.i]))
         ok, n = self.app.store.puzzle_stats()[::-1]
         self.stats.setText(f'{ok} of {n} puzzles solved' if n else '')
@@ -437,7 +437,7 @@ class PuzzleScreen(BoardScreen):
             self.timer.start(550)
 
     def score(self, ok):
-        """Only the first result changes the rating."""
+        """Only the first result counts for the puzzle level."""
         if self.failed or self.over:
             return
         self.failed = not ok
@@ -449,7 +449,7 @@ class PuzzleScreen(BoardScreen):
         s.puzzle_done(self.p['id'], ok)
         if ok:
             s.add_xp(5)
-        self.info.setText(f"Puzzle {self.p['rating']}  ·  your rating {s.get('puzzle_rating')}")
+        self.info.setText(f"Puzzle: {levels.show(self.p['rating'])}  ·  you: {levels.show(s.get('puzzle_rating'))}")
 
     def end(self):
         self.over = True
@@ -824,8 +824,8 @@ class ExplorerScreen(BoardScreen):
         nm = self.app.book.name_for(b)
         self.name.setText(names.pretty(nm[1]) if nm else 'Starting position' if not self.cur else 'No name')
         lv = self.app.book.level_for(b)
-        self.sub.setText('  ·  '.join(([nm[0]] if nm else []) + ([f'from {lv[0]}'] if lv else []) + ([f'average player {round(lv[2], -1)}'] if lv and lv[2] else [])))
-        self.sub.setToolTip(f'Worth learning from about {lv[0]}. Seen in {lv[1]:,} of {int(self.app.book.meta("elo_games")):,} Lichess games of all ratings.' if lv else '')
+        self.sub.setText('  ·  '.join(([nm[0]] if nm else []) + ([levels.show(lv[0])] if lv else [])))
+        self.sub.setToolTip(f'Seen in {lv[1]:,} of {int(self.app.book.meta("elo_games")):,} Lichess games.' if lv else '')
         nv = self.app.book.below([m.uci() for m in self.moves[:self.cur]]) if self.cur else 0
         self.vars.setText(f'{nv:,} named variation{"s" if nv != 1 else ""} from here')
         self.vars.setVisible(bool(nv))
@@ -836,17 +836,18 @@ class ExplorerScreen(BoardScreen):
             url = 'https://en.wikibooks.org/wiki/' + note[0].replace(' ', '_')
             self.note.setHtml('<p>' + '</p><p>'.join(html.escape(note[1]).split('\n\n')) + f'</p><p><a href="{html.escape(url)}" style="color:{T["accent"]}">Wikibooks</a>, CC BY-SA 4.0</p>')
         self.table.clear()
-        ms = self.app.book.moves(b)
+        ms = self.app.book.moves_old(b)
         side = 'w' if b.turn else 'b'
         own = self.app.store.override(key(b), side)
-        for e in ms:
-            it = QTreeWidgetItem([names.san(e.san), short(games(e)), short(e.li), '', fmt(e.cp)])
+        for e, old in ms:
+            rare = not games(e) and not e.li and sum(old)
+            it = QTreeWidgetItem([names.san(e.san), f'{sum(old)} old' if rare else short(games(e)), short(e.li), '', fmt(e.cp)])
             it.setData(0, Qt.ItemDataRole.UserRole, e.uci)
-            it.setData(3, Qt.ItemDataRole.UserRole, (e.w, e.d, e.l))
+            it.setData(3, Qt.ItemDataRole.UserRole, old if rare else (e.w, e.d, e.l))
             c = b.copy(stack=False)
             c.push_uci(e.uci)
             n = self.app.book.name(key(c))
-            tip = (names.pretty(n[1]) if n else '') + ('\nMy repertoire move' if own == e.uci else '') + ('\nImported book' if e.src & SRC_USER else '') + ('\n' + e.comment if e.comment else '')
+            tip = (names.pretty(n[1]) if n else '') + ('\nMy repertoire move' if own == e.uci else '') + ('\nImported book' if e.src & SRC_USER else '') + (f'\nPlayed in {sum(old)} historical game{"s" if sum(old) > 1 else ""}' if sum(old) else '') + ('\n' + e.comment if e.comment else '')
             for col in range(5):
                 it.setToolTip(col, tip.strip())
             if own == e.uci:

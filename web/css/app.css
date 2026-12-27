@@ -152,9 +152,11 @@ button.chip[aria-pressed=true] { background: var(--accent) !important; border-co
 .open .what { display: flex; flex-direction: column; min-width: 0; }
 .open b { font-weight: 650; line-height: 1.25; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .open .line { color: var(--muted); font-size: .8rem; line-height: 1.35; margin-top: .15rem; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-.open .foot { display: flex; gap: .5rem; align-items: center; margin-top: auto; padding-top: .3rem; font-size: .8rem; color: var(--muted); white-space: nowrap; }
+.open .foot { display: flex; gap: .35rem; align-items: center; margin-top: auto; padding-top: .3rem; font-size: .8rem; color: var(--muted); white-space: nowrap; }
 .open .foot > :last-child { margin-left: auto; }
-.lvl { background: var(--soft); color: var(--ink); border: 1px solid transparent; border-radius: 6px; padding: 0 .4rem; }
+.disc { width: .75rem; height: .75rem; flex: none; border-radius: 50%; border: 1.5px solid var(--muted); background: #fff; }
+.disc.b { background: #202020; }
+.lvl { background: var(--soft); color: var(--ink); border: 1px solid transparent; border-radius: 6px; padding: 0 .3rem; }
 .lvl.far { background: none; border-color: var(--line); color: var(--muted); }
 .open .bar { height: 5px; margin: .35rem 0 0; }
 .open.done .bar i { background: var(--good); }
@@ -168,22 +170,22 @@ span:has(> .tick) { position: relative; padding-left: 1.5rem; }
 @media (min-width: 44rem) {
   .it span:empty { display: block; }
   .c5 { grid-template-columns: minmax(0, 1.1fr) 4.2rem 3.6rem minmax(0, 1.3fr) 5.5rem; }
-  .c4 { grid-template-columns: minmax(0, 1fr) 4.2rem 3rem minmax(0, 1.2fr); }
-  .pr { grid-template-columns: 17rem 4.2rem minmax(0, 1fr); }
+  .c4 { grid-template-columns: minmax(0, 1fr) 6rem 3rem minmax(0, 1.2fr); }
+  .pr { grid-template-columns: 17rem 6rem minmax(0, 1fr); }
   .gm { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 3.5rem 3rem minmax(0, 1fr); }
   .my { grid-template-columns: minmax(0, 10rem) 3.6rem 3.5rem minmax(0, 1fr) minmax(0, 11rem); }
 }
 .c3 { grid-template-columns: minmax(0, 1fr) 6rem 6rem; }
-.c4s { grid-template-columns: minmax(0, 1fr) 4rem 3rem 3rem; }
+.c4s { grid-template-columns: minmax(0, 1fr) 6rem 3rem 3rem; }
 .c4s span:empty { display: block; }
-.ln { grid-template-columns: minmax(0, 1fr) 4rem 4.8rem 4.8rem; }
+.ln { grid-template-columns: minmax(0, 1fr) 6rem 4.8rem 4.8rem; }
 .ln span:empty { display: block; }
 .pair { display: flex; gap: .75rem; align-items: center; }
 @media (max-width: 43.99rem) {
   .c5 span:nth-child(3), .c4 span:nth-child(3) { grid-column: 1; }
   .c5 span:nth-child(4) { grid-column: 1; } .c5 span:nth-child(5) { grid-area: 2 / 2; }
   .c4 span:nth-child(4), .pr span:nth-child(3), .gm span:nth-child(5), .my span:nth-child(4), .my span:nth-child(5) { grid-column: 1 / -1; }
-  .ln { grid-template-columns: minmax(0, 1fr) 4rem; } .ln span:nth-child(3) { grid-area: 2 / 1; } .ln span:nth-child(4) { grid-area: 2 / 2; }
+  .ln { grid-template-columns: minmax(0, 1fr) 5.6rem; } .ln span:nth-child(3) { grid-area: 2 / 1; } .ln span:nth-child(4) { grid-area: 2 / 2; }
   .c3 { grid-template-columns: minmax(0, 1fr) auto auto; }
 }
 details { border-top: 1px solid var(--line); }
@@ -337,7 +339,7 @@ details > .row { padding: .3rem .5rem .8rem; }
 .moves button:hover { background: var(--hover); }
 .moves .on, .moves button.on:hover { background: var(--soft); font-weight: 650; }
 .edges { }
-.eh, .er { display: grid; grid-template-columns: 3.6rem 3.6rem 3.2rem minmax(4rem, 1fr) 2.9rem; gap: .5rem; width: 100%; align-items: center; text-align: left; }
+.eh, .er { display: grid; grid-template-columns: 2.9rem 3.2rem 3.1rem minmax(3rem, 1fr) 2.7rem; gap: .4rem; width: 100%; align-items: center; text-align: left; }
 .eh { color: var(--muted); font-size: .8125rem; padding: 0 .4rem .3rem; }
 .er { min-height: 38px; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; padding: .3rem .4rem; }
 .er.own { background: var(--soft); }

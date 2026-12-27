@@ -80,6 +80,13 @@ class Book:
         self.cache[k] = res
         return res
 
+    def moves_old(self, board):
+        """The same with the moves of the historical games: [(Edge, (won, drawn, lost) in these games)]. The courses do not use them."""
+        k, ms = key(board), self.moves(board)
+        old = {r[0]: r for r in self.db.execute('select o.uci, o.san, o.child, o.w, o.d, o.l, p.cp from old o join pos p on p.key=o.child where o.parent=?', (k,))}
+        out = [(e, old.pop(e.uci)[3:6] if e.uci in old else (0, 0, 0)) for e in ms]
+        return out + sorted(((Edge(u, san, c, 0, 0, 0, 0, 0, cp, ''), (w, d, l)) for u, san, c, w, d, l, cp in old.values()), key=lambda x: (-sum(x[1]), x[0].san))
+
     def name(self, k):
         return self._names.get(k)
 
@@ -154,15 +161,18 @@ class Book:
         return sum(1 for r in self.index() if r[2].startswith(p + ' '))
 
     # --- games
-    def find_games(self, text='', prefix='', limit=300):
+    def find_games(self, text='', prefix='', limit=300, old=None):
+        """old: True for the historical games in the order of time, False for the others, None for all"""
         sql, args = 'select id, white, black, we, be, result, year, event from game', []
         cond = []
+        if old is not None:
+            cond.append(f'old={int(old)}')
         for w in text.split():
             cond.append('(white like ? or black like ? or event like ? or year = ?)')
             args += [f'%{w}%', f'%{w}%', f'%{w}%', w]
         if cond:
             sql += ' where ' + ' and '.join(cond)
-        rows = self.db.execute(sql + ' order by (we + be) desc, year', args)
+        rows = self.db.execute(sql + ' order by ' + ("year='19th c.', year, id" if old else 'old desc, (we + be) desc, year' if cond or prefix else '(we + be) desc, year'), args)
         if not prefix:
             return rows.fetchmany(limit)
         out = []

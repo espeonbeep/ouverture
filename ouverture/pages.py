@@ -11,7 +11,7 @@ from PyQt6.QtWidgets import (QButtonGroup, QCheckBox, QComboBox, QFileDialog, QF
 
 from . import __version__, engine, imports, levels, names, paths, principles, sound, style, update
 from .board import SETS, SPEEDS, Board, piece_renderer
-from .content import AGAINST, COURSES, FREE_BOOKS, GENERAL_BOOKS, GROUPS
+from .content import AGAINST, COURSES, FREE_BOOKS, GENERAL_BOOKS, GROUPS, HISTORICAL
 from .positions import ENDGAMES, STRUCTURES
 from .puzzles import GROUPS as PUZZLES
 from .widgets import Flow, Gallery, Tree, Avatar, logo, tick, Picker, Progress, Week, button, clear, label, open_url, row, rule, scroll
@@ -178,13 +178,13 @@ class Dashboard(Page):
         tiles = [
             card('Review', label(f'{due} position{" is" if due == 1 else "s are"} due.' if due else 'Nothing is due. Learned moves come back here.', 'muted'), None,
                  row(button('Start review', app.review, 'primary') if due else button('Learn something', lambda: app.go('Openings')))),
-            card('Puzzles', label(f'Your rating: {s.get("puzzle_rating")}', 'muted'), None, row(button('Solve', lambda: app.puzzle('', 'Mixed puzzles', 'Dashboard')))),
+            card('Puzzles', label(f'Your level: {levels.show(s.get("puzzle_rating"))}', 'muted'), None, row(button('Solve', lambda: app.puzzle('', 'Mixed puzzles', 'Dashboard')))),
             card('Middlegame', label('Guess the moves of a master.', 'muted'), None, row(button('Guess', lambda: app.guess('Dashboard')))),
-            card('Play', label(f'Stockfish, about {s.get("level")}', 'muted'), None, row(button('Set up a game', lambda: app.go('Play')))),
+            card('Play', label(f'Stockfish: {strength(s.get("level"))}', 'muted'), None, row(button('Set up a game', lambda: app.go('Play')))),
         ]
 
         # courses and numbers
-        rows = [label(f'These suit a rating of about {app.elo()}.', 'muted')] if fresh else []
+        rows = [label(f'These suit your level: {levels.show(app.elo())}.', 'muted')] if fresh else []
         for cid2, title2, side2, root2 in mine[:5]:
             d, n = app.course_progress(cid2, root2, side2)
             p = Progress(4)
@@ -202,7 +202,7 @@ class Dashboard(Page):
         courses = card('Courses for you' if fresh else 'Your courses', *rows, None)
         g = QGridLayout()
         g.setVerticalSpacing(0)
-        for i, (n, t) in enumerate(((s.card_count(), 'positions learned'), (s.puzzle_stats()[1], 'puzzles solved'), (s.xp_total(), 'points in total'), (app.elo(), 'your rating'))):
+        for i, (n, t) in enumerate(((s.card_count(), 'positions learned'), (s.puzzle_stats()[1], 'puzzles solved'), (s.xp_total(), 'points in total'), (levels.show(app.elo()), 'your level'))):
             g.addWidget(label(str(n), 'num'), i // 2 * 2, i % 2)
             g.addWidget(label(t, 'muted'), i // 2 * 2 + 1, i % 2)
         k = principles.LIST[today.toordinal() % len(principles.LIST)]
@@ -267,13 +267,15 @@ class Openings(Page):
         self.fill_against()
         self.sharp = chip('Gambits', False, 'Only openings that offer material')
         self.sharp.toggled.connect(lambda _: self.fill_courses())
+        self.old = chip('Historical', False, 'Openings of earlier times that are rarely played today')
+        self.old.toggled.connect(lambda _: self.fill_courses())
         self.fit = chip('My level', app.store.get('only_mine'))
         self.fit.toggled.connect(lambda b: (app.store.set('only_mine', b), self.fill_courses()))
         gaps = [QFrame(objectName='rule') for _ in range(2)]
         for g in gaps:
             g.setFixedSize(1, 24)
         v.addLayout(row(self.find, self.against, self.by, spacing=10, stretch=False))
-        v.addLayout(Flow(*sides, gaps[0], *self.first.values(), gaps[1], self.sharp, self.fit))
+        v.addLayout(Flow(*sides, gaps[0], *self.first.values(), gaps[1], self.sharp, self.old, self.fit))
         self.courses = Gallery()
         self.courses.opened.connect(lambda d: app.open_course(*d))
         self.shelf = scroll(self.courses)
@@ -299,7 +301,7 @@ class Openings(Page):
             self.tier.addItem(levels.tier_name(i), i)
         self.count = label('', 'muted')
         self.flt = button('', self.unfilter, 'link')
-        self.found = tree(['Opening', 'Level', 'ECO', 'Moves'], (0, 80, 50, 380), on=self.open_found)
+        self.found = tree(['Opening', 'Level', 'ECO', 'Moves'], (0, 118, 50, 380), on=self.open_found)
         self.found.itemExpanded.connect(self.expand)
         self.q.textChanged.connect(self.search)
         self.tier.currentIndexChanged.connect(lambda _: self.search())
@@ -402,8 +404,8 @@ class Openings(Page):
         elo, want = self.app.elo(), self.find.text()
         typed, found = bool(want.strip()), names.finder(want)
         side, first, foe = ' wb'[self.side.checkedId()].strip(), next((k for k, b in self.first.items() if b.isChecked()), None), self.against.currentData()
-        some = side or first or foe or self.sharp.isChecked()
-        self.fit.setToolTip(f'Only what suits your rating of {elo}')
+        some = side or first or foe or self.sharp.isChecked() or self.old.isChecked()
+        self.fit.setToolTip(f'Only what suits your level: {levels.show(elo)}')
         self.none.setText(f'Search all {self.app.book.names_total():,} variations for “{want.strip()}”' if typed else '')
         self.none.setVisible(typed)
         self.more.setVisible(bool(foe))
@@ -412,11 +414,11 @@ class Openings(Page):
             self.empty.setText('No course fits this choice.' if foe['courses'] else 'There is no course against this opening yet. You can study its variations:')
         else:
             self.empty.setText('No course fits this choice.')
-        ok = lambda c: (found(c['title'], c['line'], self.app.book.eco(c['line'])) and (not self.sharp.isChecked() or names.gambit(c)) and (not side or c['side'] == side)
+        ok = lambda c: (found(c['title'], c['line'], self.app.book.eco(c['line'])) and (not self.sharp.isChecked() or names.gambit(c)) and (not self.old.isChecked() or c['id'] in HISTORICAL) and (not side or c['side'] == side)
                         and (not first or c['group'] in FIRST[first]) and (not foe or c['side'] == foe['side'] and c['id'] in foe['courses'])
-                        and (typed or not self.fit.isChecked() or elo - 900 <= c['level'] <= elo + levels.STRETCH))
+                        and (typed or not self.fit.isChecked() or levels.fits(c['level'], elo) and levels.tier(c['level']) >= levels.tier(elo) - 1))
         mine, groups = self.app.store.courses(), []
-        own = [self.card_of(*c) for c in mine if c[0] not in BY_ID and found(c[1], '', '') and side in ('', c[2])] if not first and not foe and not self.sharp.isChecked() else []
+        own = [self.card_of(*c) for c in mine if c[0] not in BY_ID and found(c[1], '', '') and side in ('', c[2])] if not first and not foe and not self.sharp.isChecked() and not self.old.isChecked() else []
         if own:
             groups.append(('Your own courses', own))
         if not typed and not some and not self.fit.isChecked():
@@ -445,7 +447,7 @@ class Openings(Page):
         b, moves = self.places[cid]
         done, total = self.app.course_progress(cid, root, side)
         return dict(data=(cid, title, side, root), title=title, moves=moves, position=b, last=b.peek() if b.move_stack else None,
-                    flip=side == 'b', side=SIDE[side], level=levels.show(c['level']) if c else '', near=bool(c) and c['level'] <= self.app.elo() + levels.STRETCH, done=done, total=total)
+                    flip=side == 'b', side=SIDE[side], level=levels.show(c['level']) if c else '', near=bool(c) and levels.fits(c['level'], self.app.elo()), done=done, total=total)
 
     # --- directory
     def show_from(self, prefix, title):
@@ -498,7 +500,7 @@ class Openings(Page):
         it = QTreeWidgetItem([text, levels.show(lvl), eco, names.san_line(sans)])
         it.setToolTip(0, names.pretty(name)); it.setToolTip(3, names.san_line(sans))
         it.setData(0, ROLE, line)
-        if lvl > self.app.elo() + levels.STRETCH:
+        if not levels.fits(lvl, self.app.elo()):
             dim(it)
         return it
 
@@ -575,8 +577,8 @@ class Course(QWidget):
         self.go_btn = button('', self.next, 'primary')
         self.var_btn = button('Learn variation', self.learn_variation)
         r.addLayout(row(self.go_btn, self.var_btn, button('Explorer', self.explore, tip='Look at the opening move by move'), spacing=10))
-        self.tree = tree(['Variation', 'Level', 'Moves', 'Status'], (0, 70, 90, 90), on=self.pick)
-        self.tree.headerItem().setToolTip(1, 'Rating from which the line is worth learning')
+        self.tree = tree(['Variation', 'Level', 'Moves', 'Status'], (0, 118, 70, 90), on=self.pick)
+        self.tree.headerItem().setToolTip(1, 'The level at which the line is worth learning')
         self.tree.setTextElideMode(Qt.TextElideMode.ElideMiddle)     # the end tells the lines apart
         self.tree.currentItemChanged.connect(lambda it, _: self.selected(it))
         r.addWidget(self.tree, 1)
@@ -598,7 +600,7 @@ class Course(QWidget):
         done = self.app.store.lessons(cid)
         clear(self.text)
         first = names.san_line(lines[0].san[:lines[0].start]) if lines else ''
-        self.sub.setText('  ·  '.join(x for x in (SIDE[side], f'from {c["level"]}' if c else '', first, f'{len(lines)} lines') if x))
+        self.sub.setText('  ·  '.join(x for x in (SIDE[side], levels.show(c['level']) if c else '', first, f'{len(lines)} lines') if x))
         T, m = self.text, names.moves_in
 
         def block(head, items):
@@ -655,7 +657,7 @@ class Course(QWidget):
                     it.setIcon(0, tick(l.id in done))
                     it.setToolTip(0, (names.pretty(l.name) + '\n' if l.name else '') + names.san_line(l.san))
                     it.setData(0, ROLE, l)
-                    if l.level > elo + levels.STRETCH:
+                    if not levels.fits(l.level, elo):
                         dim(it)
                         later += 1
                     parent.addChild(it)
@@ -667,7 +669,7 @@ class Course(QWidget):
                 if self.nextline in self.tree.topLevelItem(i).data(1, ROLE):
                     self.tree.topLevelItem(i).setExpanded(True)
         self.selected(None)
-        self.note.setText(f'Grey lines are meant for stronger players than {elo}. They come last, but you can start them at any time.' if later else '')
+        self.note.setText(f'Grey lines are above your level ({levels.show(elo)}). They come last, but you can start them at any time.' if later else '')
         self.note.setVisible(bool(later))
         self.go_btn.setText('Continue' if done else 'Start course')
         self.go_btn.setEnabled(bool(lines))
@@ -710,7 +712,7 @@ class Principles(Page):
     def __init__(self, app):
         super().__init__(app, 'Principles')
         self.v.addWidget(label('The rules of thumb the coach keeps coming back to. In each one you make the moves yourself and learn why they are played.', 'muted'))
-        self.t = tree(['Principle', 'Level', 'In short'], (300, 70, 0), 2, on=self.open)
+        self.t = tree(['Principle', 'Level', 'In short'], (300, 118, 0), 2, on=self.open)
         self.v.addWidget(self.t, 1)
         for g in principles.GROUPS:
             top = bold(QTreeWidgetItem([g]))
@@ -768,7 +770,7 @@ class PuzzlePage(Page):
 
     def refresh(self):
         n, ok = self.app.store.puzzle_stats()
-        self.sub.setText(f'Your puzzle rating: {self.app.store.get("puzzle_rating")}' + (f'  ·  {ok} of {n} solved' if n else '') + '. The puzzles get harder as your rating grows.')
+        self.sub.setText(f'Your puzzle level: {levels.show(self.app.store.get("puzzle_rating"))}' + (f'  ·  {ok} of {n} solved' if n else '') + '. The puzzles get harder as you improve.')
         self.fit()
         counts = self.app.puzzles.counts()
         for t, themes in self.trees:
@@ -790,7 +792,7 @@ class Midgame(Page):
         l.setSpacing(10); r.setSpacing(10)
         l.addWidget(label('Typical structures', 'h2'))
         l.addWidget(label('Play a typical structure on against Stockfish. Every move is rated, and “Hint” helps in three steps: an idea, the piece, the move.', 'muted'))
-        self.s = tree(['Structure', 'Level', 'Side'], (0, 70, 70), on=lambda it, _=0: app.structure(STRUCTURES[it.data(0, ROLE)][0], 'Middlegame'))
+        self.s = tree(['Structure', 'Level', 'Side'], (0, 118, 70), on=lambda it, _=0: app.structure(STRUCTURES[it.data(0, ROLE)][0], 'Middlegame'))
         self.s.setRootIsDecorated(False)
         for i, s in sorted(enumerate(STRUCTURES), key=lambda x: x[1][2]):
             it = QTreeWidgetItem([s[0], levels.show(s[2]), SIDE[s[1]]])
@@ -812,7 +814,7 @@ class Endgame(Page):
     def __init__(self, app):
         super().__init__(app, 'Endgame')
         self.v.addWidget(label('Stockfish defends or attacks at full strength. Endgame puzzles are on the page Puzzles.', 'muted'))
-        self.e = tree(['Position', 'Level', 'Goal', 'Status'], (0, 80, 80, 80), on=lambda it, _=0: it.data(0, ROLE) and app.endgame(it.data(0, ROLE), 'Endgame'))
+        self.e = tree(['Position', 'Level', 'Goal', 'Status'], (0, 118, 80, 80), on=lambda it, _=0: it.data(0, ROLE) and app.endgame(it.data(0, ROLE), 'Endgame'))
         self.v.addWidget(self.e, 1)
 
     def refresh(self):
@@ -830,6 +832,13 @@ class Endgame(Page):
             tops[g].addChild(it)
 
 
+FULL = 'Full strength'
+
+
+def strength(elo):
+    return FULL if elo >= 3000 else levels.show(elo)
+
+
 class Play(Page):
     def __init__(self, app):
         super().__init__(app, 'Play')
@@ -837,15 +846,10 @@ class Play(Page):
         self.v.addWidget(label('A game against Stockfish. The coach rates and explains each of your moves, and afterwards you can go through the game in the explorer.', 'muted'))
         g = QGridLayout()
         g.setHorizontalSpacing(24); g.setVerticalSpacing(16)
-        self.level = QSlider(Qt.Orientation.Horizontal)
-        self.level.setRange(6, 30)
-        self.level.setFixedWidth(320)
+        self.level = QComboBox()
+        self.level.addItems([*(t[1] for t in levels.TIERS), FULL])
         self.level.setAccessibleName('Strength')
-        self.lv = label('', wrap=False)
-        text = lambda v: 'full strength' if v == 30 else f'about {v * 100}'
-        self.level.setValue(s.get('level') // 100)
-        self.lv.setText(text(self.level.value()))
-        self.level.valueChanged.connect(lambda v: (self.lv.setText(text(v)), s.set('level', v * 100)))
+        self.level.activated.connect(lambda i: s.set('level', [*levels.OWN, 3000][i]))
         self.color = QComboBox()
         self.color.addItems(['White', 'Black', 'Random'])
         self.open = QComboBox()
@@ -853,7 +857,7 @@ class Play(Page):
         for c in COURSES:
             self.open.addItem(f"{c['title']} ({SIDE[c['side']]}, {levels.show(c['level'])})", c['id'])
         self.open.setMaxVisibleItems(18)
-        for i, (t, w) in enumerate((('Strength', row(self.level, self.lv, spacing=14)), ('Color', self.color), ('Opening', self.open))):
+        for i, (t, w) in enumerate((('Strength', self.level), ('Color', self.color), ('Opening', self.open))):
             g.addWidget(label(t, wrap=False), i, 0)
             (g.addLayout if not isinstance(w, QWidget) else g.addWidget)(w, i, 1)
         g.setColumnStretch(2, 1)
@@ -862,7 +866,7 @@ class Play(Page):
         self.v.addStretch()
 
     def refresh(self):
-        self.level.setValue(self.app.store.get('level') // 100)
+        self.level.setCurrentText(strength(self.app.store.get('level')))
 
     def start(self):
         b = chess.Board()
@@ -899,11 +903,16 @@ class Games(Page):
         self.v.addWidget(self.stack, 1)
         w = QWidget(); v = QVBoxLayout(w); v.setContentsMargins(0, 0, 0, 0)
         self.q = QLineEdit()
-        self.q.setPlaceholderText('Player, event or year, for example “Kasparov Linares 1993”')
+        self.q.setPlaceholderText('Player, event or year, for example “Morphy Paris 1858”')
         self.q.setClearButtonEnabled(True)
         self.q.returnPressed.connect(self.search)
         self.flt = button('', self.unfilter, 'link')
-        v.addLayout(row(self.q, button('Search', self.search), stretch=False))
+        self.when = QComboBox()
+        self.when.setAccessibleName('Which games')
+        for t, x in (('All games', None), ('Historical games', True), ('Games of today', False)):
+            self.when.addItem(t, x)
+        self.when.activated.connect(lambda _: self.search())
+        v.addLayout(row(self.q, self.when, button('Search', self.search), stretch=False))
         v.addWidget(self.flt)
         self.t = tree(['White', 'Black', 'Result', 'Year', 'Event'], (0, 210, 80, 60, 230), on=self.open)
         self.t.setRootIsDecorated(False)
@@ -936,7 +945,7 @@ class Games(Page):
     def filter(self, prefix, title):
         self.prefix = prefix
         self.flt.setText(f'Only {title}. Show all')
-        self.q.clear()
+        self.q.clear(); self.when.setCurrentIndex(0)
         self.tabs.button(0).setChecked(True); self.stack.setCurrentIndex(0)
 
     def unfilter(self):
@@ -947,8 +956,8 @@ class Games(Page):
         self.flt.setVisible(bool(self.prefix))
         self.t.clear()
         self.t.scrollToTop()
-        for gid, w, b, we, be, res, year, ev in self.app.book.find_games(self.q.text(), self.prefix):
-            it = QTreeWidgetItem([w + (f'  {we}' if we else ''), b + (f'  {be}' if be else ''), ('1–0', '½–½', '0–1')[res], year, ev])
+        for gid, w, b, we, be, res, year, ev in self.app.book.find_games(self.q.text(), self.prefix, old=self.when.currentData()):
+            it = QTreeWidgetItem([w, b, ('1–0', '½–½', '0–1')[res], year, ev])
             it.setData(0, ROLE, (gid, f'{w} – {b}, {year}'))
             self.t.addTopLevelItem(it)
 
@@ -1004,13 +1013,6 @@ class Games(Page):
 
 
 # ---------------------------------------------------------------- settings
-
-def rating_box(value):
-    s = QSpinBox()
-    s.setRange(100, 3000); s.setSingleStep(50); s.setValue(value)
-    s.setAccessibleName('Your rating')
-    return s
-
 
 class Settings(Page):
     def __init__(self, app):
@@ -1150,9 +1152,15 @@ class Settings(Page):
         goal = QSpinBox()
         goal.setRange(10, 500); goal.setSingleStep(10); goal.setValue(s.get('goal'))
         goal.valueChanged.connect(lambda v: s.set('goal', v))
-        self.rating = rating_box(app.elo())
-        self.rating.valueChanged.connect(lambda v: s.set('elo', v))
-        page((('Your rating', self.rating), ('', label('Decides which openings and lines are offered first. If you do not have one, 800 is a good start for hobby players.', 'muted')),
+        self.own = QComboBox()
+        self.own.addItems([t[1] for t in levels.TIERS])
+        self.own.setAccessibleName('Your level')
+        about = label('', 'muted')
+        say = lambda i: about.setText(levels.ABOUT[i] + ' Your level decides which openings and lines are offered first.')
+        self.own.currentIndexChanged.connect(say)
+        self.own.activated.connect(lambda i: s.set('elo', levels.OWN[i]))
+        self.own.setCurrentIndex(levels.tier(app.elo())); say(levels.tier(app.elo()))
+        page((('Your level', self.own), ('', about),
               ('Coach explains', combo('coach', (('In full, with the rules behind the moves', 'full'), ('Briefly', 'brief'), ('Only the rating of the move', 'off')))),
               ('Daily goal in points', goal)))
 
@@ -1209,17 +1217,17 @@ class Settings(Page):
     def refresh(self):
         self.big.setValue(self.app.store.get('boardsize'))
         self.restyle()
-        self.rating.setValue(self.app.elo())
+        self.own.setCurrentIndex(levels.tier(self.app.elo()))
         bk = self.app.book
         self.show_engine()
         n = lambda sql: f'{bk.db.execute(sql).fetchone()[0]:,}'
         m = lambda k: f'{int(bk.meta(k)):,}'
         self.about.setText(
             f"Opening book: {n('select count(*) from name')} named variations and {n('select count(*) from pos')} positions. "
-            f"Statistics from {m('games_scanned')} master games ({n('select count(*) from game')} to replay) and {m('lichess_games')} Lichess games of players rated 1600 and up.\n"
-            f"Levels: set by hand for each opening, refined for the variations with {m('elo_games')} Lichess games of all ratings. They are a guide, not a rule.\n"
+            f"Statistics from {m('games_scanned')} master games ({n('select count(*) from game where old=0')} to replay, and {n('select count(*) from game where old=1')} historical games from 1475 to 1999) and {m('lichess_games')} Lichess games of experienced players.\n"
+            f"Levels: set by hand for each opening, refined for the variations with {m('elo_games')} Lichess games of players of every strength. They are a guide, not a rule.\n"
             f"{self.app.puzzles.total():,} puzzles.\n\n"
-            'Sources: lichess-org/chess-openings (CC0), eco.json (MIT), Lichess broadcasts (CC BY-SA 4.0), database.lichess.org (CC0), Wikibooks (CC BY-SA 4.0). '
+            'Sources: lichess-org/chess-openings (CC0), eco.json (MIT), old chess books from Project Gutenberg (public domain), Lichess broadcasts (CC BY-SA 4.0), database.lichess.org (CC0), Wikibooks (CC BY-SA 4.0). '
             f'Licence of this app: GPL-3.0-or-later. All licence texts: {os.path.join(os.path.dirname(os.path.abspath(__file__)), "licenses")}\n\n'
             f'Your progress: {self.app.store.path}')
 
@@ -1237,7 +1245,7 @@ class Settings(Page):
 
 
 class Welcome(QWidget):
-    """First start: rating and look."""
+    """First start: level and look."""
     def __init__(self, app):
         super().__init__()
         self.app = app
@@ -1249,11 +1257,17 @@ class Welcome(QWidget):
         v.setSpacing(14)
         a = Avatar()
         v.addLayout(row(label('Welcome to Ouverture', 'h1', False), a, spacing=14))
-        v.addWidget(label('How strong do you play? Your rating decides which openings and lines come first. You can change it at any time.'))
-        self.rating = rating_box(1000)
-        v.addWidget(self.rating)
-        chips = [button(t, lambda x=x: self.rating.setValue(x)) for t, x in (('New to chess', 400), ('Hobby', 900), ('Club', 1500), ('Tournament', 1900))]
+        v.addWidget(label('How strong do you play? Your level decides which openings and lines come first. You can change it at any time.'))
+        self.own = QButtonGroup(self)
+        chips = [button(t[1], None, 'chip') for t in levels.TIERS]
+        for i, b in enumerate(chips):
+            b.setCheckable(True)
+            self.own.addButton(b, i)
+        chips[0].setChecked(True)
+        about = label(levels.ABOUT[0], 'muted')
+        self.own.idToggled.connect(lambda i, on: on and about.setText(levels.ABOUT[i]))
         v.addLayout(row(*chips))
+        v.addWidget(about)
         self.theme = QComboBox()
         for t, k in style.THEMES:
             self.theme.addItem(t, k)
@@ -1267,8 +1281,8 @@ class Welcome(QWidget):
         out.addStretch(3)
 
     def done(self):
-        r, s = self.rating.value(), self.app.store
+        r, s = levels.OWN[self.own.checkedId()], self.app.store
         s.set('elo', r)
-        s.set('level', max(600, min(2900, r // 100 * 100)))
-        s.set('puzzle_rating', max(600, min(2400, r + 100)))
+        s.set('level', r)
+        s.set('puzzle_rating', r)
         self.app.go('Dashboard')

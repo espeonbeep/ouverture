@@ -78,7 +78,7 @@ export class Lesson extends Screen {
     Object.assign(this, { steps, course, line, i: 0, right: 0, wrong: 0, pos: null });
     this.name = h('p', { class: 'muted' }); this.list = new Moves();
     this.next = button('Continue', () => this.go(), 'primary'); this.hint = button('Show the move', () => this.giveUp()); this.adopt = h('p');
-    this.side.append(h('p', { class: 'muted' }, line ? `Level ${names.show(line.level)}` : ''), this.name, this.coach.el, this.adopt, row(this.next, this.hint), this.list.el);
+    this.side.append(h('p', { class: 'muted' }, line ? names.show(line.level) : ''), this.name, this.coach.el, this.adopt, row(this.next, this.hint), this.list.el);
     this.enter();
   }
   static forLine(app, course, title, side, line, back) {
@@ -219,7 +219,7 @@ export class Puzzle extends Screen {
     Object.assign(this, { i: 0, failed: false, hinted: false, over: false, white: !this.pos.white });
     this.view.setFlip(!this.white); this.view.side = this.white; this.view.arrows([]); this.view.show(this.pos, null);
     this.hint.hidden = this.solve.hidden = false;
-    this.info.textContent = `Puzzle ${p.rating}  ·  your rating ${rating}`;
+    this.info.textContent = `Puzzle: ${names.show(p.rating)}  ·  you: ${names.show(rating)}`;
     this.coach.say(null, `${coach.side(this.white)} to move`, coach.pick(['Something is hiding here. Can you find it?', 'One move is much better than all the others. Which one?', 'Look at checks and captures first. What do you see?'], this.pos, this.moves[this.i]));
     const [ok, n] = this.store.puzzleStats(); this.stats.textContent = n ? `${ok} of ${n} puzzles solved` : '';
     this.after(500, () => this.reply());
@@ -240,7 +240,7 @@ export class Puzzle extends Screen {
     this.coach.lesson(kind, KINDS[kind][0], [...(t.mate() ? text.slice(0, 1) : coach.lines('You ' + coach.does(before, m))), ...text.slice(1)], this.i >= this.moves.length ? asks : []);
     if (this.i >= this.moves.length || t.over()) { this.result(!this.failed && !this.hinted); this.end(); sound.right(mood.streak); } else this.after(550, () => this.reply());
   }
-  /** Only the first result changes the rating. */
+  /** Only the first result counts for the puzzle level. */
   result(ok) {
     if (this.failed || this.over) return;
     this.failed = !ok;
@@ -248,7 +248,7 @@ export class Puzzle extends Screen {
     this.store.set('puzzle_rating', Math.max(400, Math.round(mine + k * (ok - 1 / (1 + 10 ** ((this.p.rating - mine) / 400))))));
     this.store.puzzleDone(this.p.id, ok);
     if (ok) this.store.addXp(5);
-    this.info.textContent = `Puzzle ${this.p.rating}  ·  your rating ${this.store.get('puzzle_rating')}`;
+    this.info.textContent = `Puzzle: ${names.show(this.p.rating)}  ·  you: ${names.show(this.store.get('puzzle_rating'))}`;
   }
   end() { this.over = true; this.view.free = false; this.hint.hidden = this.solve.hidden = true; this.next.hidden = false; this.next.focus({ preventScroll: true }); }
   showHint() {
@@ -409,7 +409,7 @@ export class Explorer extends Screen {
     const n = this.cur, p = this.pos = this.at(n), b = this.book, nm = b.nameFor(p);
     this.view.show(p); this.view.arrows([]);
     this.name.textContent = nm ? names.pretty(nm.name) : n ? 'No name' : 'Starting position';
-    this.sub.textContent = nm ? [nm.eco, `from ${nm.level}`, nm.elo && `average player ${Math.round(nm.elo / 10) * 10}`].filter(Boolean).join('  ·  ') : '';
+    this.sub.textContent = nm ? [nm.eco, names.show(nm.level)].filter(Boolean).join('  ·  ') : '';
     const line = this.ucis.slice(0, n).join(' '), nv = n ? b.below(line) : 0, title = this.name.textContent;
     this.vars.replaceChildren(...(nv ? [link(`${nv.toLocaleString('en')} named variation${nv === 1 ? '' : 's'} from here`, () => this.app.showDirectory(line, title))] : []));
     const note = b.note(p);
@@ -427,12 +427,12 @@ export class Explorer extends Screen {
   }
   resume() { this.show(); }
   edges(p) {
-    const ms = this.book.moves(p.key), own = this.store.override(p.key, p.white ? 'w' : 'b');
+    const ms = this.book.movesOld(p.key), own = this.store.override(p.key, p.white ? 'w' : 'b');
     this.table.replaceChildren(h('div', { class: 'eh' }, ['Move', 'Masters', 'Lichess', 'White / draw / Black', 'Eval'].map(t => h('span', null, t))), ...(ms.length ? ms.map(e => {
-      const t = games(e), pc = v => Math.round(100 * v / t), name = this.book.byKey.get(e.child);
-      return h('button', { type: 'button', class: 'er' + (own === e.uci ? ' own' : ''), title: [name && names.pretty(name.name), own === e.uci && 'My repertoire move', e.src & USER && 'Imported book', e.comment].filter(Boolean).join('\n'), onclick: () => this.onMove(fromUci(e.uci)) },
-        h('b', null, names.san(e.san)), h('span', null, short(t)), h('span', null, short(e.li)),
-        t ? h('span', { class: 'wdl' }, [['w', e.w], ['d', e.d], ['l', e.l]].map(([c, v]) => h('i', { class: c, style: `flex:${v}` }, pc(v) >= 14 ? String(pc(v)) : ''))) : h('span'), h('span', null, fmt(e.cp)));
+      const old = (e.old || []).reduce((a, x) => a + x, 0), rare = !games(e) && !e.li && old, [w, d, l] = rare ? e.old : [e.w, e.d, e.l], t = w + d + l, pc = v => Math.round(100 * v / t), name = this.book.byKey.get(e.child);
+      return h('button', { type: 'button', class: 'er' + (own === e.uci ? ' own' : ''), title: [name && names.pretty(name.name), own === e.uci && 'My repertoire move', e.src & USER && 'Imported book', old && `Played in ${old} historical game${old > 1 ? 's' : ''}`, e.comment].filter(Boolean).join('\n'), onclick: () => this.onMove(fromUci(e.uci)) },
+        h('b', null, names.san(e.san)), h('span', null, rare ? `${old} old` : short(t)), h('span', null, short(e.li)),
+        t ? h('span', { class: 'wdl' }, [['w', w], ['d', d], ['l', l]].map(([c, v]) => h('i', { class: c, style: `flex:${v}` }, pc(v) >= 14 ? String(pc(v)) : ''))) : h('span'), h('span', null, fmt(e.cp)));
     }) : [h('p', { class: 'muted' }, 'The book ends here.')]));
   }
   paint() { this.list.show(this.sans, this.marks, this.cur); }

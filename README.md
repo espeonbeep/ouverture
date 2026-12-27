@@ -62,18 +62,18 @@ With PyQt6 (including QtSvg) on the system this is enough:
 
 ## What is in it
 
-- **Openings**: 148 courses for White and Black, 59 of them gambits, found by name, moves or ECO code, filtered by color, first move or the opening you want to meet, split into variations and sub-variations, with ideas, plans, traps, book tips and videos.
+- **Openings**: 176 courses for White and Black, among them many gambits and 47 historical openings that are rarely played today, found by name, moves or ECO code, filtered by color, first move or the opening you want to meet, split into variations and sub-variations, with ideas, plans, traps, book tips and videos.
   Missed moves come back at the end of the lesson and are repeated at growing intervals.
-- **A level for everything**: every course, every line and all 12,323 named variations carry the rating from which they make sense.
-  Ouverture offers what suits your rating first and greys out the rest.
+- **A level for everything**: every course, every line and all 12,323 named variations carry a level: Beginner, Intermediate, Advanced or Master.
+  Ouverture offers what suits your level first and greys out the rest.
 - **Coach**: explains the idea of a move, the principle behind it, what goes wrong with a mistake, what was better, and the plan.
   Its 28 principles can be opened from any comment, each with an example you play yourself, move by move, with the reason for each move.
 - **Move ratings**: Brilliant, Great, Best, Excellent, Good, Book, Forced, Inaccuracy, Miss, Mistake, Blunder.
-- **Puzzles**: 60,000 puzzles by theme (tactics, checkmates, endgames) that follow your rating.
+- **Puzzles**: 60,000 puzzles by theme (tactics, checkmates, endgames) that get harder as you improve.
 - **Middlegame**: 16 typical structures against the engine, guess the master's move, with hints in three steps.
 - **Endgame**: 27 theoretical positions to win or hold.
-- **Explorer**: how often masters and Lichess players choose a move, how it scores, and its evaluation. Any position can become a course.
-- **Games**: replay 18,553 master games from the Lichess broadcasts, fetch your own from Lichess or chess.com and see where you leave theory.
+- **Explorer**: how often masters and Lichess players choose a move, whether it was played in historical games, how it scores, and its evaluation. Any position can become a course.
+- **Games**: replay 18,553 master games of today from the Lichess broadcasts and 176 historical games from 1475 to 1999, fetch your own from Lichess or chess.com and see where you leave theory.
 - **Your own books**: import a PGN with variations and comments and train it like a course.
 
 Under **Settings** you can change the theme (system, light, dark, black, liquid glass, dark glass, Linux desktop, chess site), accent color, 12 piece sets, 11 boards, text size, notation,
@@ -92,7 +92,7 @@ Its exact rules are not public, so single verdicts can differ.
 
 Each opening has a base level set by hand: how much theory it needs, how sharp it is, and how much a slip costs.
 Within an opening, 554,875 Lichess games of all ratings show how common a line is and who plays it. Rare and deep lines move up.
-Take the numbers as a guide, not a rule.
+Take the levels as a guide, not a rule.
 
 ## Data
 
@@ -103,6 +103,7 @@ Take the numbers as a guide, not a rule.
 | Lichess broadcasts | statistics of the master games, games to replay | CC BY-SA 4.0 |
 | database.lichess.org | statistics, levels, puzzles | CC0 |
 | Wikibooks, Chess Opening Theory | notes in the explorer | CC BY-SA 4.0 |
+| Project Gutenberg: old chess books | historical games | public domain |
 | lichess-org/lila | piece sets | see `ouverture/pieces/LICENSES.md` |
 
 All authors, sources and full licence texts are in [ouverture/licenses](ouverture/licenses/README.md).
@@ -110,7 +111,7 @@ All authors, sources and full licence texts are in [ouverture/licenses](ouvertur
 Books and videos are recommendations. No text from copyrighted books is included. The sounds were made for this app with `tools/make_sounds.py`.
 
 To rebuild the database, run the scripts in `tools/` in this order: `scan_games`, `build_book`, `add_games`, `scan_lichess`,
-`fetch_wikibooks`, `add_sources`, `eval_book`, `deepen`, `scan_elo`, `build_levels`, `finish`. `swap_games` exchanges only the master games of a finished book. `build_puzzles` stands on its own.
+`fetch_wikibooks`, `add_sources`, `eval_book`, `deepen`, `extend`, `scan_elo`, `build_levels`, `finish`, `add_historic` (its games come from `read_old_books`). `swap_games` exchanges only the master games of a finished book. `build_puzzles` stands on its own.
 
 Tests:
 

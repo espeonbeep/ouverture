@@ -344,6 +344,33 @@ class Looks(unittest.TestCase):
                 want |= {i for i, w in reach.get((a['side'], key(b)), {}).items() if w >= .015 and first[i] == line.split()[0]}
             self.assertEqual(set(a['courses']), want, a['id'])
 
+    def test_historical(self):
+        """The old games are there with their results, and the courses do not see their moves."""
+        bk = Book(st.Store(':memory:'))
+        old = bk.find_games(old=True)
+        self.assertEqual([g[6] for g in old[:3]], ['1475', '1560', '1620'])
+        self.assertTrue(all(not g[3] and not g[4] for g in old))
+        self.assertTrue(any('Kasparov' in g[1] and 'Topalov' in g[2] for g in bk.find_games('Kasparov')))
+        opera = next(g for g in old if 'Opera' in g[7])
+        b = chess.Board()
+        for u in bk.game_moves(opera[0]).split():
+            self.assertIn(chess.Move.from_uci(u), b.legal_moves)
+            if b.ply() < 30:
+                e, wdl = next((e, x) for e, x in bk.moves_old(b) if e.uci == u)
+                self.assertGreater(wdl[0], 0)
+            b.push_uci(u)
+        self.assertTrue(b.is_checkmate())
+        b = after('e4 b6 d4 Bb7 Bd3 f5')     # Greco’s bait: in the explorer, not in the course
+        self.assertEqual([e for e, _ in bk.moves_old(b)][:len(bk.moves(b))], bk.moves(b))
+        self.assertFalse(any('f7f5' in l.id for l in bk.course('e4 b6'.split(), 'b', via=['d4 Bb7 Bd3 e6']) if l.id.startswith('e2e4 b7b6 d2d4 c8b7 f1d3 f7f5')))
+        self.assertLessEqual(content.HISTORICAL, {c['id'] for c in content.COURSES})
+
+    def test_levels(self):
+        """Four levels with names, and no rating anywhere."""
+        from ouverture import levels
+        self.assertEqual([levels.show(x) for x in levels.OWN], ['Beginner', 'Intermediate', 'Advanced', 'Master'])
+        self.assertTrue(levels.fits(1350, 1200)); self.assertFalse(levels.fits(1400, 1200))
+
     def test_find_opening(self):
         """The search takes names, ECO codes and moves."""
         from ouverture import names
