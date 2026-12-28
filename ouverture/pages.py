@@ -14,7 +14,7 @@ from .board import SETS, SPEEDS, Board, later, piece_renderer
 from .content import AGAINST, COURSES, FREE_BOOKS, GENERAL_BOOKS, GROUPS, HISTORICAL
 from .positions import ENDGAMES, STRUCTURES
 from .puzzles import GROUPS as PUZZLES
-from .widgets import Flow, Gallery, Marker, Tree, Veil, Avatar, logo, tick, Picker, Progress, Week, button, clear, label, open_url, row, rule, scroll
+from .widgets import Flow, Gallery, Shelf, Marker, Tree, Veil, Avatar, MOTION, logo, tick, Picker, Progress, Week, button, clear, label, open_url, row, rule, scroll
 
 ROLE = Qt.ItemDataRole.UserRole
 SIDE = {'w': 'White', 'b': 'Black'}
@@ -87,10 +87,6 @@ def card(title, *rows):
     return f
 
 
-NEWS = ('This is the new name of the app. Your progress and settings came along. In the principles you make the moves yourself and read why each one is played, '
-        'and every board can be made larger or smaller. Drag the strip beside it.')
-
-
 class Dashboard(Page):
     """Everything at a glance: what comes next, the day's goal, and a way into every kind of training."""
     rising = None               # its cards are just coming up
@@ -111,19 +107,13 @@ class Dashboard(Page):
         self.grid = QGridLayout(w)
         self.grid.setContentsMargins(0, 0, 12, 0)
         self.grid.setSpacing(14)
-        self.news = card('Welcome to Ouverture', label(NEWS, 'muted'), row(button('Got it', self.read), button('See the principles', lambda: (self.read(), app.go('Principles')), 'link'), spacing=14))
-        self.v.addWidget(self.news)
         self.v.addWidget(scroll(w), 1)
         self.wide = None
-
-    def read(self):
-        self.app.store.set('news', '1.5')
-        self.news.hide()
 
     def resizeEvent(self, e):
         super().resizeEvent(e)
         if self.wide is not None and self.wide != self.is_wide():
-            self.refresh()
+            self.place()
 
     def is_wide(self):
         return self.width() > 960 * style.SCALE
@@ -134,10 +124,8 @@ class Dashboard(Page):
             self.rising = None
         clear(self.grid)
         s, app, today = self.app.store, self.app, dt.date.today()
-        self.wide = self.is_wide()
         self.mark.setPixmap(logo(64, self.devicePixelRatioF()))
         st, xp, goal = s.streak(), s.xp_on(today), s.get('goal')
-        self.news.setVisible(s.get('news') != '1.5' and s.xp_total() > 0)      # only for those who knew the old name
         self.day.setText(f'{today:%A}, {today.day} {today:%B}' + (f'  ·  {st} day{"" if st == 1 else "s"} in a row' if st else ''))
         mine = s.courses()
         fresh = not mine
@@ -161,7 +149,7 @@ class Dashboard(Page):
         p.set(done / total if total else 0)
         t = QVBoxLayout()
         t.setSpacing(6)
-        for x in (label('Start here' if fresh else 'Next line', 'muted'), label(title, 'h1'), label(f'{SIDE[side]}  ·  {done} of {total} lines', 'muted'), p):
+        for x in (label('Start here' if fresh else 'Go on here', 'muted'), label(title, 'h1'), label(f'{SIDE[side]}  ·  {done} of {total} lines', 'muted'), p):
             t.addWidget(x)
         t.addSpacing(6)
         t.addLayout(row(button('Continue' if done else 'Start lesson', lambda: app.next_lesson(cid, title, side, root), 'primary'),
@@ -181,17 +169,19 @@ class Dashboard(Page):
 
         # ways into training
         due = s.due_count()
-        tiles = [
-            card('Review', label(f'{due} position{" is" if due == 1 else "s are"} due.' if due else 'Nothing is due. Learned moves come back here.', 'muted'), None,
-                 row(button('Start review', app.review, 'primary') if due else button('Learn something', lambda: app.go('Openings')))),
-            card('Puzzles', label(f'Your level: {levels.show(s.get("puzzle_rating"))}', 'muted'), None, row(button('Solve', lambda: app.puzzle('', 'Mixed puzzles', 'Dashboard')))),
-            card('Middlegame', label('Guess the moves of a master.', 'muted'), None, row(button('Guess', lambda: app.guess('Dashboard')))),
-            card('Play', label(f'Stockfish: {strength(s.get("level"))}', 'muted'), None, row(button('Set up a game', lambda: app.go('Play')))),
-        ]
+        tiles = Shelf(wide=200, lines=1)
+        tiles.edge, tiles.counted = 0, False
+        go = {'review': app.review if due else lambda: app.go('Openings'), 'puzzle': lambda: app.puzzle('', 'Mixed puzzles', 'Dashboard'), 'guess': lambda: app.guess('Dashboard'), 'play': lambda: app.go('Play')}
+        tiles.opened.connect(lambda k: go[k]())
+        tiles.show_groups([('Practise', [
+            dict(data='review', title='Review', text=f'{due} position{"" if due == 1 else "s"} to repeat' if due else 'Nothing is due', near=bool(due)),
+            dict(data='puzzle', title='Puzzles', text=f'Your level: {levels.show(s.get("puzzle_rating"))}'),
+            dict(data='guess', title='Guess the move', text='Think like a master'),
+            dict(data='play', title='Play', text=f'Stockfish: {strength(s.get("level"))}')])])
 
         # courses and numbers
         rows = [label(f'These suit your level: {levels.show(app.elo())}.', 'muted')] if fresh else []
-        for cid2, title2, side2, root2 in mine[:5]:
+        for cid2, title2, side2, root2 in mine[1:4]:        # the first one is the big card above
             d, n = app.course_progress(cid2, root2, side2)
             p = Progress(4)
             p.set(d / n if n else 0)
@@ -205,30 +195,32 @@ class Dashboard(Page):
             g.setColumnStretch(0, 1)
             rows.append(g)
         rows.append(row(button('All openings', lambda: app.go('Openings'), 'link')))
-        courses = card('Courses for you' if fresh else 'Your courses', *rows, None)
+        courses = card('Also for you' if fresh else 'Your other courses' if len(mine) > 1 else 'More courses', *rows, None)
         g = QGridLayout()
-        g.setVerticalSpacing(0)
+        g.setHorizontalSpacing(24); g.setVerticalSpacing(0)
         for i, (n, t) in enumerate(((s.card_count(), 'positions learned'), (s.puzzle_stats()[1], 'puzzles solved'), (s.xp_total(), 'points in total'), (levels.show(app.elo()), 'your level'))):
-            g.addWidget(label(str(n), 'num'), i // 2 * 2, i % 2)
-            g.addWidget(label(t, 'muted'), i // 2 * 2 + 1, i % 2)
+            g.addWidget(label(str(n), 'num'), i // 2 * 3, i % 2)
+            g.addWidget(label(t, 'muted'), i // 2 * 3 + 1, i % 2)
+        g.setRowMinimumHeight(2, 8)
         k = principles.LIST[today.toordinal() % len(principles.LIST)]
-        numbers = card('So far', g, 8, label('Principle of the day', 'h2'), button(k[3], lambda: app.show_principle(k[0]), 'link'), None)
+        numbers = card('So far', g, 10, row(label('Principle of the day:', 'muted', False), button(k[3], lambda: app.show_principle(k[0]), 'link'), spacing=6), None)
+        self.parts = first, aim, tiles, courses, numbers
+        self.place()
 
-        put = self.grid.addWidget
-        if self.wide:
-            put(first, 0, 0, 1, 8); put(aim, 0, 8, 1, 4)
-            for i, x in enumerate(tiles):
-                put(x, 1, i * 3, 1, 3)
-            put(courses, 2, 0, 1, 8); put(numbers, 2, 8, 1, 4)
-        else:
-            put(first, 0, 0, 1, 12)
-            for i, x in enumerate(tiles):
-                put(x, 1 + i // 2, i % 2 * 6, 1, 6)
-            put(courses, 3, 0, 1, 12); put(aim, 4, 0, 1, 6); put(numbers, 4, 6, 1, 6)
-        for i in range(12):
-            self.grid.setColumnStretch(i, 1)
-            self.grid.setColumnMinimumWidth(i, 0)
-        self.grid.setRowStretch(6, 1)
+    def place(self):
+        """The cards in two columns, or one below the other in a narrow window."""
+        self.wide = self.is_wide()
+        first, aim, tiles, courses, numbers = self.parts
+        while self.grid.count():
+            self.grid.takeAt(0)
+        spots = ((0, 0, 1, 1), (0, 1, 1, 1), (1, 0, 1, 2), (2, 0, 1, 1), (2, 1, 1, 1)) if self.wide else tuple((i, 0, 1, 1) for i in range(5))
+        for i in range(6):
+            self.grid.setRowStretch(i, 0)
+        for w, at in zip((first, aim, tiles, courses, numbers), spots):
+            self.grid.addWidget(w, *at)
+            w.show()
+        self.grid.setColumnStretch(0, 3); self.grid.setColumnStretch(1, 2 if self.wide else 0)
+        self.grid.setRowStretch(3 if self.wide else 5, 1)
 
 
 class Openings(Page):
@@ -277,11 +269,21 @@ class Openings(Page):
         self.old.toggled.connect(lambda _: self.fill_courses())
         self.fit = chip('My level', app.store.get('only_mine'))
         self.fit.toggled.connect(lambda b: (app.store.set('only_mine', b), self.fill_courses()))
-        gaps = [QFrame(objectName='rule') for _ in range(2)]
+        gaps = [QFrame(objectName='rule') for _ in range(1)]
         for g in gaps:
             g.setFixedSize(1, 24)
-        v.addLayout(row(self.find, self.against, self.by, spacing=10, stretch=False))
-        v.addLayout(Flow(*sides, gaps[0], *self.first.values(), gaps[1], self.sharp, self.old, self.fit))
+        self.flt_btn = button('Filter', None, 'chip', 'First move, opponent, kind and level')
+        self.flt_btn.setCheckable(True)
+        v.addLayout(row(self.find, *sides, self.flt_btn, spacing=8, stretch=False))
+        self.filters = QFrame(objectName='card')
+        f = QVBoxLayout(self.filters)
+        f.setContentsMargins(14, 12, 14, 12); f.setSpacing(10)
+        self.wipe = button('Reset', self.no_filters, 'link')
+        f.addLayout(Flow(*self.first.values(), gaps[0], self.sharp, self.old, self.fit))
+        f.addLayout(row(self.against, self.by, self.wipe, spacing=10))
+        self.filters.hide()
+        self.flt_btn.toggled.connect(self.filters.setVisible)
+        v.addWidget(self.filters)
         self.courses = Gallery()
         self.courses.opened.connect(lambda d: app.open_course(*d))
         self.shelf = scroll(self.courses)
@@ -330,6 +332,7 @@ class Openings(Page):
         v.addWidget(label('\n'.join(GENERAL_BOOKS), 'muted'))
         self.stack.addWidget(w)
         self.filled = False
+        self.stack.currentChanged.connect(self.fill_directory)
 
     def show_tab(self, i):
         self.tabs.button(i).setChecked(True)
@@ -337,15 +340,19 @@ class Openings(Page):
 
     def refresh(self):
         self.fill_courses()
-        if not self.filled:
-            self.search()
-            self.filled = True
+        self.fill_directory()
         self.own.clear()
         for iid, title, side, root, at in self.app.store.db.execute('select id, title, side, root, at from import order by id desc').fetchall():
             n = self.app.store.db.execute('select count(*) from uedge where import_id=?', (iid,)).fetchone()[0]
             it = QTreeWidgetItem([title, str(n), at[:10]])
             it.setData(0, ROLE, (iid, title, root))
             self.own.addTopLevelItem(it)
+
+    def fill_directory(self, _=0):
+        """The list of all variations is only made when somebody wants to see it."""
+        if not self.filled and self.stack.currentIndex() == 1:
+            self.search()
+            self.filled = True
 
     def search_here(self):
         box = self.q if self.stack.currentIndex() == 1 else self.find
@@ -379,6 +386,12 @@ class Openings(Page):
                         box.addItem('Against ' + a['name'], a)
         box.setCurrentIndex(next((i for i in range(1, box.count()) if now and (box.itemData(i) or {}) == now), 0))
 
+    def no_filters(self):
+        for b in (*self.first.values(), self.sharp, self.old, self.fit):
+            b.setChecked(False)
+        self.against.setCurrentIndex(0)
+        self.filtered()
+
     def pick_side(self, _=0):
         self.fill_against()
         self.filtered()
@@ -411,6 +424,9 @@ class Openings(Page):
         typed, found = bool(want.strip()), names.finder(want)
         side, first, foe = ' wb'[self.side.checkedId()].strip(), next((k for k, b in self.first.items() if b.isChecked()), None), self.against.currentData()
         some = side or first or foe or self.sharp.isChecked() or self.old.isChecked()
+        on = sum(map(bool, (first, foe, self.sharp.isChecked(), self.old.isChecked(), self.fit.isChecked())))
+        self.flt_btn.setText(f'Filter ({on})' if on else 'Filter')
+        self.wipe.setVisible(bool(on))
         self.fit.setToolTip(f'Only what suits your level: {levels.show(elo)}')
         self.none.setText(f'Search all {self.app.book.names_total():,} variations for “{want.strip()}”' if typed else '')
         self.none.setVisible(typed)
@@ -548,7 +564,7 @@ class Openings(Page):
         except UnicodeDecodeError:
             text = raw.decode('latin-1')
         n, moves, _ = imports.import_pgn(self.app.store, text, os.path.splitext(os.path.basename(path))[0])
-        self.app.book.cache.clear(); self.app.courses.clear()
+        self.app.forget_courses()
         if not moves:
             QMessageBox.information(self, 'PGN', 'The file has no games that begin at the starting position.')
         self.refresh()
@@ -715,33 +731,20 @@ class Course(QWidget):
 
 
 class Principles(Page):
+    """The rules of thumb as cards, those already learned with a tick."""
     def __init__(self, app):
         super().__init__(app, 'Principles')
-        self.v.addWidget(label('The rules of thumb the coach keeps coming back to. In each one you make the moves yourself and learn why they are played.', 'muted'))
-        self.t = tree(['Principle', 'Level', 'In short'], (300, 118, 0), 2, on=self.open)
-        self.v.addWidget(self.t, 1)
-        for g in principles.GROUPS:
-            top = bold(QTreeWidgetItem([g]))
-            self.t.addTopLevelItem(top)
-            for p in principles.LIST:
-                if p[1] == g:
-                    it = QTreeWidgetItem([p[3], levels.show(p[2]), p[4].split('. ')[0].rstrip('.') + '.'])
-                    it.setToolTip(2, p[4])
-                    it.setData(0, ROLE, p[0])
-                    top.addChild(it)
-            top.setExpanded(True)
+        self.sub = label('', 'muted')
+        self.v.addWidget(self.sub)
+        self.t = Shelf(wide=300, lines=2)
+        self.t.opened.connect(lambda k: app.show_principle(k, 'Principles'))
+        self.v.addWidget(scroll(self.t), 1)
 
     def refresh(self):
-        known = self.app.store.get('principles')
-        for i in range(self.t.topLevelItemCount()):
-            top = self.t.topLevelItem(i)
-            for j in range(top.childCount()):
-                top.child(j).setIcon(0, tick(top.child(j).data(0, ROLE) in known))
-
-    def open(self, it, _=0):
-        k = it.data(0, ROLE)
-        if k:
-            self.app.show_principle(k, 'Principles')
+        known, elo = self.app.store.get('principles'), self.app.elo()
+        self.sub.setText('You make the moves yourself and learn why they are played.' + (f'  ·  {len(known)} of {len(principles.LIST)} done' if known else ''))
+        self.t.show_groups([(g, [dict(data=p[0], title=p[3], text=p[4].split('. ')[0].rstrip('.') + '.', note='' if p[0] in known or levels.fits(p[2], elo) else levels.show(p[2]), done=p[0] in known, moves=p[4]) for p in principles.LIST if p[1] == g])
+                            for g in principles.GROUPS])
 
 
 class PuzzlePage(Page):
@@ -749,93 +752,62 @@ class PuzzlePage(Page):
     def __init__(self, app):
         super().__init__(app, 'Puzzles')
         self.sub = label('', 'muted')
-        self.v.addWidget(self.sub)
-        self.v.addLayout(row(button('Solve mixed puzzles', lambda: app.puzzle('', 'Mixed puzzles', 'Puzzles'), 'primary')))
-        h = QHBoxLayout()
-        h.setSpacing(32)
-        self.v.addLayout(h, 1)
-        self.trees = []
-        for name, themes in PUZZLES:
-            c = QVBoxLayout()
-            c.setSpacing(10)
-            c.addWidget(label(name, 'h2'))
-            t = tree(['Theme', 'Puzzles'], (0, 78), on=lambda it, _=0: app.puzzle(it.data(0, ROLE), it.text(0), 'Puzzles'))
-            t.setRootIsDecorated(False)
-            c.addWidget(t, 1)
-            h.addLayout(c, 1)
-            self.trees.append((t, themes))
-
-    def resizeEvent(self, e):
-        super().resizeEvent(e)
-        self.fit()
-
-    def fit(self):
-        """In a narrow window the names need all the room."""
-        for t, _ in self.trees:
-            t.setColumnHidden(1, (self.width() - 128) / 3 < 235 * style.SCALE)
+        self.v.addWidget(card('Mixed puzzles', self.sub, row(button('Solve puzzles', lambda: app.puzzle('', 'Mixed puzzles', 'Puzzles'), 'primary'))))
+        self.t = Shelf(wide=210, lines=0)
+        self.t.opened.connect(lambda x: app.puzzle(*x, 'Puzzles'))
+        self.v.addWidget(scroll(self.t), 1)
 
     def refresh(self):
         n, ok = self.app.store.puzzle_stats()
-        self.sub.setText(f'Your puzzle level: {levels.show(self.app.store.get("puzzle_rating"))}' + (f'  ·  {ok} of {n} solved' if n else '') + '. The puzzles get harder as you improve.')
-        self.fit()
-        counts = self.app.puzzles.counts()
-        for t, themes in self.trees:
-            t.clear()
-            for th, name in themes:
-                if counts.get(th):
-                    it = QTreeWidgetItem([name, f'{counts[th]:,}'])
-                    it.setData(0, ROLE, th)
-                    t.addTopLevelItem(it)
+        self.sub.setText(f'Your level: {levels.show(self.app.store.get("puzzle_rating"))}' + (f'  ·  {ok} of {n} solved' if n else '') + '. The puzzles get harder as you improve.')
+        if not self.t.groups:
+            counts = self.app.puzzles.counts()
+            self.t.show_groups([(name, [dict(data=(th, t), title=t, note=f'{counts[th]:,}') for th, t in themes if counts.get(th)]) for name, themes in PUZZLES])
 
 
 class Midgame(Page):
     def __init__(self, app):
         super().__init__(app, 'Middlegame')
         h = QHBoxLayout()
-        h.setSpacing(32)
-        self.v.addLayout(h, 1)
-        l, r = QVBoxLayout(), QVBoxLayout()
-        l.setSpacing(10); r.setSpacing(10)
-        l.addWidget(label('Typical structures', 'h2'))
-        l.addWidget(label('Play a typical structure on against Stockfish. Every move is rated, and “Hint” helps in three steps: an idea, the piece, the move.', 'muted'))
-        self.s = tree(['Structure', 'Level', 'Side'], (0, 118, 70), on=lambda it, _=0: app.structure(STRUCTURES[it.data(0, ROLE)][0], 'Middlegame'))
-        self.s.setRootIsDecorated(False)
-        for i, s in sorted(enumerate(STRUCTURES), key=lambda x: x[1][2]):
-            it = QTreeWidgetItem([s[0], levels.show(s[2]), SIDE[s[1]]])
-            it.setToolTip(0, s[4])
-            it.setData(0, ROLE, i)
-            self.s.addTopLevelItem(it)
-        l.addWidget(self.s, 1)
-        r.addWidget(label('Guess the move', 'h2'))
-        r.addWidget(label('Eight positions from a master game. Find the winner’s moves.', 'muted'))
-        r.addLayout(row(button('Draw a game', lambda: app.guess('Middlegame'))))
-        r.addWidget(label('Middlegame puzzles', 'h2'))
-        r.addWidget(label('Tactics from the middle of real games. All themes are on the page Puzzles.', 'muted'))
-        r.addLayout(row(button('Solve puzzles', lambda: app.puzzle('middlegame', 'Middlegame', 'Middlegame'))))
-        r.addStretch()
-        h.addLayout(l, 3); h.addLayout(r, 2)
+        h.setSpacing(14)
+        h.addWidget(card('Guess the move', label('Eight positions from a master game. Find the winner’s moves.', 'muted'), None, row(button('Draw a game', lambda: app.guess('Middlegame'), 'primary'))), 1)
+        h.addWidget(card('Middlegame puzzles', label('Tactics from the middle of real games.', 'muted'), None, row(button('Solve puzzles', lambda: app.puzzle('middlegame', 'Middlegame', 'Middlegame')))), 1)
+        self.v.addLayout(h)
+        self.v.addSpacing(4)
+        self.v.addWidget(label('Typical structures', 'h2'))
+        self.v.addWidget(label('Play one on against Stockfish. The coach rates every move and helps with hints.', 'muted'))
+        self.s = Shelf(picture=92, wide=300)
+        self.s.opened.connect(lambda t: app.structure(t, 'Middlegame'))
+        self.v.addWidget(scroll(self.s), 1)
+
+    def refresh(self):
+        if not self.s.groups:
+            def one(x):
+                b = chess.Board()
+                for t in x[3].split():
+                    b.push_san(t)
+                return dict(data=x[0], title=x[0], text=x[4], moves=x[4], position=b, flip=x[1] == 'b', level=levels.show(x[2]), near=levels.fits(x[2], self.app.elo()), note=SIDE[x[1]])
+            self.s.show_groups([('', [one(x) for x in sorted(STRUCTURES, key=lambda x: x[2])])])
 
 
 class Endgame(Page):
     def __init__(self, app):
         super().__init__(app, 'Endgame')
-        self.v.addWidget(label('Stockfish defends or attacks at full strength. Endgame puzzles are on the page Puzzles.', 'muted'))
-        self.e = tree(['Position', 'Level', 'Goal', 'Status'], (0, 118, 80, 80), on=lambda it, _=0: it.data(0, ROLE) and app.endgame(it.data(0, ROLE), 'Endgame'))
-        self.v.addWidget(self.e, 1)
+        self.sub = label('', 'muted')
+        self.v.addWidget(self.sub)
+        self.e = Shelf(picture=92, wide=300)
+        self.e.opened.connect(lambda t: app.endgame(t, 'Endgame'))
+        self.v.addWidget(scroll(self.e), 1)
 
     def refresh(self):
-        done = self.app.store.endgames()
-        self.e.clear()
-        tops = {}
-        for g, title, lvl, _, goal, why in ENDGAMES:
-            if g not in tops:
-                tops[g] = bold(QTreeWidgetItem([g]))
-                self.e.addTopLevelItem(tops[g])
-                tops[g].setExpanded(True)
-            it = QTreeWidgetItem([title, levels.show(lvl), 'Win' if goal == 'win' else 'Draw', 'done' if done.get(title) else ''])
-            it.setData(0, ROLE, title)
-            it.setToolTip(0, why)
-            tops[g].addChild(it)
+        done, elo, groups = self.app.store.endgames(), self.app.elo(), {}
+        n = sum(bool(done.get(e[1])) for e in ENDGAMES)
+        self.sub.setText('Win or hold these positions against Stockfish at full strength.' + (f'  ·  {n} of {len(ENDGAMES)} done' if n else ''))
+        for g, title, lvl, fen, goal, why in ENDGAMES:
+            b = chess.Board(fen)
+            groups.setdefault(g, []).append(dict(data=title, title=title, text=why, moves=why, position=b, flip=not b.turn, level=levels.show(lvl), near=levels.fits(lvl, elo),
+                                                 note='Goal: win' if goal == 'win' else 'Goal: draw', done=bool(done.get(title))))
+        self.e.show_groups(list(groups.items()))
 
 
 FULL = 'Full strength'
@@ -846,40 +818,77 @@ def strength(elo):
 
 
 class Play(Page):
+    """A game in three choices, with a look at the board it starts from."""
+    COLORS = (('White', 'w'), ('Black', 'b'), ('Random', ''))
+
     def __init__(self, app):
         super().__init__(app, 'Play')
         s = app.store
-        self.v.addWidget(label('A game against Stockfish. The coach rates and explains each of your moves, and afterwards you can go through the game in the explorer.', 'muted'))
-        g = QGridLayout()
-        g.setHorizontalSpacing(24); g.setVerticalSpacing(16)
-        self.level = QComboBox()
-        self.level.addItems([*(t[1] for t in levels.TIERS), FULL])
-        self.level.setAccessibleName('Strength')
-        self.level.activated.connect(lambda i: s.set('level', [*levels.OWN, 3000][i]))
-        self.color = QComboBox()
-        self.color.addItems(['White', 'Black', 'Random'])
+        self.v.addWidget(label('A game against Stockfish. The coach rates and explains each of your moves.', 'muted'))
+
+        def choice(options, fn):
+            g = QButtonGroup(self)
+            g.all = [button(t, None, 'chip') for t in options]      # keeps them alive until they are in the window
+            for i, b in enumerate(g.all):
+                b.setCheckable(True); b.setChecked(i == 0)
+                g.addButton(b, i)
+            g.idClicked.connect(fn)
+            return g, Flow(*g.all, gap=6)
+        self.level, lv = choice([*(t[1] for t in levels.TIERS), FULL], lambda i: (s.set('level', [*levels.OWN, 3000][i]), self.show_level()))
+        self.color, co = choice([t for t, _ in self.COLORS], lambda _: self.look())
         self.open = QComboBox()
         self.open.addItem('Starting position', '')
         for c in COURSES:
             self.open.addItem(f"{c['title']} ({SIDE[c['side']]}, {levels.show(c['level'])})", c['id'])
         self.open.setMaxVisibleItems(18)
-        for i, (t, w) in enumerate((('Strength', self.level), ('Color', self.color), ('Opening', self.open))):
-            g.addWidget(label(t, wrap=False), i, 0)
-            (g.addLayout if not isinstance(w, QWidget) else g.addWidget)(w, i, 1)
-        g.setColumnStretch(2, 1)
-        self.v.addLayout(g)
-        self.v.addLayout(row(button('Start game', self.start, 'primary')))
+        self.open.setAccessibleName('Opening')
+        self.open.currentIndexChanged.connect(lambda _: self.fit_side())
+        self.board = Board()
+        self.board.loud, self.board.speed, self.board.free = False, 0, False
+        self.board.setMinimumSize(280, 280); self.board.setFixedSize(280, 280)
+        left = QVBoxLayout()
+        left.setSpacing(8)
+        for t, x in (('Strength', lv), ('Your color', co), ('Opening', self.open)):
+            left.addWidget(label(t, 'h3', False))
+            (left.addWidget if isinstance(x, QWidget) else left.addLayout)(x)
+            left.addSpacing(10)
+        left.addLayout(row(button('Start game', self.start, 'primary')))
+        left.addStretch()
+        h = QHBoxLayout()
+        h.setSpacing(28)
+        h.addLayout(left, 1); h.addWidget(self.board, 0, Qt.AlignmentFlag.AlignTop)
+        self.v.addWidget(card(None, h))
         self.v.addStretch()
+        self.look()
 
     def refresh(self):
-        self.level.setCurrentText(strength(self.app.store.get('level')))
+        self.show_level()
 
-    def start(self):
-        b = chess.Board()
-        c = BY_ID.get(self.open.currentData())
+    def show_level(self):
+        self.level.button(next(i for i, t in enumerate([*(t[1] for t in levels.TIERS), FULL]) if t == strength(self.app.store.get('level')))).setChecked(True)
+
+    def start_board(self):
+        b, c = chess.Board(), BY_ID.get(self.open.currentData())
         for t in (c['line'].split() if c else ()):
             b.push_san(t)
-        side = ('w', 'b', random.choice('wb'))[self.color.currentIndex()]
+        return b, c
+
+    def fit_side(self):
+        """An opening is played from the side it is taught for, until the learner chooses otherwise."""
+        c = BY_ID.get(self.open.currentData())
+        if c:
+            self.color.button(0 if c['side'] == 'w' else 1).setChecked(True)
+        self.look()
+
+    def look(self):
+        b, _ = self.start_board()
+        self.board.flip = self.color.checkedId() == 1
+        self.board.show_board(b, b.peek() if b.move_stack else None)
+        self.board.update()
+
+    def start(self):
+        b, c = self.start_board()
+        side = self.COLORS[self.color.checkedId()][1] or random.choice('wb')
         self.app.play(b, side, c['title'] if c else 'Game against Stockfish', names.moves_in(c['idea']) if c else '', back='Play', elo=self.app.store.get('level'))
 
 
@@ -904,7 +913,7 @@ PERIODS = ('Before 1900', (0, 1899)), ('1900 to 1949', (1900, 1949)), ('1950 to 
 
 class Games(Page):
     def __init__(self, app):
-        super().__init__(app, 'Games')
+        super().__init__(app, 'Game library')
         self.prefix = ''
         self.stack = QStackedWidget()
         self.tabs, h = tabs(self, self.stack, ('Master games', 'My games'))
@@ -1028,7 +1037,7 @@ class Settings(Page):
         super().__init__(app, 'Settings')
         s = app.store
         self.stack = QStackedWidget()
-        self.tabs, h = tabs(self, self.stack, ('Look', 'Board and sound', 'Coach and training', 'Engine and data'))
+        self.tabs, h = tabs(self, self.stack, ('Look', 'Board', 'Sound', 'Coach and training', 'Engine and data'))
         self.v.addLayout(h)
         self.v.addWidget(self.stack, 1)
 
@@ -1053,7 +1062,7 @@ class Settings(Page):
             g = QGridLayout()
             g.setHorizontalSpacing(32); g.setVerticalSpacing(16)
             for i, (t, x) in enumerate(rows):
-                g.addWidget(label(t, wrap=False), i, 0, Qt.AlignmentFlag.AlignTop if t == '' or isinstance(x, Picker) else Qt.AlignmentFlag.AlignVCenter)
+                g.addWidget(label(t, wrap=False) if isinstance(t, str) else t, i, 0, Qt.AlignmentFlag.AlignTop if t == '' or isinstance(x, Picker) else Qt.AlignmentFlag.AlignVCenter)
                 if isinstance(x, (QComboBox, QSpinBox)):
                     x.setMinimumWidth(340)
                 if isinstance(x, (QComboBox, QSpinBox, QSlider)):
@@ -1135,9 +1144,13 @@ class Settings(Page):
         c.sliderReleased.connect(clear_it)
         c.valueChanged.connect(lambda _: c.isSliderDown() or clear_it())
         c.setToolTip('For the glass themes. Without a compositor they show the picture of your desktop, if it was set by a program like feh.')
-        page((('Theme', self.theme), ('Glass transparency', c), ('Accent', self.accent), ('Pieces', self.pieces), ('Board', self.colors),
+        self.glass = label('Glass transparency', wrap=False)
+        power = combo('power', (('Automatic', 'auto'), ('Everything on', 'full'), ('Spare the computer', 'low')))
+        power.setToolTip('Sparing means: no blur, no page transitions, a coach that keeps still, and Stockfish on one core with little memory')
+        self.sparing = label('', 'muted')
+        page((('Theme', self.theme), (self.glass, c), ('Accent', self.accent),
               ('Text size', combo('scale', (('Small', .9), ('Normal', 1.0), ('Large', 1.15), ('Very large', 1.3)))),
-              ('Notation', combo('notation', (('English (N, B, R, Q, K)', 'en'), ('Figurines (♘ ♗ ♖ ♕ ♔)', 'fig'), ('German (S, L, T, D, K)', 'de'))))))
+              ('Animations', check('motion', 'Animate pages, bars and the coach')), ('Performance', power), ('', self.sparing)))
 
         # --- board and sound
         vol = QSlider(Qt.Orientation.Horizontal)
@@ -1156,9 +1169,10 @@ class Settings(Page):
         big.setToolTip('On a board you can also drag the strip beside it, or press Ctrl and + or −')
         big.valueChanged.connect(lambda v: s.set('boardsize', v))
         self.big = big
-        page((('Board size', big), ('Piece animation', speed), ('Interface', check('motion', 'Animate pages, bars and the coach')),
-              ('Board', row(check('coords', 'Coordinates'), check('dots', 'Legal moves'), check('evalbar', 'Evaluation bar'), spacing=18)),
-              ('Sounds', snd), ('Volume', vol), ('Listen', heard), ('', check('coachsound', 'The coach snorts at repeated mistakes'))), label('Try it', 'h2'), row(self.demo), row(button('Show a brilliant move', self.show_brilliant)))
+        page((('Pieces', self.pieces), ('Board', self.colors), ('Board size', big), ('Piece animation', speed),
+              ('Show', row(check('coords', 'Coordinates'), check('dots', 'Legal moves'), check('evalbar', 'Evaluation bar'), spacing=18)),
+              ('Notation', combo('notation', (('English (N, B, R, Q, K)', 'en'), ('Figurines (♘ ♗ ♖ ♕ ♔)', 'fig'), ('German (S, L, T, D, K)', 'de'))))), label('Try it', 'h2'), row(self.demo), row(button('Show a brilliant move', self.show_brilliant)))
+        page((('Sounds', snd), ('Volume', vol), ('Coach', check('coachsound', 'The coach snorts at repeated mistakes')), ('Listen', heard)))
 
         # --- coach and training
         goal = QSpinBox()
@@ -1233,7 +1247,9 @@ class Settings(Page):
         for p, k in ((self.theme, 'theme'), (self.accent, 'accent'), (self.pieces, 'pieces'), (self.colors, 'board')):
             p.choose(g(k))
             p.paint_icons()
-        self.clear.setEnabled(g('theme').startswith('glass'))
+        for w in (self.clear, self.glass):
+            w.setVisible(g('theme').startswith('glass'))
+        self.sparing.setText('This computer is spared now: no blur, fewer animations, Stockfish on one core.' if MOTION['light'] else 'Everything is on. Choose “Spare the computer” if the app is slow.')
         self.demo.speed, self.demo.coords, self.demo.dots = g('speed'), g('coords'), g('dots')
         self.demo.update()
 

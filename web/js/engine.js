@@ -25,7 +25,7 @@ export class Engine {
   }
   set(s) { this.state = s; this.onstate(s); if (s === 'failed') { for (const j of this.jobs) j.done(null); this.jobs = []; } }
   line(t) {
-    if (t === 'uciok') { this.w.postMessage('setoption name Hash value 32'); this.set('ready'); return this.next(); }
+    if (t === 'uciok') { this.w.postMessage(`setoption name Hash value ${this.light ? 8 : 32}`); this.set('ready'); return this.next(); }
     const j = this.run;
     if (!j) return;
     if (t.startsWith('info ') && t.includes(' pv ')) {

@@ -4,7 +4,7 @@ import { KINDS, classify, expected, accuracy, fmt, isSacrifice } from './rating.
 import { terminal } from './engine.js';
 import { games, USER } from './book.js';
 import { Board, conf } from './board.js';
-import { h, button, link, out, row, Coach, Moves, mood, praise } from './ui.js';
+import { h, button, link, out, row, Coach, Moves, mood, praise, result } from './ui.js';
 import * as names from './names.js';
 import * as coach from './coach.js';
 import * as sound from './sound.js';
@@ -53,9 +53,12 @@ export class Screen {
     this.meter.hidden = false; fill.style.height = `${100 * e}%`; text.textContent = Math.abs(cp) > 9000 ? fmt(cp).replace('-', '') || '#' : (Math.abs(cp) / 100).toFixed(1);
     this.meter.classList.toggle('flip', this.view.flip); text.className = cp >= 0 ? 'w' : 'b';
   }
-  stop() { clearTimeout(this.timer); this.engine.cancel(this); }
+  stop() { clearTimeout(this.timer); this.unclose(); this.engine.cancel(this); }
   after(ms, fn) { clearTimeout(this.timer); this.timer = setTimeout(fn, ms); }
   leave() { this.stop(); this.app.back(this.back); }
+  /** The closing screen, after a moment in which the last position can be seen. */
+  close(ms, o) { this.unclose(); this.closing = setTimeout(() => { this.closed = result(o, conf); }, conf.motion ? ms : 0); }
+  unclose() { clearTimeout(this.closing); this.closed?.close(); this.closed = null; }
   ask(pos, sec, multi, fn) { return this.engine.ask(pos, sec, multi, this).then(r => r && fn(r)); }
   get think() { return this.store.get('think'); }
   /** Help in three steps: in words, the piece, the move. at: tells one position from the next */
@@ -193,7 +196,8 @@ export class Lesson extends Screen {
     this.coach.lesson(null, this.line ? 'Lesson complete' : 'Review complete', coach.lines(n ? `You had ${this.right} of ${n} moves right at the first try. ${this.right === n ? 'Perfect. I have nothing to complain about!' : this.right * 2 >= n ? 'Well done, we will practise the others again.' : 'Do not worry, we will see them again soon.'}` : 'You have seen the whole line now. Next time I will ask you.')); this.coach.points(xp);
     const c = this.course, line = c && this.app.nextLine(c, this.line.id);
     if (line) { this.setNext('Next line', () => this.app.lesson(c, line, this.back)); this.hint.hidden = false; this.hint.textContent = 'Done'; this.giveUp = () => this.leave(); }
-    else { if (c) { this.coach.lesson(null, 'Opening complete', [['', `You have learned every line of “${c.title}”. I am proud of you!`, null]]); this.coach.points(xp); } this.setNext('Done', () => this.leave()); }
+    else { if (c) { this.coach.lesson(null, 'Opening complete', [['', `You have learned every line of “${c.title}”. I am proud of you!`, null]]); this.coach.points(xp);
+      this.close(500, { mood: 'win', head: 'Opening complete!', text: `You have learned every line of “${c.title}”.`, accuracy: n ? Math.round(100 * this.right / n) : null, note: 'I am proud of you! I will ask you about it again from time to time.', points: xp, buttons: [['Done', () => this.leave()], ['See the course', () => this.app.openCourse(c)]] }); } this.setNext('Done', () => this.leave()); }
   }
   key(k) { if (k === ' ' && !this.next.hidden) this.go(); }
 }
@@ -276,12 +280,12 @@ export class Game extends Screen {
     Object.assign(this, { o, origin: o.pos, white: o.side === 'w', goal: o.goal, elo: o.elo });
     this.list = new Moves(i => this.peek(i));
     this.hint = button('Hint', () => this.showHint()); this.undo = button('Take back', () => this.takeBack()); this.review = button('Review game', () => this.toReview(), 'primary');
-    this.side.append(...(o.text ? [h('p', { class: 'muted task' }, o.text)] : []), this.coach.el, row(this.review, this.hint, this.undo, button('Restart', () => this.restart())), this.list.el);
+    this.side.append(...(o.text ? [h('p', { class: 'muted task' }, o.text)] : []), this.coach.el, row(this.review, this.hint, this.undo, this.again = button('Restart', () => this.restart())), this.list.el);
     this.view.setFlip(!this.white); this.view.side = this.white;
     this.restart();
   }
   restart() {
-    this.stop(); this.pos = this.origin; Object.assign(this, { marks: {}, losses: {}, infos: {}, over: false, hinted: null });
+    this.stop(); this.again.textContent = 'Restart'; this.pos = this.origin; Object.assign(this, { marks: {}, losses: {}, infos: {}, over: false, hinted: null });
     this.review.hidden = true; this.hint.disabled = this.undo.disabled = false;
     this.coach.say(null, { win: 'Goal: win', draw: 'Goal: hold the draw' }[this.goal] || 'Good luck', this.engine.ok ? this.engine.state === 'loading' ? 'Stockfish is starting.' : '' : NOENGINE);
     sound.play('start'); this.view.show(this.pos); this.showList(); this.turn();
@@ -339,16 +343,18 @@ export class Game extends Screen {
   end(ok, head, text) {
     if (this.over) return;
     this.over = true; this.view.free = false; this.engine.cancel(this);
-    const acc = accuracy(Object.values(this.losses)), rows = text ? [text] : [];
-    if (acc != null) {
-      const kinds = Object.values(this.marks);
-      rows.push(`Accuracy ${acc} %`, Object.keys(KINDS).filter(k => kinds.includes(k)).map(k => `${kinds.filter(x => x === k).length}× ${KINDS[k][0]}`).join(', '));
-      if (this.detail !== 'off' && kinds.length > 2) rows.push(coach.summary(this.marks, this.losses, this.sans));
-    }
+    const acc = accuracy(Object.values(this.losses)), kinds = Object.values(this.marks), mate = this.pos.mate(), draw = head === 'Draw', sans = this.sans;
+    const remark = acc != null && this.detail !== 'off' && kinds.length > 2 ? coach.summary(this.marks, this.losses, sans) : '', said = ok && mate ? 'What a game! I would jump over two pawns for you.' : ok ? 'Good work.' : 'Chin up. Every loss teaches you more than a win.';
+    let xp = 0;
     if (this.o.tag && ok) this.store.endgameDone(this.o.tag.title);
-    if (Object.keys(this.losses).length >= 3 || this.goal && ok) { const xp = ok ? 15 : 5; this.store.addXp(xp); rows.push(`+${xp} points`); }
-    rows.unshift(ok && this.pos.mate() ? 'What a game! I would jump over two pawns for you.' : ok ? 'Good work.' : 'Chin up. Every loss teaches you more than a win.');
-    this.coach.lesson(null, head, rows.map(t => ['', t, null])); sound.play(head === 'Draw' ? 'draw' : ok ? 'finish' : 'end', .35); this.coach.horse.act(ok ? 'win' : 'sad');
+    if (Object.keys(this.losses).length >= 3 || this.goal && ok) this.store.addXp(xp = ok ? 15 : 5);
+    this.coach.lesson(null, head, [said, text, remark].filter(Boolean).map(t => ['', t, null])); sound.play(draw ? 'draw' : ok ? 'finish' : 'end', .35); this.coach.horse.act(ok ? 'win' : 'sad');
+    const n = sans.filter((_, i) => (i % 2 === 0) === (this.origin.white === this.white)).length, gem = ['brilliant', 'great'].flatMap(k => Object.keys(this.marks).filter(i => this.marks[i] === k))[0], own = this.o.title !== 'Game against Stockfish';
+    const by = mate ? `Checkmate in ${n} move${n === 1 ? '' : 's'}` : (draw ? text : `${head}. ${text}`).replace(/\.$/, '');
+    this.again.textContent = 'Play again';
+    this.close(kinds.at(-1) === 'brilliant' ? 1500 : 900, { mood: ok && (!draw || this.goal) ? 'win' : draw ? 'draw' : 'loss', head: ok && !draw ? 'You win!' : draw ? 'Draw' : 'Not this time', text: by + (own ? `  ·  ${this.o.title}` : ''), accuracy: acc,
+      counts: Object.keys(KINDS).filter(k => kinds.includes(k)).map(k => [k, kinds.filter(x => x === k).length]), note: [said, gem !== undefined && `Your finest move: ${names.san(sans[gem])}.`, remark].filter(Boolean).join(' '), points: xp,
+      buttons: [...(this.origin.root.std ? [['Review game', () => this.toReview()]] : []), ['Play again', () => this.restart()], ['See the board', null]] });
     this.hint.disabled = this.undo.disabled = true; this.review.hidden = !this.origin.root.std;
   }
   async showHint(waited = 0) {

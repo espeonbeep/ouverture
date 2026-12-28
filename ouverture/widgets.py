@@ -7,9 +7,9 @@ import time
 from functools import reduce
 
 from PyQt6.QtCore import QEasingCurve, QEvent, QPoint, QPointF, QRect, QRectF, QSize, Qt, QTimer, QUrl, QVariantAnimation, pyqtSignal
-from PyQt6.QtGui import QColor, QDesktopServices, QFont, QFontMetrics, QIcon, QKeySequence, QPainter, QPainterPath, QPen, QPixmap, QShortcut
+from PyQt6.QtGui import QColor, QDesktopServices, QFont, QFontMetrics, QIcon, QKeySequence, QPainter, QPainterPath, QPen, QPixmap, QRegion, QShortcut
 from PyQt6.QtSvg import QSvgRenderer
-from PyQt6.QtWidgets import (QFrame, QGraphicsOpacityEffect, QHBoxLayout, QLabel, QLayout, QListWidget, QHeaderView, QListWidgetItem, QPushButton, QScrollArea, QSizePolicy,
+from PyQt6.QtWidgets import (QFrame, QGraphicsOpacityEffect, QGridLayout, QHBoxLayout, QLabel, QLayout, QListWidget, QHeaderView, QListWidgetItem, QPushButton, QScrollArea, QSizePolicy,
                              QStyle, QStyledItemDelegate, QStyleOptionButton, QStylePainter, QTextBrowser, QTreeWidget, QVBoxLayout, QWidget)
 
 from . import horse, names, sound, style
@@ -18,7 +18,7 @@ from .rating import KINDS
 from .coach import SORRY, THANKS
 from .style import T
 
-MOTION = {'on': True}       # interface animations, switched in the settings
+MOTION = {'on': True, 'light': False}       # interface animations, switched in the settings; light: spare a weak computer
 
 
 class Text(QLabel):
@@ -132,6 +132,34 @@ class Tab(Soft):
         return QSize(s.width() + max(0, bold - QFontMetrics(f).horizontalAdvance(self.text())) + 2, s.height())
 
 
+ICONS = {           # line drawings for the navigation, 24 units wide; the website has the same
+    'Dashboard': 'M4 11 12 4l8 7v9h-5v-6H9v6H4z',
+    'Openings': 'M12 6C9 4 6 4 3 5v13c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v13',
+    'Principles': 'M9 18h6M10 21h4M8.500 15C6 13 5.500 11 5.500 9.500a6.500 6.500 0 0 1 13 0C18.500 11 18 13 15.500 15z',
+    'Puzzles': 'M4 8h4.500a2.500 2.500 0 1 1 5 0H18v4.500a2.500 2.500 0 1 1 0 5V20H4z',
+    'Middlegame': 'M5 5l10 10M19 5 9 15M4.500 14.500l5 5M19.500 14.500l-5 5M6 18l-2 2M18 18l2 2',
+    'Endgame': 'M12 3v5M9.500 5.500h5M8 20h8M9 20l-1-4C5 14 4.500 9.500 8 9c2-.300 3.500 1 4 2.500C12.500 10 14 8.700 16 9c3.500.500 3 5 0 7l-1 4',
+    'Play': 'M7 4.500v15L19.500 12z',
+    'Games': 'M4 5h16v14H4zM4 9.700h16M4 14.300h16M9 5v14',
+    'Settings': 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM9 15a2 2 0 1 0 0 4 2 2 0 0 0 0-4z',
+}
+
+
+def nav_icon(name, ratio=1.0):
+    """Quiet by itself, in the accent colour for the page that is open."""
+    out = QIcon()
+    for state, c in ((QIcon.State.Off, T['muted']), (QIcon.State.On, T['accent'])):
+        pm = QPixmap(QSize(20, 20) * ratio)
+        pm.setDevicePixelRatio(ratio)
+        pm.fill(Qt.GlobalColor.transparent)
+        p = QPainter(pm)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        QSvgRenderer(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="{ICONS[name]}" fill="none" stroke="{QColor(c).name()}" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"/></svg>'.encode()).render(p, QRectF(0, 0, 20, 20))
+        p.end()
+        out.addPixmap(pm, QIcon.Mode.Normal, state)
+    return out
+
+
 def label(text='', role=None, wrap=True):
     l = Text(text)
     l.setTextFormat(Qt.TextFormat.PlainText)
@@ -223,7 +251,7 @@ def animate(owner, ms, fn, start=0.0, end=1.0, curve=QEasingCurve.Type.OutCubic,
 
 def rise(owner, layout, by=14):
     """The parts of a page come up one after the other."""
-    if not MOTION['on']:
+    if not MOTION['on'] or MOTION['light']:
         return
 
     def start():
@@ -444,6 +472,12 @@ class MoveList(QTextBrowser):
         self.setOpenLinks(False)
         self.anchorClicked.connect(lambda u: self.jump.emit(int(u.fragment())))
         self.setAccessibleName('Moves')
+        self.document().documentLayout().documentSizeChanged.connect(lambda _: self.hug())
+
+    def hug(self):
+        """No taller than its moves, and away while there are none."""
+        self.setMaximumHeight(max(44, round(self.document().size().height()) + 16))
+        self.setVisible(not self.document().isEmpty())
 
     def show_moves(self, sans, marks=None, cur=0, start=0):
         """cur = number of moves played, start = ply of the first move."""
@@ -463,7 +497,8 @@ class MoveList(QTextBrowser):
             if k and k not in ('book', 'forced', 'good', 'excellent'):
                 g = f"<span style='color:{KINDS[k][2]};font-weight:600'>{KINDS[k][1]}</span>"
             out.append(f"<a href='#{i + 1}' style='{st}'>{names.san(s)}</a>{g}")
-        self.setHtml("<div style='line-height:150%'>" + ' '.join(out) + '</div>')
+        self.setHtml("<div style='line-height:150%'>" + ' '.join(out) + '</div>' if out else '')
+        self.hug()
         if cur:
             self.scrollToAnchor(str(cur))
 
@@ -515,11 +550,11 @@ class Avatar(QWidget):
     """The coach: a chess knight that breathes, blinks, speaks and reacts to the moves."""
     MOODS = 'Friendly', 'Sceptical', 'Annoyed', 'Angry', 'Furious', 'On fire', 'Proud'
 
-    def __init__(self, size=92):
+    def __init__(self, size=112, stage=True):
         super().__init__()
         self.mood, self.act_, self.since, self.words, self.rage, self.seen = Mood.face(), '', 0, 0, 0, False
         self.blink = self.twitch = self.look = time.monotonic() + 2       # when each of them happens next
-        self.k = size
+        self.k, self.stage = size, stage
         self.setFixedSize(size + 8, round(size * horse.BOX[3] / horse.BOX[2]) + 12)
         self.setAccessibleName('Coach')
         self.setToolTip(self.MOODS[self.mood])
@@ -554,7 +589,10 @@ class Avatar(QWidget):
         else:
             now = time.monotonic()
             busy = self.act_ or now - getattr(self, 'since_words', 0) < self.words or self.mood >= 4 or now < self.twitch < now + .25
-            self.clock.start(16 if busy else 50)
+            if MOTION['light']:         # nothing moves without a reason; a blink now and then
+                self.clock.start(40 if busy and (self.act_ or self.mood < 4) else 150)
+            else:
+                self.clock.start(16 if busy else 50)
         self.update()
 
     def showEvent(self, e):
@@ -593,6 +631,8 @@ class Avatar(QWidget):
         if not MOTION['on']:
             return horse.pose(0)
         now = time.monotonic()
+        if MOTION['light'] and not self.act_ and self.mood < 4 and now - getattr(self, 'since_words', 0) > self.words:
+            return horse.pose(0, blink=0 < now - self.blink < .16)
         t = min(1, (now - self.since) * 1000 / horse.LAST[self.act_]) if self.act_ else 0
         w = now - getattr(self, 'since_words', 0)
         talk = abs(math.sin(w * 9.5) * math.sin(w * 3.7 + .8)) if w < self.words else 0
@@ -603,7 +643,12 @@ class Avatar(QWidget):
     def paintEvent(self, _):
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
-        horse.paint(p, self.mood, self.pose(), 6, 11, self.k)
+        if self.stage:                  # a soft disc behind the horse
+            d = self.k * .9
+            c = QColor(T['hover' if T['base'] == 'transparent' else 'soft'])
+            p.setPen(Qt.PenStyle.NoPen); p.setBrush(c)
+            p.drawEllipse(QRectF((self.width() - d) / 2, self.height() - d - 3, d, d))
+        horse.paint(p, self.mood, self.pose(), 6, 11, self.k, QColor(T['accent']).name())
 
 
 class Bubble(QFrame):
@@ -613,6 +658,7 @@ class Bubble(QFrame):
     def __init__(self):
         super().__init__()
         self.setObjectName('bubble')
+        self.kind = None            # rating of the move, colours the edge
 
     def paintEvent(self, _):
         p = QPainter(self)
@@ -621,14 +667,19 @@ class Bubble(QFrame):
         r = min(16.0, float(T['r']) + 6)
         body, tip = QPainterPath(), QPainterPath()
         body.addRoundedRect(QRectF(self.TIP + .5, .5, self.width() - self.TIP - 1, self.height() - 1), r, r)
-        y = min(62.0, self.height() / 2 + 4)
+        y = min(74.0, self.height() / 2 + 6)
         tip.moveTo(self.TIP + 2, y - 9)
         tip.quadTo(self.TIP - 3, y - 1, .8, y + 3)
         tip.quadTo(self.TIP - 2, y + 6, self.TIP + 2, y + 6)
         tip.closeSubpath()
-        p.setPen(QPen(QColor(T.get('rim', T['line'])), 1))
+        shape = body.united(tip)
+        edge = QColor(T.get('rim', T['line']))
+        p.setPen(QPen(QColor(KINDS[self.kind][2]) if self.kind else edge, 1.4 if self.kind else 1))
         p.setBrush(QColor(T['surface']))
-        p.drawPath(body.united(tip))
+        p.drawPath(shape)
+        if self.kind:                   # a stripe in the colour of the rating on the side away from the horse
+            p.setClipPath(shape)
+            p.fillRect(QRectF(self.width() - 5, 0, 5, self.height()), QColor(KINDS[self.kind][2]))
 
 
 class CoachPanel(QWidget):
@@ -639,14 +690,18 @@ class CoachPanel(QWidget):
         super().__init__()
         self.app, self.limit = app, limit
         self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Maximum)
-        h = QHBoxLayout(self)
-        h.setContentsMargins(0, 0, 0, 0)
-        h.setSpacing(0)
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        outer.setSpacing(2)
+        h = QHBoxLayout()
+        h.setSpacing(2)
+        outer.addLayout(h)
         self.avatar = Avatar()
         self.bubble = Bubble()
         v = QVBoxLayout(self.bubble)
-        v.setContentsMargins(14, 11, Bubble.TIP + 10, 11)
-        v.setSpacing(3)
+        v.setContentsMargins(17, 11, Bubble.TIP + 11, 11)
+        v.setSpacing(4)
+        v.addStretch()
         self.icon, self.head = QLabel(), label('', 'h2')
         t = QHBoxLayout()
         t.setSpacing(8)
@@ -664,13 +719,14 @@ class CoachPanel(QWidget):
         self.body.anchorClicked.connect(lambda u: self.principle.emit(u.toString()))
         self.body.installEventFilter(self)
         v.addWidget(self.body)
-        self.said = QWidget()
+        v.addStretch()
+        self.said = QWidget(objectName='said')      # below the bubble, where there is room for them side by side
         self.answers = Flow(gap=6)
-        self.answers.setContentsMargins(0, 5, 0, 2)
+        self.answers.setContentsMargins(0, 4, 0, 2)
         self.said.setLayout(self.answers)
         self.said.hide()
         self.asks = []
-        v.addWidget(self.said)
+        outer.addWidget(self.said)
         h.addWidget(self.bubble, 1)
         h.addWidget(self.avatar, 0, Qt.AlignmentFlag.AlignTop)
         if app:
@@ -698,6 +754,8 @@ class CoachPanel(QWidget):
     def show_lesson(self, kind, head, sections, asks=()):
         """asks: what the learner can say, as (question, answer, principle key)"""
         self.kind, self.sections = kind, list(sections)
+        self.bubble.kind = kind
+        self.bubble.update()
         self.offer(asks)
         self.icon.setVisible(bool(kind))
         if kind:
@@ -712,7 +770,7 @@ class CoachPanel(QWidget):
 
     def pop(self):
         """New words appear softly."""
-        if not MOTION['on'] or not self.isVisible():
+        if not MOTION['on'] or MOTION['light'] or not self.isVisible():
             return
         if self.fade:
             self.fade.stop()
@@ -907,7 +965,8 @@ class BoardScreen(QWidget):
         for keys, d in (('Ctrl++', 10), ('Ctrl+=', 10), ('Ctrl+-', -10)):
             QShortcut(QKeySequence(keys), self, activated=lambda d=d: self.desk.grow(d))
         self.view.moved.connect(self.on_move)
-        for keys, fn in (('F', self.turn_board), ('Escape', self.leave)):
+        self.result = None
+        for keys, fn in (('F', self.turn_board), ('Escape', self.escape)):
             QShortcut(QKeySequence(keys), self, activated=fn)
 
     @property
@@ -920,7 +979,32 @@ class BoardScreen(QWidget):
 
     def leave(self):
         self.engine.cancel(self)
+        self.close_result()
         self.app.back(self.back_to)
+
+    def escape(self):
+        self.close_result() if self.result else self.leave()
+
+    def show_result(self, wait=0, **what):
+        """The closing screen of a game or an opening, see Result. wait: milliseconds in which the last position can be seen"""
+        self.close_result()
+        self.due = turn = object()
+
+        def go():
+            if self.due is turn and self.isVisible():
+                self.result = Result(self, **what)
+        later(self, wait, go) if wait and MOTION['on'] else go()
+
+    def close_result(self):
+        self.due = None
+        if self.result:
+            r, self.result = self.result, None
+            r.hide(); r.deleteLater()
+            self.setFocus()
+
+    def hideEvent(self, e):
+        super().hideEvent(e)
+        self.close_result()
 
     def set_title(self, title):
         """The title also says where the learner is: the coach keeps a mood for each place."""
@@ -968,6 +1052,179 @@ class BoardScreen(QWidget):
         self.desk.size = g('boardsize')
         self.desk.place()
         self.view.update()
+
+
+class Ring(QWidget):
+    """A share as a ring that fills up, with the number inside."""
+    def __init__(self, percent, word, size=104):
+        super().__init__()
+        self.percent, self.word, self.v = percent, word, 0.0
+        self.setFixedSize(round(size * style.SCALE), round(size * style.SCALE))
+        self.setAccessibleName(f'{word} {percent} %')
+        self.a = animate(self, 900, self.tick)
+
+    def tick(self, v):
+        self.v = v
+        self.update()
+
+    def paintEvent(self, _):
+        p, A = QPainter(self), Qt.AlignmentFlag
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        r = QRectF(self.rect()).adjusted(6, 6, -6, -6)
+        p.setPen(QPen(QColor(T['line']), 9)); p.drawEllipse(r)
+        x = self.percent * self.v
+        p.setPen(QPen(QColor(T['good'] if self.percent >= 75 else '#d9a531' if self.percent >= 50 else T['bad']), 9, cap=Qt.PenCapStyle.RoundCap))
+        p.drawArc(r, 90 * 16, -round(x * 3.6 * 16))
+        f = QFont(self.font()); f.setPixelSize(round(24 * style.SCALE)); f.setBold(True); p.setFont(f)
+        p.setPen(QColor(T['ink'])); p.drawText(r.adjusted(0, -10 * style.SCALE, 0, -10 * style.SCALE), A.AlignCenter, f'{x:.0f} %')
+        f.setPixelSize(round(12 * style.SCALE)); f.setBold(False); p.setFont(f)
+        p.setPen(QColor(T['muted'])); p.drawText(r.adjusted(0, 26 * style.SCALE, 0, 26 * style.SCALE), A.AlignCenter, self.word)
+
+
+class Sheet(QFrame):
+    """The box in the middle of the closing screen."""
+    def paintEvent(self, _):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        r = min(22.0, float(T['r']) + 8)
+        p.setPen(QPen(QColor(T['line']), 1)); p.setBrush(QColor(T['pop']))
+        p.drawRoundedRect(QRectF(self.rect()).adjusted(.5, .5, -.5, -.5), r, r)
+
+
+class Result(QWidget):
+    """The closing screen: the coach, what was reached, and what comes next. It lies over the board screen; what is below it stands still."""
+    LONG = 2.9              # seconds of confetti
+    SHADE = QColor(8, 12, 16, 130)
+
+    def __init__(self, screen, head, text='', mood='win', accuracy=None, counts=(), note='', points=0, buttons=()):
+        """mood: win, draw or loss. counts: [(kind, number)]. buttons: [(text, function)], the first one is the main one"""
+        super().__init__(screen, objectName='plain')
+        self.screen, self.mood = screen, mood
+        self.setGeometry(screen.rect())
+        root = screen.app.root          # a picture of the screen, a little darker: so the board need not be painted again for each frame
+        self.pm = root.grab(QRect(screen.mapTo(root, QPoint(0, 0)), screen.size()))
+        q = QPainter(self.pm)
+        q.fillRect(self.rect(), self.SHADE)
+        q.end()
+        self.setAccessibleName(head)
+        v = QVBoxLayout(self)
+        v.setContentsMargins(16, 12, 16, 12)
+        self.sheet = Sheet(objectName='sheet')
+        v.addWidget(self.sheet, 0, Qt.AlignmentFlag.AlignCenter)
+        w = QVBoxLayout(self.sheet)
+        w.setContentsMargins(34, 18, 34, 24); w.setSpacing(8)
+        mid = Qt.AlignmentFlag.AlignHCenter
+        self.avatar = Avatar(150 if screen.height() > 640 * style.SCALE else 104)
+        self.avatar.mood = {'win': 6, 'draw': 0, 'loss': 1}[mood]
+        w.addWidget(self.avatar, 0, mid)
+
+        def line(t, role):
+            l = label(t, role)
+            l.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            w.addWidget(l)
+        line(head, 'win')
+        if text:
+            line(text, 'muted')
+        if accuracy is not None or counts:
+            h = QHBoxLayout()
+            h.setSpacing(26); h.addStretch()
+            if accuracy is not None:
+                h.addWidget(Ring(accuracy, 'accuracy'))
+            g = QGridLayout()
+            g.setHorizontalSpacing(8); g.setVerticalSpacing(5)
+            rows = 4 if len(counts) > 4 else 5
+            for i, (k, n) in enumerate(counts):
+                pic = QLabel(); pic.setPixmap(mark_pixmap(k, 18))
+                for j, x in enumerate((pic, label(str(n), 'h3', False), label(KINDS[k][0], 'muted', False))):
+                    g.addWidget(x, i % rows, i // rows * 4 + j)
+            if len(counts) > rows:
+                g.setColumnMinimumWidth(3, 12)
+            g.setRowStretch(rows, 1)
+            box = QVBoxLayout()
+            box.addStretch(); box.addLayout(g); box.addStretch()
+            h.addLayout(box); h.addStretch()
+            w.addSpacing(4); w.addLayout(h); w.addSpacing(4)
+        if note:
+            line(note, None)
+        if points:
+            l = label(f'+{points} points', 'run', False)
+            w.addWidget(l, 0, mid)
+        w.addSpacing(8)
+        h = QHBoxLayout()
+        h.setSpacing(8); h.addStretch()
+        self.buttons = [button(t, lambda fn=fn: self.choose(fn), 'primary' if i == 0 else None) for i, (t, fn) in enumerate(buttons)]
+        for b in self.buttons:
+            h.addWidget(b)
+        h.addStretch()
+        w.addLayout(h)
+        self.sheet.setFixedWidth(min(round(480 * max(1, style.SCALE)), screen.width() - 40))
+        self.bits, self.t0 = [], time.monotonic()
+        if mood == 'win' and MOTION['on']:
+            colours = ['#e0a92e', '#4f9a94', '#c8553d', '#5b7fc7', '#8c6bb1', '#7fa650']
+            R = random.Random()
+            for i in range(28 if MOTION['light'] else 90):         # from both lower corners up and then down
+                left = i % 2 == 0
+                self.bits.append((left, R.uniform(.12, .62), R.uniform(.75, 1.35), R.uniform(0, .45), R.uniform(5, 10), R.uniform(-9, 9), colours[i % 6], R.random() < .3))
+            self.clock = QTimer(self, interval=40 if MOTION['light'] else 16, timeout=self.fall)
+            self.clock.start()
+        self.show(); self.raise_()
+        self.avatar.act({'win': 'win', 'draw': 'nod', 'loss': 'sad'}[mood])
+        if self.buttons:
+            self.buttons[0].setFocus()
+        if MOTION['on']:
+            home = self.sheet.pos
+            later(self, 0, lambda: self.come(home()))
+
+    def come(self, at):
+        self.a = animate(self, 260, lambda v: self.sheet.move(at.x(), at.y() + round(26 * (1 - v))))
+
+    def choose(self, fn):
+        self.screen.close_result()
+        if fn:
+            fn()
+
+    def fall(self):
+        if time.monotonic() - self.t0 > self.LONG:
+            self.clock.stop()
+            self.bits = []
+        self.update(QRegion(self.rect()) - QRegion(self.sheet.geometry()))
+
+    def resizeEvent(self, e):
+        super().resizeEvent(e)
+        if e.oldSize().isValid() and e.oldSize() != e.size():
+            self.pm = None
+
+    def mousePressEvent(self, e):
+        if not self.sheet.geometry().contains(e.position().toPoint()):
+            self.screen.close_result()
+
+    def paintEvent(self, _):
+        p = QPainter(self)
+        if self.pm:
+            p.setCompositionMode(QPainter.CompositionMode.CompositionMode_Source)
+            p.drawPixmap(0, 0, self.pm)
+            p.setCompositionMode(QPainter.CompositionMode.CompositionMode_SourceOver)
+        else:
+            p.fillRect(self.rect(), QColor(T['bg']))
+            p.fillRect(self.rect(), self.SHADE)
+        if not self.bits:
+            return
+        p.setRenderHint(QPainter.RenderHint.Antialiasing); p.setPen(Qt.PenStyle.NoPen)
+        W, H, now = self.width(), self.height(), time.monotonic() - self.t0
+        for left, side, up, wait, size, spin, colour, disc in self.bits:
+            t = now - wait
+            if t < 0:
+                continue
+            x = side * W * (1 - math.exp(-1.6 * t))
+            y = H - up * H * 1.55 * t + H * .95 * t * t
+            if y > H + 20:
+                continue
+            p.save()
+            p.translate(x if left else W - x, y); p.rotate(t * spin * 40); p.scale(1, abs(math.cos(t * spin)) * .85 + .15)
+            p.setOpacity(max(0, min(1, (self.LONG - now) * 2)))
+            p.setBrush(QColor(colour))
+            p.drawEllipse(QRectF(-size / 2, -size / 2, size, size)) if disc else p.drawRect(QRectF(-size / 2, -size / 3, size, size * .66))
+            p.restore()
 
 
 class Flow(QLayout):
@@ -1026,7 +1283,8 @@ class Flow(QLayout):
 class Gallery(QWidget):
     """Cards with the position of an opening, in groups. Only what is on the screen is drawn."""
     opened = pyqtSignal(object)
-    GAP = 14
+    GAP, WIDE, PIC = 14, 290, 112        # between the cards, their least width, side of the picture
+    edge, counted = 12, True            # room for the scroll bar, number of cards beside the headings
 
     def __init__(self):
         super().__init__(objectName='plain')
@@ -1049,10 +1307,10 @@ class Gallery(QWidget):
         return f
 
     def arrange(self):
-        s, w = style.SCALE, max(200, self.width() - 12)
-        self.pic = round(112 * s)
-        self.cols = max(1, int((w + self.GAP) // (290 * s + self.GAP)))
-        cw, ch = (w - self.GAP * (self.cols - 1)) / self.cols, self.pic + 20
+        s, w = style.SCALE, max(200, self.width() - self.edge)
+        self.pic = round(self.PIC * s)
+        self.cols = max(1, int((w + self.GAP) // (self.WIDE * s + self.GAP)))
+        cw, ch = (w - self.GAP * (self.cols - 1)) / self.cols, self.high()
         self.heads, self.cards, y = [], [], 0
         for title, items in self.groups:
             head = round(34 * s) if title else 0
@@ -1064,6 +1322,13 @@ class Gallery(QWidget):
             y += -(-len(items) // self.cols) * (ch + self.GAP) + round(12 * s)
         self.setMinimumHeight(int(y))
         self.update()
+
+    def high(self):
+        return self.pic + 20
+
+    def say(self, c):
+        """A card in words, for screen readers."""
+        return f"{c['title']}, {c['side']}, {c['done']} of {c['total']} lines"
 
     def resizeEvent(self, e):
         super().resizeEvent(e)
@@ -1083,7 +1348,7 @@ class Gallery(QWidget):
         if i != self.hot:
             self.point(i)
             self.setCursor(Qt.CursorShape.PointingHandCursor if i >= 0 else Qt.CursorShape.ArrowCursor)
-            self.setToolTip(self.cards[i][1]['moves'] if i >= 0 else '')
+            self.setToolTip(self.cards[i][1].get('moves', '') if i >= 0 else '')
 
     def leaveEvent(self, _):
         self.point(-1)
@@ -1120,7 +1385,7 @@ class Gallery(QWidget):
     def go(self, i):
         self.cur = max(0, min(len(self.cards) - 1, i))
         r, c = self.cards[self.cur]
-        self.setAccessibleDescription(f"{c['title']}, {c['side']}, {c['done']} of {c['total']} lines")
+        self.setAccessibleDescription(self.say(c))
         area = self.parent() and self.parent().parent()
         if hasattr(area, 'ensureVisible'):
             area.ensureVisible(int(r.center().x()), int(r.center().y()), 0, int(r.height() / 2) + 40)
@@ -1155,59 +1420,68 @@ class Gallery(QWidget):
                 p.drawText(r, Qt.AlignmentFlag.AlignVCenter, title)
                 x = QFontMetrics(big).horizontalAdvance(title) + 10
                 p.setFont(small); p.setPen(QColor(T['muted']))
-                p.drawText(r.adjusted(x, 2, 0, 0), Qt.AlignmentFlag.AlignVCenter, str(n))
+                if self.counted:
+                    p.drawText(r.adjusted(x, 2, 0, 0), Qt.AlignmentFlag.AlignVCenter, str(n))
         for i, (r, c) in enumerate(self.cards):
             if r.intersects(seen):
                 self.paint_card(p, r, c, i)
 
-    def paint_card(self, p, r, c, i):
-        s, A, name, small = style.SCALE, Qt.AlignmentFlag, self.size_of(15, QFont.Weight.DemiBold), self.size_of(12.5)
+    def paint_box(self, p, r, i):
+        """The empty card, a little higher under the pointer. Returns where it is now."""
         round_, focus = float(T['r']) + 2, i == self.cur and self.hasFocus()
         h = self.heat if i == self.hot else 1 - self.heat if i == self.was else 0
         r = r.translated(0, -2 * h)
         p.setPen(QPen(QColor(T['accent']) if focus else style.blend(T['line'], T['accent'], h), 2 if focus else 1))
         p.setBrush(style.blend(T['surface'], T['hover'], h))
         p.drawRoundedRect(r.adjusted(.5, .5, -.5, -.5), round_, round_)
-        pic = QRectF(r.x() + 10, r.y() + 10, self.pic, self.pic)
+        return r
+
+    def paint_picture(self, p, r, c):
+        """The board on the left of a card. Returns its place."""
+        pic, round_ = QRectF(r.x() + 10, r.y() + 10, self.pic, self.pic), min(float(T['r']) + 2, 5)
         clip = QPainterPath()
-        clip.addRoundedRect(pic, min(round_, 5), min(round_, 5))
+        clip.addRoundedRect(pic, round_, round_)
         p.save(); p.setClipPath(clip, Qt.ClipOperation.IntersectClip)
-        p.drawPixmap(pic.topLeft(), mini(c['position'], self.pic, c['flip'], self.devicePixelRatioF(), c['last']))
+        p.drawPixmap(pic.topLeft(), mini(c['position'], self.pic, c['flip'], self.devicePixelRatioF(), c.get('last')))
         p.restore()
+        return pic
+
+    def paint_done(self, p, right, top):
+        """The tick of something that is learned."""
+        m = 22 * style.SCALE
+        q = QRectF(right - m, top, m, m)
+        p.setPen(Qt.PenStyle.NoPen); p.setBrush(QColor('#47793a')); p.drawEllipse(q)
+        p.setPen(QPen(QColor('white'), 2.4 * style.SCALE, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
+        p.drawPolyline([q.topLeft() + QPointF(a * m, b * m) for a, b in ((.28, .53), (.44, .68), (.73, .34))])
+
+    def paint_level(self, p, x, y, h, text, near):
+        """A level in its pill. Returns the end of it."""
+        w = p.fontMetrics().horizontalAdvance(text) + 10
+        p.setPen(QPen(QColor(T['line']), 1) if not near else Qt.PenStyle.NoPen)
+        p.setBrush(QColor(T['soft']) if near else Qt.BrushStyle.NoBrush)
+        p.drawRoundedRect(QRectF(x, y, w, h), min(h / 2, float(T['r']) + 2), min(h / 2, float(T['r']) + 2))
+        p.setPen(QColor(T['ink' if near else 'muted']))
+        p.drawText(QRectF(x, y, w, h), Qt.AlignmentFlag.AlignCenter, text)
+        return x + w
+
+    def paint_card(self, p, r, c, i):
+        s, A, name, small = style.SCALE, Qt.AlignmentFlag, self.size_of(15, QFont.Weight.DemiBold), self.size_of(12.5)
+        r = self.paint_box(p, r, i)
+        pic = self.paint_picture(p, r, c)
         x = pic.right() + 12
         t = QRectF(x, pic.y(), r.right() - 10 - x, pic.height())
         # name: three lines at most
         p.setFont(name); p.setPen(QColor(T['ink']))
-        def write(text, y, most):
-            """Text in several lines; returns where it ends and how many lines it took."""
-            fm, rest, n = p.fontMetrics(), text.replace('-', '- ').split(), 0       # a line may end after a hyphen
-            join = lambda a, b: a + ('' if a.endswith('-') else ' ') + b
-            while rest and n < most:
-                line = rest.pop(0)
-                while rest and fm.horizontalAdvance(join(line, rest[0])) <= t.width():
-                    line = join(line, rest.pop(0))
-                n += 1
-                if n == most and rest:
-                    line, rest = reduce(join, [line, *rest]), []
-                p.drawText(QRectF(t.x(), y, t.width(), fm.height()), A.AlignVCenter, fm.elidedText(line, Qt.TextElideMode.ElideRight, int(t.width())))
-                y += fm.height()
-            return y, n
-        y, n = write(c['title'], t.y() - 1, 3)
+        y, n = write(p, c['title'], t, t.y() - 1, 3)
         p.setFont(small); p.setPen(QColor(T['muted']))
         fm = QFontMetrics(small)
-        write(c['moves'], y + 3, 2 if n < 2 else 1)
+        write(p, c['moves'], t, y + 3, 2 if n < 2 else 1)
         # below: level, side and what is learned
         started, h = c['done'] > 0, fm.height() + 4
         y = t.bottom() - h - (9 * s if started else 0)
         x = t.x()
         if c['level']:
-            w = fm.horizontalAdvance(c['level']) + 10
-            p.setPen(QPen(QColor(T['line']), 1) if not c['near'] else Qt.PenStyle.NoPen)
-            p.setBrush(QColor(T['soft']) if c['near'] else Qt.BrushStyle.NoBrush)
-            p.drawRoundedRect(QRectF(x, y, w, h), min(h / 2, float(T['r']) + 2), min(h / 2, float(T['r']) + 2))
-            p.setPen(QColor(T['ink' if c['near'] else 'muted']))
-            p.drawText(QRectF(x, y, w, h), A.AlignCenter, c['level'])
-            x += w + 5
+            x = self.paint_level(p, x, y, h, c['level'], c['near']) + 5
         p.setPen(QColor(T['muted']))
         count = f"{c['done']} / {c['total']}" if started else f"{c['total']} line{'' if c['total'] == 1 else 's'}"
         d = fm.ascent() * .8                # a disc in the color of the side
@@ -1222,11 +1496,71 @@ class Gallery(QWidget):
             p.setBrush(QColor(T['line'])); p.drawRoundedRect(b, 2.5, 2.5)
             p.setBrush(QColor(T['good' if part >= 1 else 'accent'])); p.drawRoundedRect(QRectF(b.x(), b.y(), max(5, b.width() * part), 5), 2.5, 2.5)
         if started and c['done'] >= c['total']:
-            m = 22 * s
-            q = QRectF(pic.right() - m - 4, pic.y() + 4, m, m)
-            p.setPen(Qt.PenStyle.NoPen); p.setBrush(QColor('#47793a')); p.drawEllipse(q)
-            p.setPen(QPen(QColor('white'), 2.4 * s, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
-            p.drawPolyline([q.topLeft() + QPointF(a * m, b * m) for a, b in ((.28, .53), (.44, .68), (.73, .34))])
+            self.paint_done(p, pic.right() - 4, pic.y() + 4)
+
+
+class Shelf(Gallery):
+    """Cards for exercises: title, a few words, level or count, a tick when done, and a position if there is one.
+    A card is a dict with data, title, text, level, near, note, done, position, flip."""
+    def __init__(self, picture=0, wide=250, lines=2):
+        super().__init__()
+        self.PIC, self.WIDE, self.lines, self.GAP = picture, wide, lines, 10
+        self.setAccessibleName('Exercises')
+
+    def high(self):
+        if self.pic:
+            return self.pic + 20
+        f = lambda px, w=None: QFontMetrics(self.size_of(px, w)).height()
+        return 22 + f(15, QFont.Weight.DemiBold) + (self.lines and self.lines * f(12.5) + 3)
+
+    def say(self, c):
+        return ', '.join(x for x in (c['title'], c.get('level'), c.get('note'), c.get('text'), 'done' if c.get('done') else '') if x)
+
+    def paint_card(self, p, r, c, i):
+        A, small = Qt.AlignmentFlag, self.size_of(12.5)
+        r = self.paint_box(p, r, i)
+        x, right = r.x() + 14, r.right() - 12
+        if self.pic:
+            x = self.paint_picture(p, r, c).right() + 12
+        t = QRectF(x, r.y() + 10, right - x, r.height() - 20)
+        if c.get('done'):
+            self.paint_done(p, right, t.y() - 1)
+        note = '' if self.pic else c.get('note') or ''
+        p.setFont(small)
+        room = p.fontMetrics().horizontalAdvance(note) + 10 if note else 26 * style.SCALE if c.get('done') else 0
+        fm = QFontMetrics(self.size_of(15, QFont.Weight.DemiBold))
+        if note:
+            p.setPen(QColor(T['muted'])); p.drawText(QRectF(t.x(), t.y(), t.width() - (26 * style.SCALE if c.get('done') else 0), fm.height()), A.AlignRight | A.AlignVCenter, note)
+        p.setFont(self.size_of(15, QFont.Weight.DemiBold)); p.setPen(QColor(T['ink']))
+        y, n = write(p, c['title'], QRectF(t.x(), t.y(), t.width() - room, t.height()), t.y(), 2 if self.pic else 1)
+        p.setFont(small); p.setPen(QColor(T['muted']))
+        h = p.fontMetrics().height() + 4
+        if self.pic:
+            foot = t.bottom() - h
+            most = int((foot - y - 7) // p.fontMetrics().height())
+            if most > 0 and c.get('text'):
+                write(p, c['text'], t, y + 2, most)
+            e = self.paint_level(p, t.x(), foot, h, c['level'], c.get('near')) if c.get('level') else t.x()
+            p.setPen(QColor(T['muted']))
+            p.drawText(QRectF(e, foot, t.right() - e, h), A.AlignRight | A.AlignVCenter, c.get('note') or '')
+        elif self.lines and c.get('text'):
+            write(p, c['text'], t, y + 3, self.lines)
+
+
+def write(p, text, t, y, most):
+    """Text in several lines from y on inside t; returns where it ends and how many lines it took."""
+    fm, rest, n = p.fontMetrics(), text.replace('-', '- ').split(), 0       # a line may end after a hyphen
+    join = lambda a, b: a + ('' if a.endswith('-') else ' ') + b
+    while rest and n < most:
+        line = rest.pop(0)
+        while rest and fm.horizontalAdvance(join(line, rest[0])) <= t.width():
+            line = join(line, rest.pop(0))
+        n += 1
+        if n == most and rest:
+            line, rest = reduce(join, [line, *rest]), []
+        p.drawText(QRectF(t.x(), y, t.width(), fm.height()), Qt.AlignmentFlag.AlignVCenter, fm.elidedText(line, Qt.TextElideMode.ElideRight, int(t.width()) + 1))
+        y += fm.height()
+    return y, n
 
 
 class Picker(QListWidget):

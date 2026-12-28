@@ -13,7 +13,7 @@ import ouverture  # noqa
 import chess
 from PyQt6.QtGui import QColor
 from ouverture import board, coach, content, imports, levels, names, paths, positions, principles, puzzles, rating, sound, store as st, style, widgets
-from ouverture.book import Book, key
+from ouverture.book import Book, key, pack, unpack
 
 BOOK = os.environ.get('OUVERTURE_BOOK')
 
@@ -281,6 +281,104 @@ class BookTest(unittest.TestCase):
 
 
 
+def qt():
+    """The one Qt application of all tests. Pictures that are kept in memory live only as long as it does."""
+    from PyQt6.QtWidgets import QApplication
+    qt.app = getattr(qt, 'app', None) or QApplication([])
+    return qt.app
+
+
+class Quick(unittest.TestCase):
+    """What keeps the app fast must not change what it says."""
+    def test_keys(self):
+        import random
+        import chess.polyglot
+        rnd = random.Random(5)
+        for _ in range(12):
+            b = chess.Board()
+            while not b.is_game_over() and b.ply() < 90:
+                b.push(rnd.choice(list(b.legal_moves)))
+                k = chess.polyglot.zobrist_hash(b)
+                self.assertEqual(key(b), k - (1 << 64) if k >= 1 << 63 else k)
+
+    def test_kept_course(self):
+        s = st.Store(':memory:')
+        lines = Book(s, BOOK).course('e4 e5 f4'.split(), 'w')
+        s.keep('x a', pack(lines))
+        back = unpack(s.cached('x a'))
+        look = lambda ls: [(l.id, l.uci, l.san, l.weight, l.name, l.start, l.level) for l in ls]
+        self.assertEqual(look(back), look(lines))
+        s.keep('y a', b'')
+        s.forget(but='x')
+        self.assertTrue(s.cached('x a'))
+        self.assertIsNone(s.cached('y a'))
+        s.forget()
+        self.assertIsNone(s.cached('x a'))
+
+
+class Window(unittest.TestCase):
+    """The whole app without a screen."""
+    @classmethod
+    def setUpClass(cls):
+        os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
+        from ouverture import app
+        cls.qt = qt()
+        s = st.Store(':memory:')
+        s.set('elo', 1200); s.set('motion', False); s.set('sound', '')
+        cls.w = app.Main(s)
+        cls.w.apply(); cls.w.show(); cls.qt.processEvents()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.w.close()
+
+    def here(self):
+        from ouverture.app import NAV
+        return NAV[self.w.nav.checkedId()][0]
+
+    def test_pages(self):
+        from ouverture.app import NAV
+        for name, _ in NAV:
+            self.w.go(name); self.qt.processEvents()
+            self.assertEqual(self.here(), name)
+
+    def game(self, moves, side, **o):
+        self.w.play(chess.Board(), side, 'Game against Stockfish', **o)
+        g = self.w.extra['Game']
+        self.w.engine.cancel(g)
+        for t in moves.split():
+            g.board.push_san(t)
+        g.show_pos(); g.turn(); self.qt.processEvents()
+        return g
+
+    def test_result(self):
+        for side, mood in (('w', 'win'), ('b', 'loss')):
+            g = self.game('e4 e5 Bc4 Nc6 Qh5 Nf6 Qxf7#', side)
+            self.assertEqual(g.result.mood, mood)
+            self.assertEqual(self.here(), 'Play')
+            g.escape()                      # first only the closing screen goes
+            self.assertIsNone(g.result)
+            self.assertIs(self.w.stack.currentWidget(), g)
+        g = self.game('e3 a5 Qh5 Ra6 Qxa5 h5 h4 Rah6 Qxc7 f6 Qxd7+ Kf7 Qxb7 Qd3 Qxb8 Qh7 Qxc8 Kg6 Qe6', 'w')     # stalemate
+        self.assertEqual(g.result.mood, 'draw')
+        g.result.buttons[1].click()         # play again
+        self.assertIsNone(g.result)
+        self.assertFalse(g.over)
+
+    def test_where_a_screen_belongs(self):
+        self.w.endgame('Two rooks', 'Endgame')
+        self.assertEqual(self.here(), 'Endgame')
+        self.w.guess('Dashboard')
+        self.assertEqual(self.here(), 'Middlegame')
+
+    def test_spare(self):
+        s = self.w.store
+        for v, light in (('low', True), ('full', False)):
+            s.set('power', v); self.w.apply()
+            self.assertEqual(widgets.MOTION['light'], light)
+            self.assertEqual(self.w.engine.light, light)
+
+
 class Looks(unittest.TestCase):
     def test_mood_of_its_own(self):
         """An angry coach in one place is friendly in the next, and remembers the first."""
@@ -343,9 +441,8 @@ class Looks(unittest.TestCase):
         """Only a brilliant move shines, it ends by itself, and without animations there is none."""
         os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
         from PyQt6.QtTest import QTest
-        from PyQt6.QtWidgets import QApplication
         from ouverture import board as bd
-        app = QApplication.instance() or QApplication([])      # noqa: F841
+        qt()
         style.choose('light')
         b = bd.Board()
         b.speed = 20

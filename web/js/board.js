@@ -8,7 +8,7 @@ const L = ' PNBRQK', NAMES = ['', 'pawn', 'knight', 'bishop', 'rook', 'queen', '
 export const code = p => (p < 8 ? 'w' : 'b') + L[p & 7];
 /** Milliseconds a brilliant move shines */
 export const SHINE = 1150;
-export const conf = { url: c => c, speed: 190, motion: true, dots: true, coords: true };
+export const conf = { url: c => c, speed: 190, motion: true, light: false, dots: true, coords: true };
 
 /** Small picture of a position. */
 export function mini(pos, flip = false) {

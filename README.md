@@ -76,6 +76,10 @@ With PyQt6 (including QtSvg) on the system this is enough:
 - **Games**: replay 18,553 master games of today from the Lichess broadcasts and 662 historical games from 1475 to 2020, among them the decided games of the world championship matches, fetch your own from Lichess or chess.com and see where you leave theory.
 - **Your own books**: import a PGN with variations and comments and train it like a course.
 
+After a game a closing screen shows the result, your accuracy and your best move.
+
+On a computer with little power the app does less by itself: no blur, fewer animations, one core for Stockfish. You can also choose this under **Settings**, Look, Performance.
+
 Under **Settings** you can change the theme (system, light, dark, black, liquid glass, dark glass, Linux desktop, chess site, parchment, blossom, ocean, forest, walnut, sunset, terminal), accent color, 12 piece sets, 17 boards, text size, notation,
 animation speed, sounds (wood, felt, stone, marimba, piano, hand drum, glass, arcade, off), volume, how clear the glass themes are, and how much the coach says.
 

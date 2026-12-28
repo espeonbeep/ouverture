@@ -51,37 +51,40 @@ const long = (rows, make, step = 150) => {
 
 const card = (title, ...rows) => h('section', { class: 'card' }, title && h2(title), rows);
 
-const news = app => {
-  const s = app.store, done = () => { s.set('news', '1.5'); box.remove(); }, box = h('section', { class: 'card news' }, h2('Welcome to Ouverture'),
-    p('This is the new name of the app. Your progress and settings came along. In the principles you make the moves yourself and read why each one is played, and every board can be made larger or smaller.'), row(button('Got it', done), link('See the principles', () => { done(); app.go('principles'); })));
-  return box;
-};
+/** Card for an exercise: title, a few words, level or note, a tick when done, and a position if there is one. */
+function exercise(o) {
+  const lvl = o.level && h('span', { class: 'lvl' + (o.near === false ? ' far' : '') }, o.level), tick = o.done && h('i', { class: 'tick all', role: 'img', 'aria-label': 'Done' });
+  if (!o.pos) return h('button', { type: 'button', class: 'tile', onclick: o.fn }, h('b', null, o.title), tick || o.note && h('small', null, o.note), o.text && h('span', null, o.text));
+  const pic = h('i', { class: 'board mini', 'aria-hidden': true }); pic.draw = () => mini(o.pos(), o.flip); drawer.observe(pic);
+  return h('button', { type: 'button', class: 'open ex' + (o.done ? ' done' : ''), title: o.text, onclick: o.fn }, pic, h('span', { class: 'what' }, h('b', null, o.title), h('span', { class: 'line' }, o.text), h('span', { class: 'foot' }, lvl, h('span', null, o.note))));
+}
+const shelf = (title, kids, cls = '') => h('section', null, title && h('h2', null, title), h('div', { class: 'shelf ' + cls }, kids));
 /** Everything at a glance: what comes next, the day's goal, and a way into every kind of training. */
 export function dashboard(app) {
-  const s = app.store, due = s.due().length, mine = s.courses(), list = mine.length ? mine.slice(0, 5) : app.suggestions();
+  const s = app.store, due = s.due().length, mine = s.courses(), list = mine.length ? mine.slice(0, 4) : app.suggestions();
   const top = list.find(c => app.nextLine(c)) || list[0], line = app.nextLine(top), [dn] = app.progressOf(top);
   const demo = new Board(); demo.loud = false; demo.setFlip(top.side === 'b');
   const path = line ? play(line.uci).path() : [new Pos()]; let i = 0; demo.show(path[i]);
-  if (conf.speed && s.get('motion') && !matchMedia('(prefers-reduced-motion: reduce)').matches && line) app.every(1500, () => { i = i + 1 < path.length ? i + 1 : 0; demo.show(path[i]); });
-  const hero = h('div', { class: 'hero' }, h('div', { class: 'demo' }, demo.el), h('div', null, h('p', null, dn ? 'Next line' : 'Start here'), h('h2', { class: 'big' }, top.title),
+  if (conf.speed && !conf.light && s.get('motion') && !matchMedia('(prefers-reduced-motion: reduce)').matches && line) app.every(1500, () => { i = i + 1 < path.length ? i + 1 : 0; demo.show(path[i]); });
+  const hero = h('div', { class: 'hero' }, h('div', { class: 'demo' }, demo.el), h('div', null, h('p', null, dn ? 'Go on here' : 'Start here'), h('h2', { class: 'big' }, top.title),
     h('p', null, line ? (line.name && names.split(line.name)[1] || `Your moves as ${SIDE[top.side]}`) : 'Every line learned.'), h('p', { class: 'mono' }, line ? names.sanLine(line.san.slice(0, 10)) : ''),
     row(button(dn ? 'Continue' : 'Start lesson', () => app.nextLesson(top), 'primary'), button('See the course', () => app.openCourse(top)))));
   const xp = s.xpOn(day()), goal = s.get('goal'), st = s.streak(), week = [...Array(7).keys()].map(k => shift(k - 6)), max = Math.max(goal, ...week.map(d => s.xpOn(day(d)))), pr = app.principles[Math.floor(Date.now() / 864e5) % app.principles.length];
   const mark = h('i', { class: 'logo' }); mark.innerHTML = LOGO;
   const aim = card('Daily goal', p(`${xp} of ${goal} points${xp >= goal ? ', done' : ''}`), bar(Math.min(1, xp / goal)),
     h('div', { class: 'week', role: 'img', 'aria-label': 'Points in the last seven days: ' + week.map(d => s.xpOn(day(d))).join(', ') }, week.map(d => { const v = s.xpOn(day(d)); return h('div', null, h('b', null, v || ''), h('i', { class: v >= goal ? 'full' : '', style: `height:${Math.round(64 * v / max) + 2}px` }), h('span', null, d.toLocaleDateString('en', { weekday: 'short' }))); })));
-  const tiles = [
-    card('Review', p(due ? `${due} position${due === 1 ? ' is' : 's are'} due.` : 'Nothing is due. Learned moves come back here.'), due ? button('Start review', () => app.review(), 'primary') : button('Learn something', () => app.go('openings'))),
-    card('Puzzles', p(`Your level: ${names.show(s.get('puzzle_rating'))}`), button('Solve', () => app.puzzle('', 'Mixed puzzles'))),
-    card('Middlegame', p('Guess the moves of a master.'), button('Guess', () => app.guess())),
-    card('Play', p(`Stockfish: ${strength(s.get('level'))}`), button('Set up a game', () => app.go('play')))];
-  const courses = card(mine.length ? 'Your courses' : 'Courses for you', !mine.length && p(`These suit your level: ${names.show(app.elo)}.`),
-    list.map(c => { const [d, n] = app.progressOf(c), b = bar(n ? d / n : 0); return h('div', { class: 'mine' }, h('div', null, link(c.title, () => app.openCourse(c)), h('span', { class: 'muted' }, `${SIDE[c.side]}, ${d} of ${n} lines`), b), button(d ? 'Continue' : 'Start', () => app.nextLesson(c), '', { 'aria-label': `${d ? 'Continue' : 'Start'} ${c.title}` })); }),
+  const tiles = shelf('Practise', [
+    exercise({ title: 'Review', text: due ? `${due} position${due === 1 ? '' : 's'} to repeat` : 'Nothing is due', fn: () => due ? app.review() : app.go('openings') }),
+    exercise({ title: 'Puzzles', text: `Your level: ${names.show(s.get('puzzle_rating'))}`, fn: () => app.puzzle('', 'Mixed puzzles') }),
+    exercise({ title: 'Guess the move', text: 'Think like a master', fn: () => app.guess() }),
+    exercise({ title: 'Play', text: `Stockfish: ${strength(s.get('level'))}`, fn: () => app.go('play') })], 'four');
+  const courses = card(!mine.length ? 'Also for you' : mine.length > 1 ? 'Your other courses' : 'More courses', !mine.length && p(`These suit your level: ${names.show(app.elo)}.`),
+    list.filter(c => c !== top).map(c => { const [d, n] = app.progressOf(c), b = bar(n ? d / n : 0); return h('div', { class: 'mine' }, h('div', null, link(c.title, () => app.openCourse(c)), h('span', { class: 'muted' }, `${SIDE[c.side]}, ${d} of ${n} lines`), b), button(d ? 'Continue' : 'Start', () => app.nextLesson(c), '', { 'aria-label': `${d ? 'Continue' : 'Start'} ${c.title}` })); }),
     link('All openings', () => app.go('openings')));
-  const numbers = card('So far', h('dl', { class: 'nums' }, [[s.cardCount(), 'positions learned'], [st, st === 1 ? 'day in a row' : 'days in a row'], [s.xpTotal(), 'points in total'], [names.show(app.elo), 'your level']].map(([n, t]) => h('div', null, h('dd', null, typeof n === 'number' ? num(n) : n), h('dt', null, t)))),
+  const numbers = card('So far', h('dl', { class: 'nums' }, [[s.cardCount(), 'positions learned'], [s.puzzleStats()[0], 'puzzles solved'], [s.xpTotal(), 'points in total'], [names.show(app.elo), 'your level']].map(([n, t]) => h('div', null, h('dd', null, typeof n === 'number' ? num(n) : n), h('dt', null, t)))),
     h2('Principle of the day'), link(pr[3], () => app.showPrinciple(pr[0])));
   return h('section', { class: 'page dash' }, h('header', { class: 'brand' }, mark, h('div', null, h('h1', null, 'Ouverture'), p(new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) + (st ? `, ${st} day${st === 1 ? '' : 's'} in a row` : '')))),
-    s.get('news') !== '1.5' && s.xpTotal() > 0 && news(app), h('div', { class: 'cards' }, hero, aim, h('div', { class: 'tiles' }, tiles), courses, numbers));
+    h('div', { class: 'cards' }, hero, aim, tiles, courses, numbers));
 }
 
 // ---------------------------------------------------------------- openings
@@ -113,6 +116,7 @@ function courses(app) {
     if (by) names.TIERS.forEach((_, i) => groups.push([names.tierName(i), list.filter(c => names.tier(c.level) === i).sort((a, b) => a.level - b.level)]));
     else for (const g of app.content.groups) groups.push([g, list.filter(c => c.group === g)]);
     drawer.disconnect();
+    const on = [f.first, f.foe, f.sharp, f.old, mineOnly].filter(Boolean).length; filter.textContent = on ? `Filter (${on})` : 'Filter'; wipe.hidden = !on;
     const more = f.foe ? [p(link(`See all variations: ${f.foe.name}`, () => app.showDirectory(playSan(f.foe.lines[0]).line().map(uci).join(' '), f.foe.name)))] : [];
     if (!groups.some(g => g[1].length)) return box.replaceChildren(p(f.foe && !f.foe.courses.length ? 'There is no course against this opening yet. You can study its variations:' : words.length ? 'No course with this name. Try the tab All variations.' : 'No course fits this choice.'), ...more);
     box.replaceChildren(...more, ...groups.filter(g => g[1].length).map(([g, cs]) => h('section', null, h('h2', null, g, ' ', h('small', null, cs.length)), h('div', { class: 'shelf' }, cs.map(c => courseCard(app, c))))));
@@ -129,10 +133,14 @@ function courses(app) {
     foes.value = f.foe ? f.foe.side + f.foe.id : '';
   };
   const sync = () => { show(); fill(); };
+  const kinds = [chip('sharp', 'Gambits', f.sharp, b => { flip(b, f.sharp = !f.sharp); fill(); }, 'Only openings that offer material'), chip('old', 'Historical', f.old, b => { flip(b, f.old = !f.old); fill(); }, 'Openings of earlier times that are rarely played today'),
+    chip('fit', 'My level', s.get('only_mine'), b => { const v = !s.get('only_mine'); s.set('only_mine', v); flip(b, v); fill(); }, `Only what suits your level: ${names.show(elo)}`)];
+  const wipe = link('Reset', () => { Object.assign(f, { first: '', foe: null, sharp: false, old: false }); s.set('only_mine', false); for (const b of kinds) flip(b, false); sync(); });
+  const filter = chip('filter', 'Filter', f.more, b => { f.more = !f.more; flip(b, f.more); sheet.hidden = !f.more; }, 'First move, opponent, kind and level');
+  const sheet = h('div', { class: 'card filters', hidden: !f.more }, h('div', { class: 'chips' }, firsts.map(x => x[1]), h('i', { class: 'gap' }), kinds), h('div', { class: 'find' }, foes, select('by', [['By first move', 0], ['By level', 1]], s.get('group_by'), v => { s.set('group_by', v); fill(); }, 'Group courses'), wipe));
   show();
   fill();
-  return [h('div', { class: 'find' }, h('input', { type: 'search', id: 'findcourse', value: f.q, placeholder: 'Find an opening: name or moves, like gambit or e4 c5', 'aria-label': 'Search courses', oninput: e => { f.q = e.target.value; fill(); } }), foes, select('by', [['By first move', 0], ['By level', 1]], s.get('group_by'), v => { s.set('group_by', v); fill(); }, 'Group courses')),
-    h('div', { class: 'chips' }, sides.map(x => x[1]), h('i', { class: 'gap' }), firsts.map(x => x[1]), h('i', { class: 'gap' }), chip('sharp', 'Gambits', f.sharp, b => { flip(b, f.sharp = !f.sharp); fill(); }, 'Only openings that offer material'), chip('old', 'Historical', f.old, b => { flip(b, f.old = !f.old); fill(); }, 'Openings of earlier times that are rarely played today'), chip('fit', 'My level', s.get('only_mine'), b => { const v = !s.get('only_mine'); s.set('only_mine', v); flip(b, v); fill(); }, `Only what suits your level: ${names.show(elo)}`)), box];
+  return [h('div', { class: 'find' }, h('input', { type: 'search', id: 'findcourse', value: f.q, placeholder: 'Find an opening: name or moves, like gambit or e4 c5', 'aria-label': 'Search courses', oninput: e => { f.q = e.target.value; fill(); } }), h('div', { class: 'chips' }, sides.map(x => x[1]), filter)), sheet, box];
 }
 const leaf = (app, n, text) => item('c4', [text, names.show(n.level), n.eco, names.sanLine(app.book.sans(n.line.split(' ')))], () => { const l = n.line.split(' '); app.explore(l, names.pretty(n.name), l.length % 2 === 0, 'openings'); }, !names.fits(n.level, app.elo));
 function directory(app) {
@@ -201,30 +209,38 @@ export function course(app, c) {
 
 // ---------------------------------------------------------------- practice
 
-export const principles = app => page('Principles', p('The rules of thumb the coach keeps coming back to. In each one you make the moves yourself and learn why they are played.'),
-  app.content.principleGroups.map(g => [h2(g), h('div', { class: 'list' }, app.principles.filter(x => x[1] === g).map(x => item('pr', [ticked(x[3], app.store.get('principles').includes(x[0]) ? 1 : 0), names.show(x[2]), names.movesIn(x[4].split('. ')[0].replace(/\.$/, '') + '.')], () => app.showPrinciple(x[0]))))]));
-export const puzzles = app => { const [ok, n] = app.store.puzzleStats(), c = app.content; return page('Puzzles', p(`Your puzzle level: ${names.show(app.store.get('puzzle_rating'))}${n ? `  ·  ${ok} of ${n} solved` : ''}. The puzzles get harder as you improve.`),
-  row(button('Solve mixed puzzles', () => app.puzzle('', 'Mixed puzzles'), 'primary')),
-  h('div', { class: 'cols three' }, c.puzzleGroups.map(([g, list]) => h('div', null, h2(g), h('div', { class: 'list' }, list.filter(([k]) => c.counts[k]).map(([k, t]) => item('c2', [t, num(c.counts[k])], () => app.puzzle(k, t)))))))); };
-export const middlegame = app => page('Middlegame', h('div', { class: 'cols' }, h('div', null, h2('Typical structures'), p('Play a typical structure on against Stockfish. Every move is rated, and “Hint” helps in three steps: an idea, the piece, the move.'), h('div', { class: 'list' }, app.content.structures.slice().sort((a, b) => a[2] - b[2]).map(s => item('c3', [s[0], names.show(s[2]), SIDE[s[1]]], () => app.structure(s[0], 'middlegame'), !names.fits(s[2], app.elo))))),
-  h('div', null, h2('Guess the move'), p('Eight positions from a master game. Find the winner’s moves.'), row(button('Draw a game', () => app.guess())), h2('Middlegame puzzles'), p('Tactics from the middle of real games. All themes are on the page Puzzles.'), row(button('Solve puzzles', () => app.puzzle('middlegame', 'Middlegame'))))));
+export const principles = app => { const known = app.store.get('principles'); return page('Principles', p('You make the moves yourself and learn why they are played.' + (known.length ? `  ·  ${known.length} of ${app.principles.length} done` : '')),
+  h('div', { class: 'shelves' }, app.content.principleGroups.map(g => shelf(g, app.principles.filter(x => x[1] === g).map(x => exercise({ title: x[3], text: names.movesIn(x[4].split('. ')[0].replace(/\.$/, '') + '.'), done: known.includes(x[0]), note: names.fits(x[2], app.elo) ? '' : names.show(x[2]), fn: () => app.showPrinciple(x[0]) })))))); };
+export const puzzles = app => { const [ok, n] = app.store.puzzleStats(), c = app.content; return page('Puzzles',
+  card('Mixed puzzles', p(`Your level: ${names.show(app.store.get('puzzle_rating'))}${n ? `  ·  ${ok} of ${n} solved` : ''}. The puzzles get harder as you improve.`), button('Solve puzzles', () => app.puzzle('', 'Mixed puzzles'), 'primary')),
+  h('div', { class: 'shelves' }, c.puzzleGroups.map(([g, list]) => shelf(g, list.filter(([k]) => c.counts[k]).map(([k, t]) => exercise({ title: t, note: num(c.counts[k]), fn: () => app.puzzle(k, t) })), 'small')))); };
+export const middlegame = app => page('Middlegame',
+  h('div', { class: 'shelf wide' }, card('Guess the move', p('Eight positions from a master game. Find the winner’s moves.'), button('Draw a game', () => app.guess(), 'primary')), card('Middlegame puzzles', p('Tactics from the middle of real games.'), button('Solve puzzles', () => app.puzzle('middlegame', 'Middlegame')))),
+  h2('Typical structures'), p('Play one on against Stockfish. The coach rates every move and helps with hints.'),
+  h('div', { class: 'shelf' }, app.content.structures.slice().sort((a, b) => a[2] - b[2]).map(s => exercise({ title: s[0], text: names.movesIn(s[4]), pos: () => playSan(s[3]), flip: s[1] === 'b', level: names.show(s[2]), near: names.fits(s[2], app.elo), note: SIDE[s[1]], fn: () => app.structure(s[0], 'middlegame') }))));
 export function endgame(app) {
-  const groups = Map.groupBy ? Map.groupBy(app.content.endgames, e => e[0]) : app.content.endgames.reduce((m, e) => m.set(e[0], [...(m.get(e[0]) || []), e]), new Map());
-  return page('Endgame', p('Stockfish defends or attacks at full strength. Endgame puzzles are on the page Puzzles.'), h('div', { class: 'cols even' }, [...groups].map(([g, es]) => h('div', null, h2(g), h('div', { class: 'list' }, es.map(e => item('c4s', [e[1], names.show(e[2]), e[4] === 'win' ? 'Win' : 'Draw', app.store.d.endgames[e[1]] ? 'done' : ''], () => app.endgame(e[1], 'endgame'), !names.fits(e[2], app.elo))))))));
+  const done = app.store.d.endgames, all = app.content.endgames, n = all.filter(e => done[e[1]]).length;
+  return page('Endgame', p('Win or hold these positions against Stockfish at full strength.' + (n ? `  ·  ${n} of ${all.length} done` : '')), h('div', { class: 'shelves' }, [...new Set(all.map(e => e[0]))].map(g => shelf(g, all.filter(e => e[0] === g).map(e => exercise({ title: e[1], text: names.movesIn(e[5]), pos: () => new Pos(e[3]), flip: !new Pos(e[3]).white, level: names.show(e[2]), near: names.fits(e[2], app.elo), note: `Goal: ${e[4] === 'win' ? 'win' : 'draw'}`, done: !!done[e[1]], fn: () => app.endgame(e[1], 'endgame') }))))));
 }
 const FULL = 'Full strength', strength = v => v >= 3000 ? FULL : names.show(v);
 const field = (id, text, ...x) => h('div', { class: 'field' }, h('label', { for: id }, text), h('div', null, x));
+/** One of a few, as a row of buttons. */
+const choice = (id, name, opts, value, fn) => { const bs = opts.map(([t, v]) => h('button', { type: 'button', class: 'chip', 'aria-pressed': String(v === value), onclick: () => { el.set(v); fn(v); } }, t)), el = h('div', { class: 'chips', id, role: 'group', 'aria-label': name }, bs); el.set = v => bs.forEach((b, i) => b.setAttribute('aria-pressed', String(opts[i][1] === v))); return el; };
 export function playPage(app) {
-  const s = app.store; let side = 'w', id = '';
-  const start = () => { const c = app.byId[id], pos = c ? playSan(c.line) : new Pos(); app.play({ pos, side: side === 'r' ? 'wb'[Math.floor(Math.random() * 2)] : side, title: c ? c.title : 'Game against Stockfish', text: c ? names.movesIn(c.idea) : '', elo: s.get('level'), back: 'play' }); };
-  return page('Play', p('A game against Stockfish. The coach rates and explains each of your moves, and afterwards you can go through the game move by move.'),
-    field('level', 'Strength', select('level', [...names.OWN.map((x, i) => [names.tierName(i), x]), [FULL, 3000]], s.get('level') >= 3000 ? 3000 : names.OWN[names.tier(s.get('level'))], v => s.set('level', v))),
-    field('color', 'Color', select('color', [['White', 'w'], ['Black', 'b'], ['Random', 'r']], side, v => { side = v; })),
-    field('from', 'Opening', select('from', [['Starting position', ''], ...app.content.courses.map(c => [`${c.title} (${SIDE[c.side]}, ${names.show(c.level)})`, c.id])], '', v => { id = v; })), row(button('Start game', start, 'primary')));
+  const s = app.store, demo = new Board(); let side = 'w', id = ''; demo.loud = false;
+  const at = () => id ? playSan(app.byId[id].line) : new Pos(), look = () => { demo.setFlip(side === 'b'); demo.show(at()); };
+  const color = choice('color', 'Your color', [['White', 'w'], ['Black', 'b'], ['Random', 'r']], side, v => { side = v; look(); });
+  const start = () => { const c = app.byId[id]; app.play({ pos: at(), side: side === 'r' ? 'wb'[Math.floor(Math.random() * 2)] : side, title: c ? c.title : 'Game against Stockfish', text: c ? names.movesIn(c.idea) : '', elo: s.get('level'), back: 'play' }); };
+  look();
+  return page('Play', p('A game against Stockfish. The coach rates and explains each of your moves.'), h('section', { class: 'card setup' }, h('div', null,
+    h('h3', null, 'Strength'), choice('level', 'Strength', [...names.OWN.map((x, i) => [names.tierName(i), x]), [FULL, 3000]], s.get('level') >= 3000 ? 3000 : names.OWN[names.tier(s.get('level'))], v => s.set('level', v)),
+    h('h3', null, 'Your color'), color,
+    h('h3', null, 'Opening'), select('from', [['Starting position', ''], ...app.content.courses.map(c => [`${c.title} (${SIDE[c.side]}, ${names.show(c.level)})`, c.id])], '', v => { id = v; if (v) color.set(side = app.byId[v].side); look(); }, 'Opening'),
+    row(button('Start game', start, 'primary'))), h('div', { class: 'demo' }, demo.el)));
 }
 
 const WHEN = [['All games', null], ['Historical games', true], ['Before 1900', [0, 1899]], ['1900 to 1949', [1900, 1949]], ['1950 to 1999', [1950, 1999]], ['2000 to 2020', [2000, 2020]], ['Games of today', false]];
-export function gamesPage(app) { return page('Games', tabs('games', [['Master games', () => masters(app)], ['My games', () => mine(app)]])); }
+export function gamesPage(app) { return page('Game library', tabs('games', [['Master games', () => masters(app)], ['My games', () => mine(app)]])); }
 function masters(app) {
   const f = app.gameFilter ??= { q: '', prefix: '', title: '', old: null }, box = h('div', null, p('Loading games …')); let all, t;
   const fill = () => {
@@ -286,13 +302,13 @@ export function options(app) {
   const theme = () => { const f = picker('theme', 'Theme', Object.entries(LOOKS.themes).map(([k, v]) => [v[0], k]), k => { const m = LOOKS.match[k] || ['ink', 'slate'], b = LOOKS.boards[m[1]], [, bg, pane] = LOOKS.themes[k === 'system' ? matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light' : k];
     return h('i', { style: `--w:${bg};--v:${pane};--a:${b[1]};--b:${b[2]}` }, h('s'), h('s', null, h('u'))); });
     for (const i of f.querySelectorAll('input')) i.onchange = () => { const at = scrollY, turn = () => { app.theme(i.value); app.go('options'); scrollTo(0, at); document.querySelector('.p-theme :checked')?.focus({ preventScroll: true }); };
-      if (conf.motion && document.startViewTransition) document.startViewTransition(turn); else turn(); };
+      if (conf.motion && !conf.light && document.startViewTransition) document.startViewTransition(turn); else turn(); };
     return f; };
   const look = () => [theme(), !s.get('theme').startsWith('glass') ? '' : field('clear', 'Glass transparency', h('input', { type: 'range', id: 'clear', min: '0', max: '100', value: String(s.get('clear')), oninput: e => set('clear')(+e.target.value) })), picker('accent', 'Accent', Object.entries(LOOKS.accents).map(([k, v]) => [v[0], k]), k => h('i', { style: `--l:${LOOKS.accents[k][1]};--k:${LOOKS.accents[k][3]}` })),
-    picker('board', 'Board colours', Object.entries(LOOKS.boards).map(([k, v]) => [v[0], k]), k => h('i', { style: `--a:${LOOKS.boards[k][1]};--b:${LOOKS.boards[k][2]}` })),
-    picker('pieces', 'Pieces', app.content.pieces, k => h('i', null, ['wN', 'bQ'].map(c => h('img', { src: `pieces/${k}/${c}.svg`, alt: '', loading: 'lazy' })))),
     sel('scale', 'Text size', [['Small', .9], ['Normal', 1], ['Large', 1.15], ['Very large', 1.3]]),
-    sel('notation', 'Notation', [['English (N, B, R, Q, K)', 'en'], ['Figurines (♘ ♗ ♖ ♕ ♔)', 'fig'], ['German (S, L, T, D, K)', 'de']])];
+    field('', 'Animations', check('o_motion', 'Animate pages, bars and the coach', s.get('motion'), set('motion'))),
+    sel('power', 'Performance', [['Automatic', 'auto'], ['Everything on', 'full'], ['Spare the device', 'low']], () => spare()), saving];
+  const saving = p(''), spare = () => { saving.textContent = conf.light ? 'This device is spared now: no blur, fewer animations, less memory for Stockfish.' : 'Everything is on. Choose “Spare the device” if the page is slow.'; }; spare();
   const board = () => {
     demo = new Board(m => { demo.show(demo.pos.push(m)); demo.badge(m.to, 'best'); }); demo.free = true;
     demo.redraw = () => { demo.men_.replaceChildren(); demo.men.clear(); demo.show(demo.pos); demo.setFlip(false); };
@@ -303,9 +319,15 @@ export function options(app) {
       const before = playSan('e4 e5 Nf3 d6 Bc4 Bg4 Nc3 g6'), m = before.legal().find(x => before.san(x) === 'Nxe5');
       demo.show(before); setTimeout(() => { if (demo.pos === before) { demo.show(before.push(m)); demo.badge(m.to, 'brilliant'); } }, 350);
     };
+    return [picker('pieces', 'Pieces', app.content.pieces, k => h('i', null, ['wN', 'bQ'].map(c => h('img', { src: `pieces/${k}/${c}.svg`, alt: '', loading: 'lazy' })))),
+      picker('board', 'Board', Object.entries(LOOKS.boards).map(([k, v]) => [v[0], k]), k => h('i', { style: `--a:${LOOKS.boards[k][1]};--b:${LOOKS.boards[k][2]}` })),
+      field('boardsize', 'Board size', h('input', { type: 'range', id: 'boardsize', min: '40', max: '100', step: '5', value: String(s.get('boardsize')), oninput: e => set('boardsize')(+e.target.value) })), sel('speed', 'Piece animation', [['Off', 0], ['Fast', 110], ['Normal', 190], ['Slow', 380]]), field('', 'Show', o('coords', 'Coordinates'), o('dots', 'Legal moves'), o('evalbar', 'Evaluation bar')),
+      sel('notation', 'Notation', [['English (N, B, R, Q, K)', 'en'], ['Figurines (♘ ♗ ♖ ♕ ♔)', 'fig'], ['German (S, L, T, D, K)', 'de']]), h2('Try it'), h('div', { class: 'try' }, demo.el), row(button('Show a brilliant move', brilliant))];
+  };
+  const sounds = () => {
     const mine = ownSounds(); mine.hidden = s.get('sound') !== 'own';
-    return [field('boardsize', 'Board size', h('input', { type: 'range', id: 'boardsize', min: '40', max: '100', step: '5', value: String(s.get('boardsize')), oninput: e => set('boardsize')(+e.target.value) })), sel('speed', 'Piece animation', [['Off', 0], ['Fast', 110], ['Normal', 190], ['Slow', 380]]), field('', 'Interface', o('motion', 'Animate pages, bars and the coach')), field('', 'Board', o('coords', 'Coordinates'), o('dots', 'Legal moves'), o('evalbar', 'Evaluation bar')),
-      sel('sound', 'Sounds', sound.SETS, () => { mine.hidden = s.get('sound') !== 'own'; sound.play('capture'); }), mine, field('volume', 'Volume', h('input', { type: 'range', id: 'volume', min: '0', max: '100', value: String(s.get('volume')), oninput: e => { s.set('volume', +e.target.value); app.apply(); }, onchange: () => sound.play('move') })), field('', 'Listen', ...Object.entries(LISTEN).map(([ev, t]) => button(t, () => sound.play(ev)))), field('', '', check('o_coachsound', 'The coach snorts at repeated mistakes', s.get('coachsound'), set('coachsound'))), h2('Try it'), h('div', { class: 'try' }, demo.el), row(button('Show a brilliant move', brilliant))];
+    return [sel('sound', 'Sounds', sound.SETS, () => { mine.hidden = s.get('sound') !== 'own'; sound.play('capture'); }), mine, field('volume', 'Volume', h('input', { type: 'range', id: 'volume', min: '0', max: '100', value: String(s.get('volume')), oninput: e => { s.set('volume', +e.target.value); app.apply(); }, onchange: () => sound.play('move') })),
+      field('', 'Coach', check('o_coachsound', 'The coach snorts at repeated mistakes', s.get('coachsound'), set('coachsound'))), field('', 'Listen', ...Object.entries(LISTEN).map(([ev, t]) => button(t, () => sound.play(ev))))];
   };
   const coach = () => [own, say, sel('coach', 'Coach explains', [['In full, with the rules behind the moves', 'full'], ['Briefly', 'brief'], ['Only the rating of the move', 'off']]),
     sel('goal', 'Daily goal', [20, 40, 60, 100, 150].map(n => [`${n} points`, n]))];
@@ -316,7 +338,7 @@ export function options(app) {
     h2('About the data'), p(`The opening book holds ${num(c.variations)} named variations and ${num(c.positions)} positions. Its statistics come from ${num(+m.games_scanned)} master games and ${num(+m.lichess_games)} Lichess games of experienced players. There are ${num(c.puzzles)} puzzles and ${num(c.games)} master games to replay.`),
     p('Levels are set by hand for each opening and refined with Lichess games of players of every strength. They are a guide, not a rule.'), p('Sources: lichess-org/chess-openings (CC0), eco.json (MIT), old chess books from Project Gutenberg (public domain), Lichess broadcasts (CC BY-SA 4.0), database.lichess.org (CC0), Wikibooks (CC BY-SA 4.0). Stockfish and this page: GPL-3.0-or-later.'),
     h('p', null, out('Licences and sources', 'licenses/README.md'), ' · ', out('Piece sets', 'pieces/LICENSES.md'))]; };
-  return page('Settings', tabs('options', [['Look', look], ['Board and sound', board], ['Coach and training', coach], ['Engine and data', data]]));
+  return page('Settings', tabs('options', [['Look', look], ['Board', board], ['Sound', sounds], ['Coach and training', coach], ['Engine and data', data]]));
 }
 
 export function welcome(app) {

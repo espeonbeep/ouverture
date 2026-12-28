@@ -14,13 +14,14 @@ LAST = {'nod': 750, 'angry': 900, 'proud': 1300, 'think': 1800, 'win': 1700, 'sa
 _faces = {}
 
 
-def face(mood):
-    if mood not in _faces:
+def face(mood, ring='#26507f'):
+    """The parts of a face. ring: colour of the ring around the neck"""
+    if (mood, ring) not in _faces:
         with open(os.path.join(HOME, f'{mood}.svg'), encoding='utf-8') as f:
-            t = f.read()
-        top = t[:t.index('>') + 1]
-        _faces[mood] = {k: QSvgRenderer((top + g + '</svg>').encode()) for k, g in re.findall(r'<g id="(\w+)">(.*?)</g>', t, re.S)}
-    return _faces[mood]
+            t = f.read().replace('#26507f', ring)
+        top = t[:t.index('</defs>') + 7]
+        _faces[mood, ring] = {k: QSvgRenderer((top + g + '</svg>').encode()) for k, g in re.findall(r'<g id="(\w+)">(.*?)</g>', t, re.S)}
+    return _faces[mood, ring]
 
 
 def _swing(t, times):
@@ -59,9 +60,9 @@ def pose(now, act='', t=0.0, talk=0.0, blink=False, twitch=0.0, look=0.0, rage=0
     return s
 
 
-def paint(p, mood, s, x, y, w):
+def paint(p, mood, s, x, y, w, ring='#26507f'):
     """Draw the horse w pixels wide with its corner at x, y. The parts are drawn looking right; the horse looks left, at its words and the board."""
-    parts = face(mood)
+    parts = face(mood, ring)
     k = w / BOX[2]
     p.save()
     p.translate(x + w, y); p.scale(-k, k); p.translate(-BOX[0], -BOX[1])

@@ -9,15 +9,18 @@ from PyQt6.QtGui import QIcon, QImage, QKeySequence, QPainter, QPixmap, QShortcu
 from PyQt6.QtWidgets import QApplication, QButtonGroup, QFrame, QHBoxLayout, QMainWindow, QMessageBox, QStackedWidget, QVBoxLayout, QWidget
 
 from . import __version__, board, engine, glass, launcher, levels, names, pages, paths, screens, sound, style, update, widgets
-from .book import Book, key
+from .book import Book, key, pack, unpack
 from .engine import Engine, find_engine
 from .positions import ENDGAMES, STRUCTURES
 from .puzzles import END_THEMES, THEMES, Puzzles
 from .store import Store
 from .widgets import Veil, button, label
 
-NAV = [('Dashboard', pages.Dashboard), ('Openings', pages.Openings), ('Puzzles', pages.PuzzlePage), ('Principles', pages.Principles), ('Middlegame', pages.Midgame), ('Endgame', pages.Endgame),
+NAV = [('Dashboard', pages.Dashboard), ('Openings', pages.Openings), ('Principles', pages.Principles), ('Puzzles', pages.PuzzlePage), ('Middlegame', pages.Midgame), ('Endgame', pages.Endgame),
        ('Play', pages.Play), ('Games', pages.Games), ('Settings', pages.Settings)]
+HEADS = {'Openings': 'Learn', 'Puzzles': 'Practise', 'Play': 'Games'}       # headings in the navigation, above these pages
+SHOWN = {'Games': 'Game library'}
+HOME = {'Course': 'Openings', 'Lesson': 'Openings', 'Puzzle': 'Puzzles', 'Game': 'Play', 'Explorer': 'Openings', 'Guess': 'Middlegame', 'Principle': 'Principles'}      # page a screen belongs to
 
 
 class Root(QWidget):
@@ -63,6 +66,25 @@ class Root(QWidget):
         q.setOpacity(1)
 
 
+class Screens(dict):
+    """Pages by name. Each is built when it is opened for the first time, so the start is quick; `name in` knows them all."""
+    def __init__(self, app, kinds):
+        super().__init__()
+        self.app, self.kinds = app, dict(kinds)
+
+    def __contains__(self, name):
+        return name in self.kinds
+
+    def __missing__(self, name):
+        w = self[name] = self.kinds[name](self.app)
+        self.app.stack.addWidget(w)
+        return w
+
+    def ready(self, name):
+        """The page if it has been built."""
+        return dict.get(self, name)
+
+
 class Main(QMainWindow):
     updated = pyqtSignal(object, str)       # a check for updates has ended: new version or None, error
     engine_part = pyqtSignal(float)         # Stockfish is being fetched: share that is there
@@ -79,6 +101,8 @@ class Main(QMainWindow):
         self.store = store or Store()
         self.store.on_goal = lambda: sound.play('goal', 1100)
         self.book = Book(self.store, book_path)
+        self.mark_of_book = f"{__version__}/{self.book.meta('games_scanned')}"
+        self.store.forget(but=self.mark_of_book)
         self.puzzles = Puzzles(puzzle_path)
         self.courses = {}
         self.configure()
@@ -108,20 +132,21 @@ class Main(QMainWindow):
         v = QVBoxLayout(nav)
         v.setContentsMargins(0, 14, 0, 16); v.setSpacing(0)
         self.stack = QStackedWidget()
-        self.nav, self.pages = QButtonGroup(self), {}
+        self.nav, self.pages = QButtonGroup(self), Screens(self, NAV)
         for i, (name, cls) in enumerate(NAV):
-            p = self.pages[name] = cls(self)
-            self.stack.addWidget(p)
-            b = button(name if i else 'Ouverture', lambda n=name: self.go(n))
+            if name in HEADS:
+                v.addWidget(label(HEADS[name], 'group', False))
+            elif name == 'Settings':
+                v.addStretch()
+            b = button(SHOWN.get(name, name) if i else 'Ouverture', lambda n=name: self.go(n))
             b.setCheckable(True)
             self.nav.addButton(b, i)
             v.addWidget(b)
             if not i:                   # the name of the app is the way home
                 b.setObjectName('home'); b.setIconSize(QSize(30, 30)); b.setToolTip('Dashboard'); b.setAccessibleName('Ouverture, dashboard')
-                v.addSpacing(10)
+                v.addSpacing(2)
             QShortcut(QKeySequence(f'Ctrl+{i + 1}'), self, activated=lambda n=name: self.go(n))
         self.marker = widgets.Marker(self.nav)
-        v.addStretch()
         self.fresh = button('', self.restart)
         self.fresh.setToolTip('The new version is ready. Your progress stays as it is.')
         self.fresh.hide()
@@ -136,11 +161,8 @@ class Main(QMainWindow):
         h.addWidget(nav); h.addWidget(window, 1)
         self.ticker = QTimer(self, interval=5000, timeout=self.tick)
         self.setCentralWidget(root)
-        self.extra = {}
-        for n, cls in (('Course', pages.Course), ('Lesson', screens.LessonScreen), ('Puzzle', screens.PuzzleScreen), ('Game', screens.PlayScreen),
-                       ('Explorer', screens.ExplorerScreen), ('Guess', screens.GuessScreen), ('Principle', screens.PrincipleScreen), ('Welcome', pages.Welcome)):
-            self.extra[n] = cls(self)
-            self.stack.addWidget(self.extra[n])
+        self.extra = Screens(self, (('Course', pages.Course), ('Lesson', screens.LessonScreen), ('Puzzle', screens.PuzzleScreen), ('Game', screens.PlayScreen),
+                                    ('Explorer', screens.ExplorerScreen), ('Guess', screens.GuessScreen), ('Principle', screens.PrincipleScreen), ('Welcome', pages.Welcome)))
         self.last_course = None
         if self.store.get('elo') is None:
             self.side.setEnabled(False)
@@ -180,7 +202,7 @@ class Main(QMainWindow):
     def start_engine(self):
         if self.engine:
             self.engine.stop()
-        self.engine = Engine(find_engine(self.store.get('engine')), self)
+        self.engine = Engine(find_engine(self.store.get('engine')), self, widgets.MOTION['light'])
         self.engine.failed.connect(lambda e: print('Stockfish:', e, file=sys.stderr))
         if self.engine.path:
             self.engine.start()
@@ -201,13 +223,15 @@ class Main(QMainWindow):
 
     def engine_progress(self, share):
         self.loading = share
-        self.pages['Settings'].show_engine()
+        if self.pages.ready('Settings'):
+            self.pages['Settings'].show_engine()
 
     def engine_done(self, error):
         self.loading, self.engine_error = None, error
         if not error:
             self.start_engine()
-        self.pages['Settings'].show_engine()
+        if self.pages.ready('Settings'):
+            self.pages['Settings'].show_engine()
 
     def elo(self):
         return self.store.get('elo') or 1000
@@ -220,14 +244,19 @@ class Main(QMainWindow):
         sound.setup(g('sound'), g('volume'))
         sound.coach = bool(g('coachsound'))
         widgets.MOTION['on'] = board.MOTION = bool(g('motion'))
+        widgets.MOTION['light'] = g('power') == 'low' or g('power') == 'auto' and paths.weak()
 
     def apply(self):
+        light = widgets.MOTION['light']
         self.configure()
+        if light != widgets.MOTION['light']:        # Stockfish gets less to do, or more
+            self.start_engine()
         QApplication.instance().setPalette(style.palette())
         QApplication.instance().setStyleSheet(style.sheet())
         self.arrange()
-        self.pages['Openings'].filled = False
-        self.pages['Settings'].restyle()
+        for name, fn in (('Openings', lambda p: setattr(p, 'filled', False)), ('Settings', lambda p: p.restyle())):
+            if self.pages.ready(name):
+                fn(self.pages[name])
 
     def arrange(self):
         """Glass and the Linux desktop show panes on a wallpaper, the other themes fill the window."""
@@ -245,14 +274,16 @@ class Main(QMainWindow):
         self.root.made = None
         self.marker.show_on(not t.startswith('glass'))
         self.nav.button(0).setIcon(QIcon(widgets.logo(30, self.devicePixelRatioF())))
+        for i, (name, _) in enumerate(NAV[1:], 1):
+            self.nav.button(i).setIcon(widgets.nav_icon(name, self.devicePixelRatioF())); self.nav.button(i).setIconSize(QSize(20, 20))
         self.root.clear = clear
         if self.isVisible():
-            glass.blur_behind(int(self.winId()), clear)
+            glass.blur_behind(int(self.winId()), clear and not widgets.MOTION['light'])
         self.root.update()
 
     def showEvent(self, e):
         super().showEvent(e)
-        glass.blur_behind(int(self.winId()), self.root.clear)
+        glass.blur_behind(int(self.winId()), self.root.clear and not widgets.MOTION['light'])
 
     def moveEvent(self, e):
         super().moveEvent(e)
@@ -265,35 +296,40 @@ class Main(QMainWindow):
 
     def where(self, name):
         self.titlebar.setText(f'learner@ouverture: ~/{name.lower()}')
-        if name in self.pages:
-            for b, (n, _) in zip(self.spaces, NAV):
-                b.setChecked(n == name)
 
     # --- navigation
     def switch(self, w):
         """Change the page; the old one fades out on top of the new one."""
         old = self.stack.currentWidget()
         self.engine.cancel(old)
-        self.where(next(n for d in (self.pages, self.extra) for n, p in d.items() if p is w))
+        name = next(n for d in (self.pages, self.extra) for n, p in d.items() if p is w)
+        self.where(name)
+        self.mark(name, getattr(w, 'back_to', None))
         t = getattr(old, 'timer', None)
         if t:
             t.stop()
         if old is w:
             return
-        veil = self.stack.grab() if widgets.MOTION['on'] and self.isVisible() else None
+        veil = self.stack.grab() if widgets.MOTION['on'] and not widgets.MOTION['light'] and self.isVisible() else None
         self.stack.setCurrentWidget(w)
         if veil:
             Veil(self.stack, veil)
             if w is self.pages['Dashboard']:
                 widgets.rise(w, w.grid)
 
+    def mark(self, name, back=None):
+        """Show in the navigation where the learner is. A game that belongs to another page, like an endgame, counts as that page."""
+        page = name if name in self.pages else back if name == 'Game' and back in self.pages and back != 'Dashboard' else HOME.get(name)
+        if page:
+            self.nav.button([n for n, _ in NAV].index(page)).setChecked(True)
+            for b, (n, _) in zip(self.spaces, NAV):
+                b.setChecked(n == page)
+
     def go(self, name):
         self.side.setEnabled(True)
         self.pages[name].refresh()
         self.switch(self.pages[name])
-        b = self.nav.button([n for n, _ in NAV].index(name))
-        b.setChecked(True)
-        b.setFocus()
+        self.nav.button([n for n, _ in NAV].index(name)).setFocus()
 
     def back(self, name):
         if name and name[0] == '@':         # back to a running lesson or game
@@ -329,10 +365,20 @@ class Main(QMainWindow):
     def course(self, cid, root, side):
         if cid not in self.courses:
             info = pages.BY_ID.get(cid, {})
-            lines = self.book.course(self.root_of(cid, root), side, level=info.get('level'), via=info.get('via', ()))
+            k = f'{self.mark_of_book} {cid}'
+            raw = self.store.cached(k)
+            if raw:
+                lines = unpack(raw)
+            else:
+                lines = self.book.course(self.root_of(cid, root), side, level=info.get('level'), via=info.get('via', ()))
+                self.store.keep(k, pack(lines))
             self.courses[cid] = (lines, self.book.units(lines))
             self.store.set(self.size_key(cid), len(lines))
         return self.courses[cid]
+
+    def forget_courses(self):
+        """The learner has changed the book."""
+        self.book.cache.clear(); self.courses.clear(); self.store.forget()
 
     def size_key(self, cid):
         return f"n:{cid}:{self.book.meta('games_scanned')}"      # a rebuilt book has other lines
@@ -360,6 +406,7 @@ class Main(QMainWindow):
         self.last_course = (cid, title, side, root)
         self.extra['Course'].show_course(cid, title, side, root)
         self.switch(self.extra['Course'])
+        self.extra['Course'].setFocus()
 
     def next_lesson(self, cid, title, side, root=None):
         l = self.next_line(self.course(cid, root, side)[1], self.store.lessons(cid))
@@ -404,6 +451,7 @@ class Main(QMainWindow):
 
     def play(self, start, side, title, text='', goal=None, elo=1500, tag=None, back='Play'):
         self.show_extra('Game').start(start, side, title, text, goal, elo, tag, back)
+        self.mark('Game', back)
 
     def structure(self, title, back):
         _, side, _, line, idea, task = next(s for s in STRUCTURES if s[0] == title)

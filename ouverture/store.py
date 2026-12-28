@@ -12,6 +12,7 @@ create table if not exists day(d text primary key, xp int default 0);
 create table if not exists lesson(course text, line text, level int, acc real, primary key(course, line));
 create table if not exists started(course text primary key, title text, side text, root text, at text);
 create table if not exists card(key int, side text, uci text, line text, due text, ivl real, ease real, reps int, lapses int, primary key(key, side));
+create table if not exists course_cache(k text primary key, v blob);
 create table if not exists override(key int, side text, uci text, primary key(key, side));
 create table if not exists import(id integer primary key, title text, side text, root text, at text);
 create table if not exists uedge(parent int, uci text, san text, child int, comment text, import_id int, primary key(parent, uci));
@@ -21,8 +22,8 @@ create table if not exists mygame(id text primary key, white text, black text, r
 '''
 DEFAULTS = {'goal': 40, 'theme': 'system', 'accent': 'ink', 'board': 'slate', 'pieces': 'cburnett', 'scale': 1.0, 'notation': 'en',
             'engine': '', 'think': 0.4, 'level': 1200, 'puzzle_rating': 1200, 'coach': 'full',
-            'speed': 190, 'motion': True, 'sound': 'wood', 'coachsound': True, 'volume': 60, 'evalbar': True, 'coords': True, 'dots': True,
-            'group_by': 0, 'only_mine': False, 'lichess': '', 'chesscom': '', 'autoupdate': True, 'clear': 80, 'boardsize': 100, 'principles': [], 'news': ''}
+            'power': 'auto', 'speed': 190, 'motion': True, 'sound': 'wood', 'coachsound': True, 'volume': 60, 'evalbar': True, 'coords': True, 'dots': True,
+            'group_by': 0, 'only_mine': False, 'lichess': '', 'chesscom': '', 'autoupdate': True, 'clear': 80, 'boardsize': 100, 'principles': []}
 
 
 def today():
@@ -41,6 +42,20 @@ class Store:
 
     def get(self, k):
         return self._kv.get(k, DEFAULTS.get(k))
+
+    # --- courses that have been worked out before
+    def cached(self, k):
+        r = self.db.execute('select v from course_cache where k=?', (k,)).fetchone()
+        return r and r[0]
+
+    def keep(self, k, v):
+        with self.db:
+            self.db.execute('insert or replace into course_cache values (?, ?)', (k, v))
+
+    def forget(self, but=None):
+        """Drop the worked-out courses, or only those of another book or version."""
+        with self.db:
+            self.db.execute('delete from course_cache' + ('' if but is None else ' where substr(k, 1, ?) != ?'), () if but is None else (len(but), but))
 
     def set(self, k, v):
         self._kv[k] = v

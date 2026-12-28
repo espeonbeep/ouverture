@@ -1,4 +1,5 @@
 """Access to the opening database and construction of the courses."""
+import json
 import os
 import sqlite3
 import unicodedata
@@ -18,14 +19,31 @@ MAX_DEPTH = 26          # plies
 MIN_OWN = 3             # a line has at least this many moves of the learner, counted from the start of the game
 
 
+_KEYS = [chess.polyglot.POLYGLOT_RANDOM_ARRAY[64 * i:64 * i + 64] for i in range(12)]
+_rest = chess.polyglot.ZobristHasher(chess.polyglot.POLYGLOT_RANDOM_ARRAY)
+
+
 def key(board):
-    k = chess.polyglot.zobrist_hash(board)
+    """The Polyglot key of a position. The same as chess.polyglot.zobrist_hash, only faster: a course needs thousands of them."""
+    k = _rest.hash_castling(board) ^ _rest.hash_ep_square(board) ^ _rest.hash_turn(board)
+    white, black = board.occupied_co[chess.WHITE], board.occupied_co[chess.BLACK]
+    i = 0
+    for bb in (board.pawns, board.knights, board.bishops, board.rooks, board.queens, board.kings):
+        for side in (black, white):
+            left, table = bb & side, _KEYS[i]
+            while left:
+                low = left & -left
+                k ^= table[low.bit_length() - 1]
+                left ^= low
+            i += 1
     return k - (1 << 64) if k >= 1 << 63 else k
 
 
 def plain(s):
-    s = unicodedata.normalize('NFKD', s.lower())
-    return ''.join(c for c in s if not unicodedata.combining(c)).replace('-', ' ').replace("'", '').replace('’', '')
+    s = s.lower()
+    if not s.isascii():
+        s = ''.join(c for c in unicodedata.normalize('NFKD', s) if not unicodedata.combining(c))
+    return s.replace('-', ' ').replace("'", '').replace('’', '')
 
 
 def games(e):
@@ -46,6 +64,19 @@ class Line:
     def __init__(self, uci, san, weight, name, start):
         self.uci, self.san, self.weight, self.name, self.start, self.level = uci, san, weight, name, start, 0
         self.id = ' '.join(uci)
+
+
+def pack(lines):
+    """A finished course as bytes, so that it need not be worked out again."""
+    return zlib.compress(json.dumps([(l.id, ' '.join(l.san), l.weight, l.name, l.start, l.level) for l in lines]).encode(), 3)
+
+
+def unpack(raw):
+    out = []
+    for uci, san, weight, name, start, level in json.loads(zlib.decompress(raw)):
+        out.append(Line(uci.split(), san.split(), weight, name, start))
+        out[-1].level = level
+    return out
 
 
 class Book:

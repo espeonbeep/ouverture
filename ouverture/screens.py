@@ -53,6 +53,7 @@ class LessonScreen(BoardScreen):
         for w in (self.info, self.opening, self.verdict, self.adopt):
             self.side.addWidget(w)
         self.side.addWidget(self.list, 1)
+        self.side.addStretch()
         self.quit = button('Done', self.leave)
         self.side.addLayout(row(self.next, self.quit, self.hint))
         QShortcut(QKeySequence('Space'), self, activated=lambda: self.next.isEnabled() and self.next.isVisible() and self.go())
@@ -289,8 +290,7 @@ class LessonScreen(BoardScreen):
 
     def take_over(self):
         self.app.store.set_override(key(self.board), self.me, self.other)
-        self.app.book.cache.clear()
-        self.app.courses.clear()
+        self.app.forget_courses()
         self.verdict.show_kind('book', 'Done', 'Agreed. From the next lesson on I will ask you for your move here. This lesson still uses the old one.')
         self.adopt.hide()
 
@@ -331,6 +331,8 @@ class LessonScreen(BoardScreen):
                 self.verdict.show_kind(None, 'Opening complete', f'You have learned every line of “{title}”. I am proud of you!')
                 self.verdict.run.setText(f'+{xp} points')
                 self.verdict.run.show()
+                self.show_result(500, head='Opening complete!', text=f'You have learned every line of “{title}”.', accuracy=acc if n else None, note='I am proud of you! I will ask you about it again from time to time.', points=xp,
+                                 buttons=(('Done', self.leave), ('See the course', lambda: self.app.open_course(cid, title, side, root))))
         self.next.setText('Next line' if more else 'Done')
         self.quit.setVisible(bool(more))
         self.next.show()
@@ -499,11 +501,12 @@ class PlayScreen(BoardScreen):
         self.list.jump.connect(self.peek)
         self.hint = button('Hint', self.show_hint)
         self.undo = button('Take back', self.take_back)
-        self.again = button('Restart', self.restart)
+        self.again = button('Restart', self.restart, tip='The same game from the start')
         self.review = button('Review game', self.to_review, 'primary')
         for w in (self.task, self.verdict):
             self.side.addWidget(w)
         self.side.addWidget(self.list, 1)
+        self.side.addStretch()
         self.side.addLayout(row(self.hint, self.undo, self.again))
         self.side.addWidget(self.review, 0, Qt.AlignmentFlag.AlignLeft)
 
@@ -525,6 +528,8 @@ class PlayScreen(BoardScreen):
         self.board = self.origin.copy()
         self.marks, self.losses, self.infos, self.over = {}, {}, {}, False
         self.review.hide()
+        self.close_result()
+        self.again.setText('Restart')
         self.hint.setEnabled(True); self.undo.setEnabled(True)
         goal = {'win': 'Goal: win', 'draw': 'Goal: hold the draw'}.get(self.goal, 'Good luck')
         self.verdict.show_kind(None, goal, '' if self.engine.ok else MISSING)
@@ -650,28 +655,29 @@ class PlayScreen(BoardScreen):
         self.view.free = False
         self.engine.cancel(self)
         acc = rating.accuracy(list(self.losses.values()))
-        extra = []
-        if text:
-            extra.append(text)
-        if acc is not None:
-            extra.append(f'Accuracy {acc} %')
-            c = {}
-            for k in self.marks.values():
-                c[k] = c.get(k, 0) + 1
-            extra.append(', '.join(f'{c[k]}× {KINDS[k][0]}' for k in rating.ORDER if k in c))
-            sums = coach.summary(self.marks, self.losses, self.sans, self.me)
-            if sums and self.detail != 'off':
-                extra.append(sums)
+        mate, draw, xp, remark = self.board.is_checkmate(), head == 'Draw', 0, ''
+        kinds = list(self.marks.values())
+        counts = [(k, kinds.count(k)) for k in rating.ORDER if k in kinds]
         if self.tag and ok:
             self.app.store.endgame_done(self.tag.split('|')[-1], ok)
         if len(self.losses) >= 3 or (self.goal and ok):
             xp = 15 if ok else 5
             self.app.store.add_xp(xp)
-            extra.append(f'+{xp} points')
-        extra.insert(0, 'What a game! I would jump over two pawns for you.' if ok and self.board.is_checkmate() else 'Good work.' if ok else 'Chin up. Every loss teaches you more than a win.')
-        self.verdict.show_kind(None, head, '\n'.join(extra))
-        sound.play('draw' if head == 'Draw' else 'finish' if ok else 'end', 350)
+        if acc is not None and self.detail != 'off':
+            remark = coach.summary(self.marks, self.losses, self.sans, self.me)
+        said = 'What a game! I would jump over two pawns for you.' if ok and mate else 'Good work.' if ok else 'Chin up. Every loss teaches you more than a win.'
+        self.verdict.show_kind(None, head, '\n'.join(x for x in (said, text, remark) if x))
+        sound.play('draw' if draw else 'finish' if ok else 'end', 350)
         self.verdict.avatar.act('win' if ok else 'sad')
+        self.again.setText('Play again')
+        n, whole = sum(self.origin.turn == self.me if i % 2 == 0 else self.origin.turn != self.me for i in range(self.n())), self.origin.root() == chess.Board()
+        by = f'Checkmate in {n} move{"" if n == 1 else "s"}' if mate else text.rstrip('.') if draw else f'{head}. {text}'.rstrip('.')
+        gem = next((i for k in ('brilliant', 'great') for i, m in self.marks.items() if m == k), None)
+        notes = [said, f'Your finest move: {names.san(self.sans[gem])}.' if gem is not None else '', remark]
+        self.show_result(1500 if kinds and list(self.marks.values())[-1] == 'brilliant' else 900, head='You win!' if ok and not draw else 'Draw' if draw else 'Not this time',
+                         text=by + (f'  ·  {self.title.text()}' if self.goal or self.title.text() != 'Game against Stockfish' else ''), mood='win' if ok and (not draw or self.goal) else 'draw' if draw else 'loss',
+                         accuracy=acc, counts=counts, note=' '.join(x for x in notes if x), points=xp,
+                         buttons=((('Review game', self.to_review),) if whole else ()) + (('Play again', self.restart), ('See the board', None)))
         self.hint.setEnabled(False); self.undo.setEnabled(False)
         self.review.setVisible(self.origin.root() == chess.Board())
 

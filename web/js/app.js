@@ -10,10 +10,15 @@ import { Store } from './store.js';
 import { Engine } from './engine.js';
 import { conf } from './board.js';
 import { Lesson, Puzzle, Game, Explorer, Guess, Principle } from './screens.js';
-import { h, toast, mood } from './ui.js';
+import { h, icon, toast, mood } from './ui.js';
 
 const home = document.querySelector('.home'); home.firstChild.innerHTML = LOGO;
-const NAV = [['Dashboard', 'dashboard', pages.dashboard], ['Openings', 'openings', pages.openings], ['Puzzles', 'puzzles', pages.puzzles], ['Principles', 'principles', pages.principles], ['Middlegame', 'middlegame', pages.middlegame], ['Endgame', 'endgame', pages.endgame], ['Play', 'play', pages.playPage], ['Games', 'games', pages.gamesPage], ['Settings', 'options', pages.options]];
+const NAV = [['Dashboard', 'dashboard', pages.dashboard], ['Openings', 'openings', pages.openings], ['Principles', 'principles', pages.principles], ['Puzzles', 'puzzles', pages.puzzles], ['Middlegame', 'middlegame', pages.middlegame], ['Endgame', 'endgame', pages.endgame], ['Play', 'play', pages.playPage], ['Game library', 'games', pages.gamesPage], ['Settings', 'options', pages.options]];
+const HEADS = { openings: 'Learn', puzzles: 'Practise', play: 'Games' };        // headings in the navigation, above these pages
+/** The page a screen belongs to. A game that was started on another page, like an endgame, counts as that page. */
+const homeOf = s => s instanceof Game && PAGES[s.back] && s.back !== 'dashboard' ? s.back : s instanceof Puzzle ? 'puzzles' : s instanceof Game ? 'play' : s instanceof Guess ? 'middlegame' : s instanceof Principle ? 'principles' : 'openings';
+/** An old or small device, which should not have to do more than it must. */
+const weak = () => { const c = navigator.hardwareConcurrency || 8, m = navigator.deviceMemory || 8; return c <= 2 || m <= 2 || c <= 4 && m <= 4; };
 const PAGES = Object.fromEntries(NAV.map(([, k, f]) => [k, f]));
 const root = document.documentElement, main = document.querySelector('main'), nav = document.querySelector('nav');
 
@@ -52,7 +57,7 @@ class App {
     matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => this.apply());
     new MutationObserver(() => this.apply()).observe(root, { attributeFilter: ['data-theme'] });
     home.onclick = e => { e.preventDefault(); if (!nav.hidden) this.go('dashboard'); };
-    nav.append(...NAV.slice(1).map(([t, k]) => h('a', { href: '#' + k, onclick: e => { e.preventDefault(); this.go(k); } }, t)));
+    nav.append(...NAV.slice(1).flatMap(([t, k]) => [HEADS[k] && h('b', null, HEADS[k]), h('a', { href: '#' + k, onclick: e => { e.preventDefault(); this.go(k); } }, icon(k), t)]).filter(Boolean));
     addEventListener('hashchange', () => { if (location.hash !== this.hash) this.route(); });
     addEventListener('keydown', e => {
       if (!this.screen || e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input,textarea,select,dialog') || e.key === ' ' && e.target.closest('button,a')) return;
@@ -73,11 +78,12 @@ class App {
     if (root.dataset.look !== look) root.dataset.look = look;
     root.style.setProperty('--clear', g('clear') / 100); root.style.setProperty('--size', g('boardsize') / 100);
     root.classList.toggle('dk', dark);
-    root.classList.toggle('still', !g('motion'));
+    const light = g('power') === 'low' || g('power') === 'auto' && weak();
+    root.classList.toggle('still', !g('motion')); root.classList.toggle('light', light); this.engine.light = light;
     for (const [k, v] of [['accent', a[dark ? 3 : 1]], ['soft', a[dark ? 4 : 2]], ['band', dark ? a[4] : a[1]], ['sq-l', b[1]], ['sq-d', b[2]], ['mark', b[3]], ['speed', g('speed') + 'ms']]) root.style.setProperty('--' + k, v);
     root.style.fontSize = 100 * g('scale') + '%';
     names.setNotation(g('notation')); sound.setup(g('sound'), g('volume'), g('coachsound'));
-    Object.assign(conf, { url: this.pieceUrl.bind(this), speed: g('speed'), motion: g('motion') && !matchMedia('(prefers-reduced-motion: reduce)').matches, dots: g('dots'), coords: g('coords') });
+    Object.assign(conf, { light, url: this.pieceUrl.bind(this), speed: g('speed'), motion: g('motion') && !matchMedia('(prefers-reduced-motion: reduce)').matches, dots: g('dots'), coords: g('coords') });
   }
   /** Special themes bring their own accent and board; going back restores the learner's choice. */
   theme(t) {
@@ -112,12 +118,16 @@ class App {
   welcome() { nav.hidden = true; this.show(null, 'welcome'); this.mount(pages.welcome(this)); }
   go(k) {
     nav.hidden = false; this.show(null, k); this.page = k;
-    k === 'dashboard' ? home.setAttribute('aria-current', 'page') : home.removeAttribute('aria-current');
-    for (const a of nav.children) { const on = a.hash === '#' + k; on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); if (on) nav.scrollLeft = a.offsetLeft - nav.clientWidth / 2 + a.clientWidth / 2; }
-    for (const a of document.querySelectorAll('#panel a')) a.classList.toggle('on', a.hash === '#' + k);
+    this.mark(k);
     this.mount(PAGES[k](this));
   }
-  swap(screen) { nav.hidden = false; this.show(null, 'board', screen); this.mount(screen.el); }
+  /** Show in the navigation where the learner is. */
+  mark(k) {
+    k === 'dashboard' ? home.setAttribute('aria-current', 'page') : home.removeAttribute('aria-current');
+    for (const a of nav.querySelectorAll('a')) { const on = a.hash === '#' + k; on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); if (on) nav.scrollLeft = a.offsetLeft - nav.clientWidth / 2 + a.clientWidth / 2; }
+    for (const a of document.querySelectorAll('#panel a')) a.classList.toggle('on', a.hash === '#' + k);
+  }
+  swap(screen) { nav.hidden = false; this.show(null, 'board', screen); this.mark(homeOf(screen)); this.mount(screen.el); }
   back(to) {
     if (to instanceof Object) { this.swap(to); to.resume(); }
     else if (to === 'course' && this.last) this.openCourse(this.last);
@@ -149,7 +159,7 @@ class App {
       return fit.length ? fit.reduce((a, c) => v(c) > v(a) ? c : a) : all.reduce((a, c) => c.level < a.level ? c : a);
     });
   }
-  openCourse(c) { this.last = c; nav.hidden = false; this.show(null, 'c-' + c.id); this.page = 'course'; home.removeAttribute('aria-current'); for (const a of nav.children) a.hash === '#openings' ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); this.mount(pages.course(this, c)); }
+  openCourse(c) { this.last = c; nav.hidden = false; this.show(null, 'c-' + c.id); this.page = 'course'; this.mark('openings'); this.mount(pages.course(this, c)); }
   nextLesson(c) { const l = this.nextLine(c); l ? this.lesson(c, l, 'dashboard') : this.openCourse(c); }
   lesson(c, line, back) { this.last = c; this.store.startCourse(c.id, c.title, c.side, this.rootOf(c)); this.swap(Lesson.forLine(this, c, c.title, c.side, line, back)); }
   openLine(ucis, side) {

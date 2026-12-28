@@ -1,6 +1,6 @@
 // Progress and settings. Kept in this browser and, if the page around it offers one, also in the reader's private storage.
 const DEFAULTS = { goal: 40, theme: 'system', accent: 'ink', board: 'slate', pieces: 'cburnett', scale: 1, notation: 'en', think: .4, level: 1200, puzzle_rating: 1200,
-  coach: 'full', speed: 190, motion: true, sound: 'wood', coachsound: true, volume: 60, evalbar: true, coords: true, dots: true, group_by: 0, clear: 80, boardsize: 100, principles: [], news: '', only_mine: false, lichess: '', chesscom: '' };
+  coach: 'full', speed: 190, motion: true, power: 'auto', sound: 'wood', coachsound: true, volume: 60, evalbar: true, coords: true, dots: true, group_by: 0, clear: 80, boardsize: 100, principles: [], only_mine: false, lichess: '', chesscom: '' };
 const PARTS = ['kv', 'days', 'started', 'drops', 'lessons', 'cards', 'override', 'puzzles', 'endgames', 'own', 'mygames'];
 const PREFIX = 'ouverture.', OLD = 'tabiya.';     // OLD: the prefix before the new name
 export const day = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;

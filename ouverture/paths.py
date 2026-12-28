@@ -49,3 +49,33 @@ def start(args, env=None):
         os.execve(sys.executable, [sys.executable, *args], env or dict(os.environ))
     import subprocess
     return subprocess.Popen([sys.executable, *args], env=env, close_fds=True).pid
+
+
+def memory():
+    """Main memory in GB, or None."""
+    try:
+        if WINDOWS:
+            import ctypes
+
+            class Status(ctypes.Structure):
+                _fields_ = [('size', ctypes.c_ulong), ('load', ctypes.c_ulong)] + [(n, ctypes.c_ulonglong) for n in ('total', 'free', 'a', 'b', 'c', 'd', 'e')]
+            s = Status()
+            s.size = ctypes.sizeof(s)
+            ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(s))
+            return s.total / 2 ** 30 or None
+        return os.sysconf('SC_PAGE_SIZE') * os.sysconf('SC_PHYS_PAGES') / 2 ** 30
+    except (OSError, ValueError, AttributeError):
+        return None
+
+
+def cores():
+    """Processors this program may use."""
+    try:
+        return len(os.sched_getaffinity(0))
+    except AttributeError:
+        return os.cpu_count() or 2
+
+
+def weak():
+    """An old or small computer, which should not have to do more than it must."""
+    return cores() <= 2 or (memory() or 8) < 3.6

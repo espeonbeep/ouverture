@@ -326,13 +326,16 @@ class Board(QWidget):
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         x0, y0, s = self.geo()
         light, dark, mark = QColor(T['sq_l']), QColor(T['sq_d']), QColor(T['mark'])
-        for sq in chess.SQUARES:
-            r = self.rect_of(sq)
-            lt = (chess.square_file(sq) + chess.square_rank(sq)) % 2
-            p.fillRect(r, light if lt else dark)
-            if (self.last and sq in (self.last.from_square, self.last.to_square)) or sq == self.sel:
-                m = QColor(mark); m.setAlpha(130 if sq != self.sel else 180)
-                p.fillRect(r, m)
+        for lt, c in ((1, light), (0, dark)):       # the empty board in few strokes
+            if lt:
+                p.fillRect(QRectF(x0, y0, 8 * s, 8 * s), c)
+            else:
+                p.setPen(Qt.PenStyle.NoPen); p.setBrush(c); p.setRenderHint(QPainter.RenderHint.Antialiasing, False)
+                p.drawRects([QRectF(x0 + (2 * i + 1 - j % 2) * s, y0 + j * s, s, s) for j in range(8) for i in range(4)])
+                p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        for sq in {self.sel, *((self.last.from_square, self.last.to_square) if self.last else ())} - {None}:
+            m = QColor(mark); m.setAlpha(130 if sq != self.sel else 180)
+            p.fillRect(self.rect_of(sq), m)
         if self.board.is_check():
             c = QColor(T['bad']); c.setAlpha(140)
             p.fillRect(self.rect_of(self.board.king(self.board.turn)), c)

@@ -61,15 +61,16 @@ export const praise = () => PRAISE[Math.max(0, Math.min(PRAISE.length, mood.stre
 
 const TIMES = { nod: 750, angry: 900, proud: 1300, think: 1800, win: 1700, sad: 2000, hello: 900, poke: 600 }, MOODS = ['Friendly', 'Sceptical', 'Annoyed', 'Angry', 'Furious', 'On fire', 'Proud'];
 /** The coach's body: a chess knight in parts (faces.js). How they move is in app.css; the app has the same movements in ouverture/horse.py. */
-class Horse {
+let horses = 0;      // the gradients of each drawing need names of their own
+export class Horse {
   constructor() {
     this.el = h('span', { class: 'face', onclick: () => this.act('poke') }); this.wear(mood.face); this.act('hello');
   }
   wear(m) {
     if (m === this.mood) return;
     this.mood = m; this.el.title = MOODS[m];
-    const f = FACES[m], g = (k, inner = f[k] || '') => `<g class="h-${k}">${inner}</g>`;
-    this.el.innerHTML = `<svg viewBox="0 -8 126 130" aria-hidden="true"><g class="h-all m${m}">${g('fire')}${g('mane')}${g('body')}<g class="h-skull">${g('ear')}${g('jaw')}${g('head')}${g('pupil')}${m === 6 ? '' : g('lid')}${g('brow')}</g>${g('air')}</g></svg>`;
+    const id = this.id ??= ++horses, f = Object.fromEntries(Object.entries(FACES[m]).map(([k, v]) => [k, v.replace(/(id="|url\(#)gr(\w)/g, `$1g${id}$2`).replaceAll('stop-color="#26507f"', 'style="stop-color:var(--accent)"')])), g = (k, inner = f[k] || '') => `<g class="h-${k}">${inner}</g>`;
+    this.el.innerHTML = `<svg viewBox="0 -8 126 130" aria-hidden="true">${f.defs}<g class="h-all m${m}">${g('fire')}${g('mane')}${g('body')}<g class="h-skull">${g('ear')}${g('jaw')}${g('head')}${g('pupil')}${m === 6 ? '' : g('lid')}${g('brow')}</g>${g('air')}</g></svg>`;
   }
   act(name) {
     if (name === 'win') this.wear(6);
@@ -95,11 +96,13 @@ export class Coach {
   constructor(app) {
     this.app = app;
     this.run = h('span', { class: 'run', hidden: true });
-    this.head = h('h3'); this.body = h('div', { class: 'talk' }); this.answers = h('div', { class: 'asks' }); this.bubble = h('div', { class: 'bubble', 'aria-live': 'polite' }, this.run, this.head, this.body, this.answers);
+    this.head = h('h3'); this.body = h('div', { class: 'talk' }); this.answers = h('div', { class: 'asks' }); this.bubble = h('div', { class: 'bubble', 'aria-live': 'polite' }, this.run, this.head, this.body);
     this.horse = new Horse(); this.asks = [];
-    this.el = h('div', { class: 'coach' }, this.horse.el, this.bubble);
+    this.el = h('div', { class: 'coach' }, h('div', { class: 'says' }, this.horse.el, this.bubble), this.answers);
   }
-  title(kind, text) { this.head.replaceChildren(...(kind ? [badge(kind)] : []), text); this.head.hidden = !text; }
+  title(kind, text) {
+    this.bubble.classList.toggle('rated', !!kind); this.bubble.style.setProperty('--kind', kind ? KINDS[kind][2] : '');
+    this.head.replaceChildren(...(kind ? [badge(kind)] : []), text); this.head.hidden = !text; }
   say(kind, title, text = '') { this.lesson(kind, title, text ? [['', text, null]] : []); }
   /** The learner's side of the conversation: [[question, answer, principle key]] */
   offer(asks) { this.asks = asks; this.answers.replaceChildren(...asks.map(a => button(a[0], () => this.reply(a), 'ask'))); }
@@ -147,4 +150,36 @@ export class Moves {
     const on = this.el.querySelector('.on');
     if (on) this.el.scrollTop = Math.max(0, on.offsetTop - this.el.clientHeight / 2);
   }
+}
+
+const ICONS = {"dashboard": "M4 11 12 4l8 7v9h-5v-6H9v6H4z",
+  "openings": "M12 6C9 4 6 4 3 5v13c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v13",
+  "principles": "M9 18h6M10 21h4M8.5 15C6 13 5.5 11 5.5 9.500a6.5 6.5 0 0 1 13 0C18.5 11 18 13 15.5 15z",
+  "puzzles": "M4 8h4.500a2.5 2.5 0 1 1 5 0H18v4.500a2.5 2.5 0 1 1 0 5V20H4z",
+  "middlegame": "M5 5l10 10M19 5 9 15M4.5 14.500l5 5M19.5 14.500l-5 5M6 18l-2 2M18 18l2 2",
+  "endgame": "M12 3v5M9.5 5.500h5M8 20h8M9 20l-1-4C5 14 4.5 9.5 8 9c2-.3 3.5 1 4 2.500C12.5 10 14 8.7 16 9c3.5.5 3 5 0 7l-1 4",
+  "play": "M7 4.500v15L19.5 12z",
+  "games": "M4 5h16v14H4zM4 9.700h16M4 14.300h16M9 5v14",
+  "options": "M4 7h9M17 7h3M4 17h3M11 17h9M15 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM9 15a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"};
+/** Line drawing for the navigation. */
+export const icon = k => { const i = h('i', { class: 'ico', 'aria-hidden': true }); i.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${ICONS[k]}"/></svg>`; return i; };
+
+/** The closing screen: the coach, what was reached and what comes next.
+    o: {head, text, mood: win, draw or loss, accuracy, counts: [[kind, number]], note, points, buttons: [[text, function]]} */
+export function result(o, { motion = true, light = false } = {}) {
+  const horse = new Horse(), box = h('div', { class: 'box' }), d = h('dialog', { class: 'result ' + o.mood, 'aria-label': o.head, onclose: () => d.remove(), onclick: e => { if (e.target === d) d.close(); } }, box);
+  horse.wear({ win: 6, draw: 0, loss: 1 }[o.mood]);
+  const col = o.accuracy >= 75 ? 'var(--good)' : o.accuracy >= 50 ? '#d9a531' : '#c8553d', ring = h('div', { class: 'ringed', role: 'img', 'aria-label': `Accuracy ${o.accuracy} %` });
+  ring.innerHTML = `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" stroke="var(--line)"/><circle class="part" cx="50" cy="50" r="42" stroke="${col}" pathLength="100" stroke-dasharray="${o.accuracy} 100" transform="rotate(-90 50 50)"/></svg><b>${Math.round(o.accuracy)} %</b><span>accuracy</span>`;
+  box.append(...[horse.el, h('h2', null, o.head), o.text && h('p', { class: 'muted' }, o.text),
+    (o.accuracy != null || o.counts?.length) && h('div', { class: 'score' }, o.accuracy != null && ring, o.counts?.length > 0 && h('ul', { class: o.counts.length > 5 ? 'two' : '' }, o.counts.map(([k, n]) => h('li', null, badge(k), h('b', null, String(n)), h('span', { class: 'muted' }, KINDS[k][0]))))),
+    o.note && h('p', null, o.note), o.points > 0 && h('span', { class: 'run' }, `+${o.points} points`),
+    h('div', { class: 'row' }, o.buttons.map(([t, fn], i) => button(t, () => { d.close(); fn?.(); }, i ? '' : 'primary')))].filter(Boolean));
+  if (o.mood === 'win' && motion) {       // confetti from both lower corners
+    const rnd = (a, b) => a + Math.random() * (b - a), colours = ['#e0a92e', '#4f9a94', '#c8553d', '#5b7fc7', '#8c6bb1', '#7fa650'];
+    const party = h('div', { class: 'party', 'aria-hidden': true }, [...Array(light ? 18 : 70).keys()].map(i => h('i', { style: `--x:${(i % 2 ? -1 : 1) * rnd(12, 62)}vw;--y:${-rnd(45, 95)}vh;--r:${rnd(300, 1200)}deg;--c:${colours[i % 6]};--t:${rnd(0, .45)}s;--s:${rnd(6, 11)}px;${i % 2 ? 'right' : 'left'}:0` })));
+    d.append(party); setTimeout(() => party.remove(), 3600);
+  }
+  document.body.append(d); d.showModal(); box.querySelector('.primary').focus(); horse.act({ win: 'win', draw: 'nod', loss: 'sad' }[o.mood]);
+  return d;
 }

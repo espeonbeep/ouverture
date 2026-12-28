@@ -270,10 +270,13 @@ QLabel[role="h3"] { font-size: 14px; font-weight: 600; }
 QLabel[role="muted"] { color: %(muted)s; }
 QLabel[role="good"] { color: %(good)s; font-weight: 600; }
 QLabel[role="bad"] { color: %(bad)s; font-weight: 600; }
-#bubble QLabel[role="run"] { background: #f2c14e; color: #2b2008; border-radius: 9px; padding: 2px 9px; font-size: 12px; font-weight: 600; }
+QLabel[role="run"] { background: #f2c14e; color: #2b2008; border-radius: 9px; padding: 2px 9px; font-size: 12px; font-weight: 600; }
 QLabel[role="num"] { font-size: 25px; font-weight: 600; }
 #nav { background: %(surface)s; border-right: 1px solid %(line)s; }
 #nav QLabel { background: transparent; }
+#nav QLabel[role="group"] { color: %(muted)s; font-size: 12px; font-weight: 600; padding: 12px 18px 4px 20px; }
+#sheet { background: transparent; border: none; }
+QLabel[role="win"] { font-size: 30px; font-weight: 700; }
 #nav QPushButton { text-align: left; padding: 9px 18px; border: none; border-left: 3px solid transparent; border-radius: 0; background: transparent; font-weight: 400; }
 #nav QPushButton:hover { background: %(hover)s; }
 #nav QPushButton:focus { background: %(hover)s; }
@@ -292,8 +295,8 @@ QPushButton[role="tab"]:checked { color: %(ink)s; font-weight: 600; }
 QPushButton[role="tab"]:focus { color: %(accent)s; }
 QPushButton[role="step"] { padding: 0; min-width: 28px; max-width: 28px; min-height: 26px; max-height: 26px; font-size: 16px; }
 QPushButton[role="chip"] { padding: 5px 13px; font-weight: 400; }
-#bubble QPushButton[role="ask"] { background: transparent; color: %(accent)s; border: 1px solid %(accent)s; border-radius: 13px; padding: 4px 11px; font-weight: 500; }
-#bubble QPushButton[role="ask"]:hover, #bubble QPushButton[role="ask"]:focus { background: %(accent)s; color: %(on)s; }
+#said QPushButton[role="ask"] { background: transparent; color: %(accent)s; border: 1px solid %(accent)s; border-radius: 13px; padding: 4px 11px; font-weight: 500; }
+#said QPushButton[role="ask"]:hover, #said QPushButton[role="ask"]:focus { background: %(accent)s; color: %(on)s; }
 QPushButton[role="chip"]:checked { background: %(fill)s; color: %(on)s; border-color: %(edge)s; font-weight: 600; }
 QPushButton[role="link"] { border: none; background: transparent; color: %(accent)s; padding: 2px 0; text-align: left; }
 QPushButton[role="link"]:hover, QPushButton[role="link"]:focus { text-decoration: underline; }

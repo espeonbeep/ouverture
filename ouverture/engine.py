@@ -89,8 +89,10 @@ class Engine(QThread):
     done = pyqtSignal(int, object)
     failed = pyqtSignal(str)
 
-    def __init__(self, path, parent=None):
+    def __init__(self, path, parent=None, light=False):
+        """light: one thread and little memory, for weak computers"""
         super().__init__(parent)
+        self.light = light
         self.path, self.jobs, self.calls, self.n = path, queue.Queue(), {}, 0
         self.done.connect(self._deliver)
 
@@ -129,8 +131,13 @@ class Engine(QThread):
 
     def run(self):
         try:
-            eng = chess.engine.SimpleEngine.popen_uci(self.path, timeout=20, **({'creationflags': 0x08000000} if paths.WINDOWS else {}))      # no console window
-            eng.configure({'Threads': max(1, min(4, (os.cpu_count() or 2) - 1)), 'Hash': 128})
+            eng = chess.engine.SimpleEngine.popen_uci(self.path, timeout=20, **({'creationflags': 0x08000000 | 0x00004000} if paths.WINDOWS else {}))      # no console window, below normal priority
+            if not paths.WINDOWS:       # the interface goes first when the processor is busy
+                try:
+                    os.setpriority(os.PRIO_PROCESS, eng.transport.get_pid(), 5)
+                except (OSError, AttributeError):
+                    pass
+            eng.configure({'Threads': 1 if self.light else max(1, min(4, paths.cores() - 1)), 'Hash': 16 if self.light else 128 if (paths.memory() or 8) >= 6 else 64})
         except Exception as e:
             self.failed.emit(str(e))
             return
