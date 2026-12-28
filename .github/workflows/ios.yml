@@ -1,0 +1,59 @@
+# Builds the iPhone and iPad app, tries it in the simulator and puts it on the branch "ios".
+name: iOS
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['ios/**', 'web/**', '.github/workflows/ios.yml']
+permissions: { contents: write }
+concurrency: { group: ios, cancel-in-progress: true }
+jobs:
+  app:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Project
+        working-directory: ios
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"; brew install xcodegen; xcodegen
+          echo "ver=$(sed "s/.*'\(.*\)'.*/\1/" ../ouverture/version.py)" >> "$GITHUB_ENV"; echo "out=$RUNNER_TEMP/out" >> "$GITHUB_ENV"
+      - name: App for the phone
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild -project Ouverture.xcodeproj -scheme Ouverture -configuration Release -sdk iphoneos -destination generic/platform=iOS -derivedDataPath build \
+            MARKETING_VERSION="$ver" CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" CODE_SIGNING_ALLOWED=NO build 2>&1 | tee build.log | grep -E "error|warning: |BUILD" | tail -20 | tee "$out/build.txt"
+          mkdir Payload; cp -R build/Build/Products/Release-iphoneos/Ouverture.app Payload/; zip -qry -9 "$out/Ouverture.ipa" Payload
+      - name: Try it in the simulator
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild -project Ouverture.xcodeproj -scheme Ouverture -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO build 2>&1 | grep -E "error|BUILD" | tail -20 | tee -a "$out/build.txt"
+          id=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print([d["udid"] for r, l in json.load(sys.stdin)["devices"].items() if "iOS" in r for d in l if "iPhone" in d["name"]][-1])')
+          xcrun simctl bootstatus "$id" -b > /dev/null; xcrun simctl install "$id" build/Build/Products/Debug-iphonesimulator/Ouverture.app
+          (xcrun simctl launch --console-pty "$id" io.github.espeonbeep.ouverture -selftest > test.log 2>&1 &)
+          for i in $(seq 45); do grep -q SELFTEST test.log && break; sleep 2; done
+          { xcrun simctl list devices | grep "$id"; grep SELFTEST test.log || tail -30 test.log; } | tee "$out/test.txt"
+          xcrun simctl io "$id" screenshot "$out/screen.png"
+          grep "SELFTEST page true" test.log | grep "book [1-9]" | grep "storage 1" | grep -q "wasm a1a8"
+      - name: Put it on the branch
+        if: always()
+        run: |
+          cd "$out"; ls -l
+          [ "${{ job.status }}" = success ] || rm -f Ouverture.ipa
+          python3 - <<'P'
+          import json, os
+          raw = f"https://raw.githubusercontent.com/{os.environ['GITHUB_REPOSITORY']}/"
+          if os.path.exists('Ouverture.ipa'):
+              one = {'version': os.environ['ver'], 'buildVersion': os.environ['GITHUB_RUN_NUMBER'], 'date': os.popen('date -u +%Y-%m-%dT%H:%M:%SZ').read().strip(), 'localizedDescription': 'The newest Ouverture.',
+                     'downloadURL': raw + 'ios/Ouverture.ipa', 'size': os.path.getsize('Ouverture.ipa'), 'minOSVersion': '15.4'}
+              app = {'name': 'Ouverture', 'bundleIdentifier': 'io.github.espeonbeep.ouverture', 'developerName': 'espeonbeep', 'subtitle': 'Learn chess openings one move at a time',
+                     'localizedDescription': 'Openings, puzzles, endgames and Stockfish, with a coach. Works offline.', 'iconURL': raw + 'main/ios/Ouverture/Assets.xcassets/AppIcon.appiconset/icon.png', 'tintColor': '26507f', 'versions': [one],
+                     'appPermissions': {'entitlements': [], 'privacy': {}}}
+              json.dump({'name': 'Ouverture', 'identifier': 'io.github.espeonbeep.ouverture.source', 'apps': [app], 'news': []}, open('altstore.json', 'w'), indent=1)
+          P
+          git init -qb ios; git add -A
+          git -c user.name=espeonbeep -c user.email=323300016+espeonbeep@users.noreply.github.com commit -qm "Ouverture $ver for iOS (${{ job.status }})"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git" ios
