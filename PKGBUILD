@@ -1,6 +1,6 @@
 # Install or update:  makepkg -si
 pkgname=ouverture
-pkgver=1.7
+pkgver=1.8
 pkgrel=1
 epoch=1
 pkgdesc='Chess trainer for openings, middlegame and endgame, with a coach'
@@ -14,7 +14,7 @@ optdepends=('stockfish: move ratings, the coach and games against the engine (AU
             'qt6-multimedia: play sounds through Qt'
             'qt6-wayland: Wayland')
 source=("https://raw.githubusercontent.com/espeonbeep/ouverture/dist/ouverture-$pkgver.tar.xz")
-sha256sums=('61f60d27246d0ff6fb86d4c77749883e9ba4720289b2638dbc2d4fa6f55889ba')
+sha256sums=('f763f45e28a42cbba40bc3f227cfdaa0d9d6525d1f4f91d906a38843dc3a789e')
 
 package() {
   install -d "$pkgdir/usr/share/ouverture"
