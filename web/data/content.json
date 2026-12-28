@@ -1960,6 +1960,82 @@
    ]
   },
   {
+   "id": "alien",
+   "level": 1000,
+   "group": "White: 1.e4",
+   "title": "Caro-Kann: Alien Gambit",
+   "side": "w",
+   "line": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nf6 Ng5 h6 Nxf7",
+   "idea": "Volen Dyulgerov, known online as Witty Alien, made it famous. After 5…h6 the knight takes on f7 and drags the king into the open.",
+   "plans": [
+    "6.Nxf7 Kxf7 7.Nf3 and the king has no shelter",
+    "Bc4+ and Ne5+ against the bare king",
+    "Qe2, O-O-O and all pieces into the attack",
+    "Without 5…h6 play a normal game: Bd3, N1f3 and O-O"
+   ],
+   "watch": "It is a gamble. White has only a pawn for the knight, and with exact play Black is clearly better. It works best in fast games.",
+   "books": [],
+   "videos": [
+    [
+     "Learn the Alien Gambit in 15 Minutes (Remote Chess Academy)",
+     "https://www.youtube.com/watch?v=kPjJUoVahfs"
+    ],
+    [
+     "Alien Gambit: Traps, Ideas, Refutation (Hanging Pawns)",
+     "https://www.youtube.com/watch?v=JaSEq5Mq2lk"
+    ]
+   ],
+   "via": [
+    "Kxf7 Nf3 c5 Bc4+ e6 Qe2",
+    "Kxf7 Nf3 e6 Ne5+ Kg8 Ng6",
+    "Kxf7 Nf3 Bf5 Ne5+ Kg8 Bc4+",
+    "Kxf7 Nf3 Bg4 Ne5+ Ke8 Nxg4",
+    "Kxf7 Nf3 g6 Bc4+ Kg7 O-O",
+    "Kxf7 Nf3 Nbd7 Bc4+ e6 Qe2",
+    "Kxf7 Nf3 Kg8 Bc4+ Nd5 Bd3",
+    "Kxf7 Nf3 Be6 Bd3",
+    "Qa5+ Bd2"
+   ]
+  },
+  {
+   "id": "martian",
+   "level": 1200,
+   "group": "White: 1.e4",
+   "title": "Caro-Kann: Martian Gambit",
+   "side": "w",
+   "line": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng5 Bg6 N1f3 h6 Ne6",
+   "idea": "The sister of the Alien Gambit, also from Witty Alien and used when Black plays 4…Bf5. After 6…h6 the knight jumps to e6 and blocks the whole black position.",
+   "plans": [
+    "7.Ne6 fxe6 8.Ne5 against the bishop on g6",
+    "Nxg6 or Qh5+ when the light squares give way",
+    "Bc4, Qe2 and O-O with pressure on e6",
+    "Without 6…h6 play a normal game: Bd3 and O-O"
+   ],
+   "watch": "Black is better if they know 8…Bh7 or 8…Bf5. Keep developing with threats, White has only positional pressure for the knight.",
+   "books": [],
+   "videos": [
+    [
+     "Can GM Fabiano Caruana survive the Martian Gambit? (Witty Alien)",
+     "https://www.youtube.com/watch?v=zR-a79Mclbw"
+    ],
+    [
+     "The Martian Gambit against the Caro-Kann (Izaan Chess)",
+     "https://www.youtube.com/watch?v=LMr5cIVKWU8"
+    ]
+   ],
+   "via": [
+    "fxe6 Ne5 Bf7 Bc4 Nf6 Qe2",
+    "fxe6 Ne5 Bh7 Bd3 Nf6",
+    "fxe6 Ne5 Bf5 g4 Bh7 Bc4",
+    "fxe6 Ne5 Qd6 Nxg6",
+    "fxe6 Ne5 Nf6 Nxg6",
+    "fxe6 Ne5 Qxd4 Nxg6",
+    "Qd6 Nxf8",
+    "Qc8 Nxf8",
+    "Qb6 Ne5"
+   ]
+  },
+  {
    "id": "hillbilly",
    "level": 700,
    "group": "White: 1.e4",
@@ -6299,6 +6375,8 @@
   "wingfr",
   "ortho",
   "duhm",
+  "alien",
+  "martian",
   "hillbilly",
   "tennison",
   "traxler",
@@ -6581,7 +6659,9 @@
     "vcaro",
     "fantasy",
     "hillbilly",
-    "panov"
+    "panov",
+    "alien",
+    "martian"
    ]
   },
   {
@@ -8656,6 +8736,8 @@
   "vcaro": 34,
   "fantasy": 39,
   "panov": 39,
+  "alien": 11,
+  "martian": 9,
   "hillbilly": 4,
   "vscandi": 55,
   "tennison": 22,
@@ -8711,7 +8793,7 @@
   "french": 188,
   "maccut": 13,
   "rubinfr": 24,
-  "caro": 222,
+  "caro": 223,
   "tartcaro": 32,
   "bronlars": 12,
   "scandi": 70,
@@ -8813,6 +8895,6 @@
   "elo_games": 554875,
   "games_scanned": 262633
  },
- "positions": 107233,
+ "positions": 107385,
  "variations": 12323
 }

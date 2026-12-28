@@ -1312,6 +1312,19 @@ c('mieses', 900, FL, 'Mieses Opening (1.d3)', 'w', 'd3',
   ['e4 and g3 with a King’s Indian Attack', 'c4 with an English', 'Nf3, Bg2 and O-O'],
   'You give Black the center. Strike at it with e4 or c4 in time.', [],
   [v('Learn to Play the Mieses Opening! (The Chess Giant)', 'bE3zO5hIrMM'), v('Mieses Opening Explained (ChessDoctrine)', 'DzwCSA2dqcs')], via=['d5 Nf3', 'e5 Nf3 Nc6 g3', 'Nf6 Nf3'], after='saragossa')
+c('alien', 1000, E4, 'Caro-Kann: Alien Gambit', 'w', 'e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nf6 Ng5 h6 Nxf7',
+  'Volen Dyulgerov, known online as Witty Alien, made it famous. After 5…h6 the knight takes on f7 and drags the king into the open.',
+  ['6.Nxf7 Kxf7 7.Nf3 and the king has no shelter', 'Bc4+ and Ne5+ against the bare king', 'Qe2, O-O-O and all pieces into the attack', 'Without 5…h6 play a normal game: Bd3, N1f3 and O-O'],
+  'It is a gamble. White has only a pawn for the knight, and with exact play Black is clearly better. It works best in fast games.', [],
+  [v('Learn the Alien Gambit in 15 Minutes (Remote Chess Academy)', 'kPjJUoVahfs'), v('Alien Gambit: Traps, Ideas, Refutation (Hanging Pawns)', 'JaSEq5Mq2lk')],
+  via=['Kxf7 Nf3 c5 Bc4+ e6 Qe2', 'Kxf7 Nf3 e6 Ne5+ Kg8 Ng6', 'Kxf7 Nf3 Bf5 Ne5+ Kg8 Bc4+', 'Kxf7 Nf3 Bg4 Ne5+ Ke8 Nxg4', 'Kxf7 Nf3 g6 Bc4+ Kg7 O-O',
+       'Kxf7 Nf3 Nbd7 Bc4+ e6 Qe2', 'Kxf7 Nf3 Kg8 Bc4+ Nd5 Bd3', 'Kxf7 Nf3 Be6 Bd3', 'Qa5+ Bd2'], after='panov')
+c('martian', 1200, E4, 'Caro-Kann: Martian Gambit', 'w', 'e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng5 Bg6 N1f3 h6 Ne6',
+  'The sister of the Alien Gambit, also from Witty Alien and used when Black plays 4…Bf5. After 6…h6 the knight jumps to e6 and blocks the whole black position.',
+  ['7.Ne6 fxe6 8.Ne5 against the bishop on g6', 'Nxg6 or Qh5+ when the light squares give way', 'Bc4, Qe2 and O-O with pressure on e6', 'Without 6…h6 play a normal game: Bd3 and O-O'],
+  'Black is better if they know 8…Bh7 or 8…Bf5. Keep developing with threats, White has only positional pressure for the knight.', [],
+  [v('Can GM Fabiano Caruana survive the Martian Gambit? (Witty Alien)', 'zR-a79Mclbw'), v('The Martian Gambit against the Caro-Kann (Izaan Chess)', 'LMr5cIVKWU8')],
+  via=['fxe6 Ne5 Bf7 Bc4 Nf6 Qe2', 'fxe6 Ne5 Bh7 Bd3 Nf6', 'fxe6 Ne5 Bf5 g4 Bh7 Bc4', 'fxe6 Ne5 Qd6 Nxg6', 'fxe6 Ne5 Nf6 Nxg6', 'fxe6 Ne5 Qxd4 Nxg6', 'Qd6 Nxf8', 'Qc8 Nxf8', 'Qb6 Ne5'], after='alien')
 
 HISTORICAL = set('moller steinitzg hanstein alapinop portop lopezop vdamiano vgreco chigfr cunning steinruy birdruy cozio cordel hungar scotchst rub4 lowen sicpin nimzsic '
                  'owen stgeorge oldbenoni cambridge laskerd anderssen kruijs saragossa evans muzio kiese allgaier kbg bishop boden urusov centre danish ponziani philidor philctr calabrese '
@@ -1360,7 +1373,7 @@ AGAINST = [dict(id=i, name=n, side=s, lines=l.split(' | '), courses=c.split()) f
     ('najdorf', 'Sicilian: Najdorf', 'w', 'e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6', 'opensic'),
     ('dragon', 'Sicilian: Dragon', 'w', 'e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6', 'opensic'),
     ('french', 'French Defense', 'w', 'e4 e6', 'vfrench milner wingfr ortho duhm kia chigfr chatard'),
-    ('caro', 'Caro-Kann Defense', 'w', 'e4 c6', 'vcaro fantasy hillbilly panov'),
+    ('caro', 'Caro-Kann Defense', 'w', 'e4 c6', 'vcaro fantasy hillbilly panov alien martian'),
     ('scandi', 'Scandinavian Defense', 'w', 'e4 d5', 'vscandi tennison'),
     ('alekhine', 'Alekhine Defense', 'w', 'e4 Nf6', 'valekhine alek4'),
     ('pirc', 'Pirc Defense', 'w', 'e4 d6', 'vpirc'),
