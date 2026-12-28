@@ -5,7 +5,7 @@
 # and the Stockfish project. Ouverture itself goes to ~/.local and keeps itself up to date.
 # Remove it again with:  curl -fsSL https://raw.githubusercontent.com/espeonbeep/ouverture/dist/install-linux.sh | bash -s remove
 set -euo pipefail
-url=https://raw.githubusercontent.com/espeonbeep/ouverture/dist/ ver=1.9 sum=2e83c4b3fd9db23214755f320a0e3bbba42c779b136dd7f4d4144fcfc47e18e6
+url=https://raw.githubusercontent.com/espeonbeep/ouverture/dist/ ver=1.10 sum=8a51349a8d6f66d94400943d84bf50198cb19c0786dba9507ea0ab2391e02f42
 say() { echo "Ouverture: $*"; }
 die() { echo "Ouverture: $*" >&2; exit 1; }
 have() { command -v "$1" >/dev/null 2>&1; }
