@@ -100,7 +100,7 @@ export function principle(b, m, good = true) {
   if (targets(a, to, me).length >= 2 && see(a, to, !me) === 0) return ['fork', 'One move, two targets. The opponent can only save one of them.'];
   if (pt >= BISHOP && pt <= QUEEN && a.attacks(to).some(s => a.foe(s, me) && a.type(s) !== PAWN && a.type(s) !== KING && pins(a, to, s))
     && !b.attacks(m.from).some(s => b.foe(s, me) && pins(b, m.from, s))) return ['pin', 'A pinned piece cannot move freely, so it is a good target for a second attacker.'];
-  if (opening && rest.includes(m.from)) return ['develop', rest.length > 1 ? 'A new piece joins the game.' : 'The last minor piece is out. Development is complete.'];
+  if (opening && rest.includes(m.from)) return ['develop', rest.length > 1 ? 'One more piece has joined the party.' : 'And that was the last one, all your knights and bishops are out.'];
   if (opening && pt === PAWN && CENTER.includes(to)) return ['center', 'Whoever holds the center has more room for the pieces.'];
   if (pt === PAWN && passed(a, to, me) && end) return ['passed', 'The closer it gets to promotion, the more pieces it ties down.'];
   const mid = s => Math.min(...CENTER.map(c => dist(s, c)));
@@ -178,10 +178,10 @@ export function plan(b, me) {
 }
 
 const PRAISE = {
-  brilliant: 'What a move! You gave up material and the position justifies it.', great: 'Well found. This was the only move that keeps your position together.',
-  best: 'That is the engine’s first choice.', excellent: 'Very good. Practically as strong as the best move.', good: 'A decent move. There was something slightly better.',
-  book: 'A known book move.', forced: 'The only legal move.', inaccuracy: 'Not quite. This gives the opponent a little more than necessary.',
-  miss: 'You had a big chance here and let it go.', mistake: 'This gives away part of your position.', blunder: 'That one hurts.',
+  brilliant: 'Wow, what a move! You gave up material, and it works.', great: 'Well spotted! Nothing else would have held your position together.',
+  best: 'Exactly what I would have played.', excellent: 'Very good, it hardly gets stronger than that.', good: 'Solid. There was something a bit better, though.',
+  book: 'Straight from the book.', forced: 'Well, there was nothing else to play.', inaccuracy: 'Not quite, that is a little too generous to your opponent.',
+  miss: 'Oh, you had a big chance here and let it slip.', mistake: 'That makes your life a lot harder.', blunder: 'Ouch, that one hurts.',
 };
 export const BAD = ['inaccuracy', 'miss', 'mistake', 'blunder'];
 
@@ -222,20 +222,39 @@ export function lesson(b, m, kind = null, pre = null, post = null, detail = 'ful
 
 // ---------------------------------------------------------------- the horse speaks
 
-const VERBS = new RegExp('\\b(tucks|brings|recaptures|takes|promotes|forks|gives|puts|develops|controls|claims|attacks|hits|opens|advances|reaches|uses|threatens|pins|protects|steps|gains|activates|moves|repositions)\\b', 'g');
+const VERBS = new RegExp('\\b(tucks|brings|recaptures|takes|promotes|forks|gives|puts|develops|controls|claims|attacks|hits|opens|advances|reaches|uses|threatens|pins|protects|steps|gains|activates|moves|repositions|gets|grabs|plants|stakes|fights|lets|clears|makes|finds|sends|points|wakes)\\b', 'g');
 export const SORRY = "Sorry!", THANKS = "Thanks, coach!";
 const RULES = ["fork", "pin", "center", "passed", "king_active", "open_file", "ahead", "break", "weak_pawn", "rook_behind"];      // their sentences are rules, the others describe the move
 const GRUMBLE = [[], ["Hmm.", "Wait a moment.", "Not so fast."], ["Hey, careful!", "Slow down a little.", "That was too quick."], ["Oh, come on!", "Not again!", "You are testing my patience."], ["My nostrils are steaming!", "Look at the whole board, please!", "I am this close to kicking something!"], ["NEIGH! My mane is on fire!", "I need a bucket of water. Now!", "Whoa! Hands off the pieces for a second!"]];
 const CALM = ["All right. Before the next move, look at every check and every capture. For both sides.", "Apology accepted. Take your time, the pieces are not running away.", "Fine. I was a foal once too. Ask yourself first what your opponent wants.", "Good. Breathe in, breathe out, and then find the piece that has no protection."];
 const MODEST = ["You did the work. I only stand on my pedestal.", "Keep going like that and I will have nothing left to say.", "My pleasure. An apple would be fine."];
 
-const own = t => t.replace(/\b(tuck|develop|put|move|activate|reposition|advance)(s?) the\b/g, '$1$2 your').replace('for the bishop', 'for your bishop');
+// The dry words of explain() and how a horse would put it.
+const SAY = [
+  [/\bdevelops the (\w+) and controls /, ['brings the $1 out, keeping an eye on ', 'brings the $1 into the game, aiming at ', 'gets the $1 going, with an eye on ']],
+  [/\bdevelops the (\w+)/, ['brings the $1 into the game', 'gets the $1 off the back rank', 'brings the $1 out']],
+  [/\bclaims the center/, ['grabs a share of the center', 'plants a pawn right in the center', 'stakes a claim in the center']],
+  [/\btakes control of /, ['gets a grip on ', 'fights for ', 'takes aim at ']],
+  [/\bopens a diagonal for the bishop/, ['lets the bishop breathe', 'clears the way for the bishop']],
+  [/\bgains space/, ['grabs some space', 'makes a little more room']],
+  [/\brepositions the (\w+)/, ['finds a better spot for the $1', 'sends the $1 somewhere more useful']],
+  [/\bsteps out of the attack/, ['gets out of danger', 'steps out of the line of fire']],
+  [/\btucks the king away and brings a rook into play/, ['tucks the king into safety and wakes up a rook', 'gets the king out of trouble and a rook into play']],
+  [/\bputs the bishop on the long diagonal/, ['points the bishop down the long diagonal', 'puts the bishop on the long diagonal']],
+  [/\bactivates the king/, ['gets the king into the fight', 'lets the king join in']],
+];
+const SHORT = { 'That is': 'That’s', 'It is': 'It’s', 'it is': 'it’s', 'There is': 'There’s', 'What is': 'What’s', 'I will': 'I’ll', 'you will': 'you’ll', 'You will': 'You’ll', 'I would have': 'I’d have', 'I would': 'I’d', 'I have': 'I’ve', 'You have': 'You’ve', 'I am': 'I’m', 'You are': 'You’re', 'you are': 'you’re', 'They are': 'They’re', 'do not': 'don’t', 'Do not': 'Don’t', 'does not': 'doesn’t', 'did not': 'didn’t', 'cannot': 'can’t', 'is not': 'isn’t', 'are not': 'aren’t', 'has not': 'hasn’t', 'will not': 'won’t', 'let us': 'let’s' }, LONG = new RegExp(`\\b(${Object.keys(SHORT).sort((a, b) => b.length - a.length).join('|')})(?= \\w)`, 'g');
+/** The way people talk: do not becomes don't. */
+export const loosen = t => t.replace(LONG, x => SHORT[x]);
+/** explain() in livelier words. The same position always gets the same ones. */
+const chat = (b, m) => SAY.reduce((t, [dry, words], i) => t.replace(dry, words[(seed(b, m) + i) % words.length]), lower(explain(b, m)));
+const own = t => t.replace(/\b(tuck|develop|put|move|activate|reposition|advance|bring|get|let|point|send)(s?) the\b/g, '$1$2 your').replace(/\bfor the (?=bishop|knight|rook|queen|king)/g, 'for your ');
 /** 'Develops the knight.' becomes 'develop your knight.' */
 const you = t => own(lower(t).replace(VERBS, v => v === 'reaches' ? 'reach' : v.slice(0, -1)));
 /** What the learner's move does, said to them. */
-export const does = (b, m) => you(explain(b, m));
+export const does = (b, m) => you(chat(b, m));
 /** What somebody's move does, as a sentence of its own. */
-export function that(b, m) { const t = explain(b, m); return t === 'Checkmate.' ? 'That is checkmate.' : 'That ' + lower(t); }
+export function that(b, m) { const t = chat(b, m); return t === 'checkmate.' ? 'That is checkmate.' : 'That ' + t; }
 export const thatYours = (b, m) => own(that(b, m));
 const seed = (b, m) => b.ply * 7 + m.from + 3 * m.to;
 /** The same position always gets the same words, the next one others. */
@@ -252,11 +271,11 @@ export function comment(b, m, kind = null, pre = null, post = null, detail = 'fu
   if (after.mate()) return [lines('Checkmate! The king has nowhere left to go. Well played!'), [[THANKS, pick(MODEST, b, m), null]]];
   const found = Object.fromEntries(lesson(b, m, kind, pre, post, 'full', learner).map(([h, t, k]) => [h, [t, k]])), wrong = found['What goes wrong']?.[0], p = found.Principle, full = detail === 'full';
   if (!mine) say.push([PRAISE[kind], that(b, m), wrong && 'But ' + lower(wrong)].filter(Boolean).join(' '));
-  else if (!kind) say.push(pick(['Here you {}', 'With this move you {}', 'I like this one: you {}', 'Watch: you {}'], b, m).replace('{}', does(b, m)));
-  else if (bad) say.push(`${grumble(level, b, m)} I see what you wanted: you ${does(b, m)} ${wrong ? 'But ' + lower(wrong) : PRAISE[kind]}`);
+  else if (!kind) say.push(pick(['Here you {}', 'I like this one. You {}', 'See what happens? You {}', 'This is a good one: you {}'], b, m).replace('{}', does(b, m)));
+  else if (bad) say.push(`${grumble(level, b, m)} I get the idea, you ${does(b, m)} ${wrong ? 'But ' + lower(wrong) : PRAISE[kind]}`);
   else say.push(`${PRAISE[kind] || ''} You ${does(b, m)}`.trim());
   say[0] = dot(say[0]);
-  if (p && full) say.push(RULES.includes(p[1]) && seed(b, m) % 4 ? pick(['', 'Keep in mind: ', 'I tell everybody: ', 'Remember: '], b, m) + lower(p[0]) : p[0]);
+  if (p && full) say.push(RULES.includes(p[1]) && seed(b, m) % 4 ? pick(['', 'You know what they say: ', 'My old trainer always said: ', 'Remember: '], b, m) + lower(p[0]) : p[0]);
   const best = pre?.pv?.[0] && !same(pre.pv[0], m) ? pre.pv[0] : null;
   if (best && (bad || kind === 'good')) {
     const good = bad && full ? principle(b, best) : null;
@@ -264,11 +283,11 @@ export function comment(b, m, kind = null, pre = null, post = null, detail = 'fu
   }
   if (detail !== 'off') {
     if (p) asks.push([bad ? 'Which rule is that?' : 'Why is that good?', `${titles[p[1]]}. ${names.movesIn(rules[p[1]] || '')}`.trim(), p[1]]);
-    if (found.Plan) asks.push(['What do I do next?', found.Plan[1] ? found.Plan[0] : 'In this opening we go for this. ' + found.Plan[0], found.Plan[1]]);
+    if (found.Plan) asks.push(['What do I do next?', found.Plan[1] ? found.Plan[0] : 'In this opening, this is what we go for: ' + found.Plan[0], found.Plan[1]]);
     else if (bad && !after.over()) { const pl = plan(after, b.white); if (pl.length) asks.push(['How do I repair this?', 'Do not panic. ' + pl.map(x => x[1]).join(' '), pl[0][0]]); }
     const r = after.find(reply || post?.pv?.[0] || {});
-    if (r) asks.push([`What will ${side(after.white)} do?`, `I expect ${names.san(after.san(r))}. ${that(after, r)}`, null]);
-    if (others.length) asks.push(['What else can I play?', `${join(others.map(o => names.san(b.san(o))))} ${others.length === 1 ? 'is' : 'are'} played here too. ${names.san(b.san(others[0]))}, for example: you ${does(b, others[0])} Learn one move well first, that is enough.`, null]);
+    if (r) asks.push([`What will ${side(after.white)} do?`, `Probably ${names.san(after.san(r))}. ${that(after, r)}`, null]);
+    if (others.length) asks.push(['What else can I play?', `${join(others.map(o => names.san(b.san(o))))} ${others.length === 1 ? 'is' : 'are'} played here too. ${names.san(b.san(others[0]))}, for example: you ${does(b, others[0])} But let us get one move right first.`, null]);
     if (bad && level >= 2 && mine) asks.unshift(sorry(b, m));
     else if (kind === 'brilliant' || kind === 'great') asks.push([THANKS, pick(MODEST, b, m), null]);
   }
@@ -284,10 +303,10 @@ export function chapter(c, side) {
   const who = side === 'w' ? 'Black' : 'White', n = c.uci.length, b = play(c.uci.slice(0, n - !c.rest));
   if (c.rest) {
     const first = [...new Set(c.lines.filter(l => l.san.length > n).map(l => names.sanLine(l.san.slice(n, n + 1), n)))];
-    return lines(`${who} has rarer moves here too: ${join(first.slice(0, 6))}${first.length > 6 ? ' and more' : ''}.`, 'You will see them now and then, so let us find an answer to each.');
+    return lines(`${who} has rarer moves here too: ${join(first.slice(0, 6))}${first.length > 6 ? ' and more' : ''}.`, 'They come up now and then, so let us be ready for them.');
   }
   const m = fromUci(c.uci.at(-1)), a = b.push(m), u = c.lines[0].uci[n];
-  return lines(`${who} plays ${names.sanLine(c.san.slice(-1), n - 1)}. ${that(b, m)}`, u && `You answer ${names.sanLine(c.lines[0].san.slice(n, n + 1), n)}. With it you ${does(a, fromUci(u))}`);
+  return lines(`${who} goes ${names.sanLine(c.san.slice(-1), n - 1)} here. ${that(b, m)}`, u && `You answer ${names.sanLine(c.lines[0].san.slice(n, n + 1), n)}. You ${does(a, fromUci(u))}`);
 }
 /** A question about the plan for the position on the board. */
 export function nextStep(b, me) { const pl = b.over() ? [] : plan(b, me); return pl.length ? [['What do I do next?', pl.map(x => x[1]).join(' '), pl[0][0]]] : []; }

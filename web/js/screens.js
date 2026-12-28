@@ -111,7 +111,7 @@ export class Lesson extends Screen {
     clearTimeout(this.timer); this.phase = 'intro';
     const c = this.chapter, info = !Object.keys(this.known).length && this.app.byId[this.course.id], k = c.lines.length;
     this.pos = play(c.uci); this.view.show(this.pos); this.refresh();
-    this.coach.lesson(null, this.chapters.length > 1 ? `Variation ${this.chapters.indexOf(c) + 1} of ${this.chapters.length}: ${c.title}` : this.course.title, [...(info ? coach.lines(names.movesIn(info.idea)) : []), ...coach.chapter(c, this.course.side), ...coach.lines(k > 1 && `It has ${k} lines. I will show you one after the other.`)], []);
+    this.coach.lesson(null, this.chapters.length > 1 ? `Variation ${this.chapters.indexOf(c) + 1} of ${this.chapters.length}: ${c.title}` : this.course.title, [...(info ? coach.lines(names.movesIn(info.idea)) : []), ...coach.chapter(c, this.course.side), ...coach.lines(k > 1 && `There are ${k} lines in it, and we take them one by one.`)], []);
     this.setNext('Show me the moves', () => this.enter());
   }
   static review(app, cards, back) {
@@ -152,7 +152,7 @@ export class Lesson extends Screen {
       const [rows, asks] = coach.comment(this.pos, m, null, null, null, this.detail, { learner: this.white, reply: reply && fromUci(reply.uci), others: alt.map(e => fromUci(e.uci)) });
       if (com) rows.splice(1, 0, ['', com, null]);
       if (this.fork && this.step.before.length === this.fork[0] + 1) { const [n, old] = this.fork; rows.unshift(['', `This is new: ${coach.side(n % 2 === 0)} plays ${names.sanLine(this.line.san.slice(n, n + 1), n)} instead of ${names.san(old)}.`, null]); }
-      rows.push(...coach.lines(coach.pick(['Now you: follow the arrow.', 'Go on, play it.', 'Try it on the board.'], this.pos, m)));
+      rows.push(...coach.lines(coach.pick(['Now you! Just follow the arrow.', 'Go on, play it.', 'Your turn, try it on the board.'], this.pos, m)));
       this.coach.lesson(null, `New move: ${names.san(this.pos.san(m))}`, rows, asks); this.view.arrows([[m.from, m.to, BLUE]]);
     } else { this.coach.say(null, 'Your move', this.step.retry ? 'We had this position before. Do you have it now?' : coach.pick(['What did I show you here?', 'What comes next?', 'You know this one. What do you play?', 'Do you remember?'], this.pos, m)); this.hint.hidden = false; }
   }
@@ -184,7 +184,7 @@ export class Lesson extends Screen {
     this.miss(before, m, cp, b);
   }
   async miss(before, m, cp, best) {
-    const st = this.step, want = fromUci(st.uci), head = `The move was ${names.san(before.san(want))}`, [text, asks] = coach.comment(before, want, null, null, null, this.detail, { learner: this.white }), why = [...coach.lines((m ? '' : 'No problem, I will show you. ') + 'With it you ' + coach.does(before, want)), ...text.slice(1)];
+    const st = this.step, want = fromUci(st.uci), head = `The move was ${names.san(before.san(want))}`, [text, asks] = coach.comment(before, want, null, null, null, this.detail, { learner: this.white }), why = [...coach.lines((m ? '' : 'No problem, I will show you. ') + 'There you ' + coach.does(before, want)), ...text.slice(1)];
     if (!this.failed) {
       this.failed = true;
       if (!st.teach) { if (!st.retry) this.wrong++; if (!st.lead) this.store.grade(before.key, st.side, st.uci, st.line, false); this.steps.push({ ...st, retry: true, teach: false }); }

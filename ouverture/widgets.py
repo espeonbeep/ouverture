@@ -15,7 +15,7 @@ from PyQt6.QtWidgets import (QFrame, QGraphicsOpacityEffect, QGridLayout, QHBoxL
 from . import horse, names, sound, style
 from .board import Board, EvalBar, later, mark_pixmap, mini
 from .rating import KINDS
-from .coach import SORRY, THANKS
+from .coach import SORRY, THANKS, loosen
 from .style import T
 
 MOTION = {'on': True, 'light': False}       # interface animations, switched in the settings; light: spare a weak computer
@@ -829,6 +829,7 @@ class CoachPanel(QWidget):
         for h, t, k in self.sections:
             if not t:
                 continue
+            t = loosen(t)
             t = html.escape(t).replace('\n', '<br>').replace('…', '…\u2060')
             if k in BY_KEY:
                 t += f" <a href='{k}' style='color:{T['accent']};text-decoration:none'>{html.escape(BY_KEY[k][3])}&nbsp;›</a>"

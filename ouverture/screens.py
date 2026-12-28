@@ -106,7 +106,7 @@ class LessonScreen(BoardScreen):
         self.board = push_all(c.uci)
         self.view.show_board(self.board, self.board.peek() if self.board.move_stack else None)
         self.refresh()
-        self.verdict.show_lesson(None, f'Variation {n} of {len(self.chapters)}: {c.title}' if len(self.chapters) > 1 else self.title.text(), text + coach.lines(f'It has {len(c.lines)} lines. I will show you one after the other.' if len(c.lines) > 1 else ''))
+        self.verdict.show_lesson(None, f'Variation {n} of {len(self.chapters)}: {c.title}' if len(self.chapters) > 1 else self.title.text(), text + coach.lines(f'There are {len(c.lines)} lines in it, and we take them one by one.' if len(c.lines) > 1 else ''))
         self.on_go = self.enter
         self.next.setText('Show me the moves'); self.next.show(); self.next.setFocus()
 
@@ -135,7 +135,7 @@ class LessonScreen(BoardScreen):
         self.board = None
         self.apply_settings()
         self.bar.hide()
-        self.verdict.show_kind(None, 'Watch the moves', 'Then it is your turn.')
+        self.verdict.show_kind(None, 'Watch the moves', 'Then it is your turn!')
         self.enter()
 
     # --- flow
@@ -207,7 +207,7 @@ class LessonScreen(BoardScreen):
             if self.fork and len(self.step.before) == self.fork[0] + 1:
                 n, old = self.fork
                 text.insert(0, ('', f'This is new: {SIDE[n % 2 == 0]} plays {names.san_line(self.line.san[n:n + 1], n)} instead of {names.san(old)}.', None))
-            text += coach.lines(coach.pick(('Now you: follow the arrow.', 'Go on, play it.', 'Try it on the board.'), self.board, m))
+            text += coach.lines(coach.pick(('Now you! Just follow the arrow.', 'Go on, play it.', 'Your turn, try it on the board.'), self.board, m))
             self.verdict.show_lesson(None, f'New move: {names.san(self.board.san(m))}', text, asks)
             self.view.set_arrows([(m.from_square, m.to_square, BLUE)])
         else:
@@ -236,7 +236,7 @@ class LessonScreen(BoardScreen):
                     self.right += not st.retry
                     if not st.lead:
                         self.app.store.grade(key(before), self.me, st.uci, st.line, not st.retry)
-                self.verdict.show_lesson(kind, praise(), coach.lines('You ' + coach.you(coach.explain(before, move))))
+                self.verdict.show_lesson(kind, praise(), coach.lines('You ' + coach.does(before, move)))
                 sound.right(Mood.streak)
             self.progress.set((self.i + 1) / len(self.steps))
             self.phase = 'right'
@@ -274,7 +274,7 @@ class LessonScreen(BoardScreen):
         self.adopt.hide(); self.hint.hide()
         head = f'The move was {names.san(before.san(want))}'
         why, asks = coach.comment(before, want, detail=self.detail, side=self.me == 'w')
-        why = coach.lines('With it you ' + coach.you(coach.explain(before, want))) + why[1:]
+        why = coach.lines('There you ' + coach.does(before, want)) + why[1:]
         sound.play('wrong')
         if move:                            # asking for the move is not a mistake
             Mood.judge(False)
@@ -550,7 +550,7 @@ class PuzzleScreen(BoardScreen):
         self.view.set_badge(move.to_square, kind)
         Mood.judge(True)
         text, asks = coach.comment(before, move, kind, detail=self.detail)
-        self.verdict.show_lesson(kind, KINDS[kind][0], coach.lines(('You ' + coach.you(coach.explain(before, move))) if not self.board.is_checkmate() else text[0][1]) + text[1:], asks if self.i >= len(self.moves) else [])
+        self.verdict.show_lesson(kind, KINDS[kind][0], coach.lines(('You ' + coach.does(before, move)) if not self.board.is_checkmate() else text[0][1]) + text[1:], asks if self.i >= len(self.moves) else [])
         self.view.free = False
         if self.i >= len(self.moves) or self.board.is_game_over():
             self.score(not self.failed and not self.hinted)
@@ -1166,7 +1166,7 @@ class GuessScreen(BoardScreen):
             sound.right(Mood.streak + 1)
         head = 'Exactly what was played' if hit else f'The game went {names.san(before.san(real))}'
         text, asks = coach.comment(before, real, detail=self.detail)
-        why = coach.lines(('You think like a master! You ' + coach.you(coach.explain(before, real))) if hit else f'The master chose {names.san(before.san(real))}. {coach.that(before, real)}') + text[1:]
+        why = coach.lines(('You think like a master! You ' + coach.does(before, real)) if hit else f'The master chose {names.san(before.san(real))}. {coach.that(before, real)}') + text[1:]
         self.verdict.show_lesson(None, head, why, asks)
         self.next.show()
         if not hit:
@@ -1338,7 +1338,7 @@ class PrincipleScreen(BoardScreen):
         self.view.set_badge(move.to_square, 'mistake' if coach.principle(before, move, False) else 'inaccuracy')
         broken = coach.principle(before, move, False)
         self.verdict.show_lesson(None, 'Not this one', [
-            ('', coach.pick(coach.GRUMBLE[max(1, Mood.level)], before, move) + ' ' + (broken[1] if broken else f'With {names.san(before.san(move))} you {coach.you(coach.explain(before, move))} But I want to show you something else here.'), broken[0] if broken and broken[0] != self.key else None),
+            ('', coach.pick(coach.GRUMBLE[max(1, Mood.level)], before, move) + ' ' + (broken[1] if broken else f'With {names.san(before.san(move))} you {coach.does(before, move)} But I want to show you something else here.'), broken[0] if broken and broken[0] != self.key else None),
             ('', coach.hint(before, want) if self.misses < 2 else 'Look at the arrow. Play that move, then I will tell you why.', None)], [(coach.SORRY, coach.pick(coach.CALM, before, move), None)] if Mood.level >= 2 else [])
         self.after(1000, self.back_again)
 

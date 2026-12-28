@@ -191,7 +191,7 @@ def principle(board, move, good=True):
             and not any(board.color_at(s) == (not me) and _pins(board, move.from_square, s) for s in board.attacks(move.from_square)):
         return 'pin', 'A pinned piece cannot move freely, so it is a good target for a second attacker.'
     if opening and move.from_square in rest:
-        return 'develop', 'A new piece joins the game.' if len(rest) > 1 else 'The last minor piece is out. Development is complete.'
+        return 'develop', 'One more piece has joined the party.' if len(rest) > 1 else 'And that was the last one, all your knights and bishops are out.'
     if opening and pt == chess.PAWN and (to in CENTER or cap and to in CENTER):
         return 'center', 'Whoever holds the center has more room for the pieces.'
     if pt == chess.PAWN and _passed(a, to, me) and _endgame(board):
@@ -313,12 +313,12 @@ def plan(board, me):
 
 
 PRAISE = {
-    'brilliant': 'What a move! You gave up material and the position justifies it.',
-    'great': 'Well found. This was the only move that keeps your position together.',
-    'best': 'That is the engine’s first choice.', 'excellent': 'Very good. Practically as strong as the best move.',
-    'good': 'A decent move. There was something slightly better.', 'book': 'A known book move.', 'forced': 'The only legal move.',
-    'inaccuracy': 'Not quite. This gives the opponent a little more than necessary.', 'miss': 'You had a big chance here and let it go.',
-    'mistake': 'This gives away part of your position.', 'blunder': 'That one hurts.',
+    'brilliant': 'Wow, what a move! You gave up material, and it works.',
+    'great': 'Well spotted! Nothing else would have held your position together.',
+    'best': 'Exactly what I would have played.', 'excellent': 'Very good, it hardly gets stronger than that.',
+    'good': 'Solid. There was something a bit better, though.', 'book': 'Straight from the book.', 'forced': 'Well, there was nothing else to play.',
+    'inaccuracy': 'Not quite, that is a little too generous to your opponent.', 'miss': 'Oh, you had a big chance here and let it slip.',
+    'mistake': 'That makes your life a lot harder.', 'blunder': 'Ouch, that one hurts.',
 }
 BAD = ('inaccuracy', 'miss', 'mistake', 'blunder')
 
@@ -374,7 +374,7 @@ def lesson(board, move, kind=None, pre=None, post=None, detail='full', side=None
 # ---------------------------------------------------------------- the horse speaks
 
 VERBS = ('tucks brings recaptures takes promotes forks gives puts develops controls claims attacks hits opens advances reaches uses threatens pins protects steps gains '
-         'activates moves repositions').split()
+         'activates moves repositions gets grabs plants stakes fights lets clears makes finds sends points wakes').split()
 SORRY, THANKS = 'Sorry!', 'Thanks, coach!'
 RULES = ('fork', 'pin', 'center', 'passed', 'king_active', 'open_file', 'ahead', 'break', 'weak_pawn', 'rook_behind')      # their sentences are rules, the others describe the move
 GRUMBLE = ((), ('Hmm.', 'Wait a moment.', 'Not so fast.'), ('Hey, careful!', 'Slow down a little.', 'That was too quick.'), ('Oh, come on!', 'Not again!', 'You are testing my patience.'),
@@ -384,10 +384,45 @@ CALM = ('All right. Before the next move, look at every check and every capture.
 MODEST = ('You did the work. I only stand on my pedestal.', 'Keep going like that and I will have nothing left to say.', 'My pleasure. An apple would be fine.')
 
 
+# The dry words of explain() and how a horse would put it.
+SAY = (
+    (r'\bdevelops the (\w+) and controls ', (r'brings the \1 out, keeping an eye on ', r'brings the \1 into the game, aiming at ', r'gets the \1 going, with an eye on ')),
+    (r'\bdevelops the (\w+)', (r'brings the \1 into the game', r'gets the \1 off the back rank', r'brings the \1 out')),
+    (r'\bclaims the center', ('grabs a share of the center', 'plants a pawn right in the center', 'stakes a claim in the center')),
+    (r'\btakes control of ', ('gets a grip on ', 'fights for ', 'takes aim at ')),
+    (r'\bopens a diagonal for the bishop', ('lets the bishop breathe', 'clears the way for the bishop')),
+    (r'\bgains space', ('grabs some space', 'makes a little more room')),
+    (r'\brepositions the (\w+)', (r'finds a better spot for the \1', r'sends the \1 somewhere more useful')),
+    (r'\bsteps out of the attack', ('gets out of danger', 'steps out of the line of fire')),
+    (r'\btucks the king away and brings a rook into play', ('tucks the king into safety and wakes up a rook', 'gets the king out of trouble and a rook into play')),
+    (r'\bputs the bishop on the long diagonal', ('points the bishop down the long diagonal', 'puts the bishop on the long diagonal')),
+    (r'\bactivates the king', ('gets the king into the fight', 'lets the king join in')),
+)
+SHORT = {'That is': 'That’s', 'It is': 'It’s', 'it is': 'it’s', 'There is': 'There’s', 'What is': 'What’s', 'I will': 'I’ll', 'you will': 'you’ll', 'You will': 'You’ll', 'I would have': 'I’d have', 'I would': 'I’d', 'I have': 'I’ve', 'You have': 'You’ve', 'I am': 'I’m', 'You are': 'You’re', 'you are': 'you’re', 'They are': 'They’re', 'do not': 'don’t', 'Do not': 'Don’t', 'does not': 'doesn’t', 'did not': 'didn’t', 'cannot': 'can’t', 'is not': 'isn’t', 'are not': 'aren’t', 'has not': 'hasn’t', 'will not': 'won’t', 'let us': 'let’s'}
+
+
+def loosen(text):
+    """The way people talk: do not becomes don't."""
+    return re.sub(r'\b(' + '|'.join(sorted(SHORT, key=len, reverse=True)) + r')(?= \w)', lambda m: SHORT[m[0]], text)
+
+
+def chat(board, move):
+    """explain() in livelier words. The same position always gets the same ones."""
+    t = lower(explain(board, move))
+    for i, (dry, words) in enumerate(SAY):
+        t = re.sub(dry, words[(board.ply() * 7 + move.from_square + 3 * move.to_square + i) % len(words)], t)
+    return t
+
+
+def does(board, move):
+    """What the learner's move does, said to them."""
+    return you(chat(board, move))
+
+
 def own(text):
     """The learner's pieces are theirs: the knight becomes your knight."""
-    text = re.sub(r'\b(tuck|develop|put|move|activate|reposition|advance)(s?) the\b', r'\1\2 your', text)
-    return text.replace('for the bishop', 'for your bishop')
+    text = re.sub(r'\b(tuck|develop|put|move|activate|reposition|advance|bring|get|let|point|send)(s?) the\b', r'\1\2 your', text)
+    return re.sub(r'\bfor the (?=bishop|knight|rook|queen|king)', 'for your ', text)
 
 
 def you(text):
@@ -397,8 +432,8 @@ def you(text):
 
 def that(board, move):
     """What somebody's move does, as a sentence of its own."""
-    t = explain(board, move)
-    return 'That is checkmate.' if t == 'Checkmate.' else 'That ' + lower(t)
+    t = chat(board, move)
+    return 'That is checkmate.' if t == 'checkmate.' else 'That ' + t
 
 
 def pick(words, board, move):
@@ -409,7 +444,7 @@ def pick(words, board, move):
 def rule(p, board, move):
     if p[0] not in RULES:
         return p[1]
-    return pick(('{}', 'Keep in mind: {}', 'I tell everybody: {}', 'Remember: {}'), board, move).format(lower(p[1])) if (board.ply() * 7 + move.from_square + 3 * move.to_square) % 4 else p[1]
+    return pick(('{}', 'You know what they say: {}', 'My old trainer always said: {}', 'Remember: {}'), board, move).format(lower(p[1])) if (board.ply() * 7 + move.from_square + 3 * move.to_square) % 4 else p[1]
 
 
 def lines(*texts):
@@ -426,20 +461,20 @@ def comment(board, move, kind=None, pre=None, post=None, detail='full', side=Non
     if after.is_checkmate():
         return lines('Checkmate! The king has nowhere left to go. Well played!'), [(THANKS, pick(MODEST, board, move), None)]
     found = {h: (t, k) for h, t, k in lesson(board, move, kind, pre, post, 'full', side)}
-    does, p = you(explain(board, move)), found.get('Principle')
+    what, p = does(board, move), found.get('Principle')
     p = p and (p[1], p[0])
     full, asks, say = detail == 'full', [], []
     if not mine:
         wrong = found.get('What goes wrong', ('', None))[0]
         say.append(' '.join(x for x in (PRAISE.get(kind, ''), that(board, move), 'But ' + lower(wrong) if wrong else '') if x))
     elif kind is None:
-        say.append(pick(('Here you {}', 'With this move you {}', 'I like this one: you {}', 'Watch: you {}'), board, move).format(does))
+        say.append(pick(('Here you {}', 'I like this one. You {}', 'See what happens? You {}', 'This is a good one: you {}'), board, move).format(what))
     elif kind in BAD:
         wrong = found.get('What goes wrong', ('', None))[0]
         first = pick(GRUMBLE[max(1, min(5, level))], board, move)
-        say.append(f'{first} I see what you wanted: you {does}' + (f' But {lower(wrong)}' if wrong else ' ' + PRAISE[kind]))
+        say.append(f'{first} I get the idea, you {what}' + (f' But {lower(wrong)}' if wrong else ' ' + PRAISE[kind]))
     else:
-        say.append(f'{PRAISE.get(kind, "")} You {does}'.strip())
+        say.append(f'{PRAISE.get(kind, "")} You {what}'.strip())
     if say[0][-1] not in '.!?':
         say[0] += '.'
     if p and full:
@@ -451,17 +486,17 @@ def comment(board, move, kind=None, pre=None, post=None, detail='full', side=Non
         if p:
             asks.append(('Which rule is that?' if kind in BAD else 'Why is that good?', f'{BY_KEY[p[0]][3]}. {names.moves_in(BY_KEY[p[0]][4])}', p[0]))
         if 'Plan' in found:
-            asks.append(('What do I do next?', found['Plan'][0] if found['Plan'][1] else 'In this opening we go for this. ' + found['Plan'][0], found['Plan'][1]))
+            asks.append(('What do I do next?', found['Plan'][0] if found['Plan'][1] else 'In this opening, this is what we go for: ' + found['Plan'][0], found['Plan'][1]))
         elif kind in BAD and not after.is_game_over():
             pl = plan(after, board.turn)
             if pl:
                 asks.append(('How do I repair this?', 'Do not panic. ' + ' '.join(t for _, t in pl), pl[0][0]))
         reply = reply or post and post.best
         if reply and reply in after.legal_moves:
-            asks.append((f'What will {SIDE[after.turn]} do?', f'I expect {names.san(after.san(reply))}. {that(after, reply)}', None))
+            asks.append((f'What will {SIDE[after.turn]} do?', f'Probably {names.san(after.san(reply))}. {that(after, reply)}', None))
         if others:
-            asks.append(('What else can I play?', f'{join([names.san(board.san(m)) for m in others])} {"is" if len(others) == 1 else "are"} played here too. {names.san(board.san(others[0]))}, for example: you {you(explain(board, others[0]))} '
-                         'Learn one move well first, that is enough.', None))
+            asks.append(('What else can I play?', f'{join([names.san(board.san(m)) for m in others])} {"is" if len(others) == 1 else "are"} played here too. {names.san(board.san(others[0]))}, for example: you {does(board, others[0])} '
+                         'But let us get one move right first.', None))
         if kind in BAD and level >= 2 and mine:
             asks.insert(0, (SORRY, pick(CALM, board, move), None))
         elif kind in ('brilliant', 'great'):
@@ -493,13 +528,13 @@ def chapter(c, side):
         b.push_uci(u)
     if c.rest:
         first = list(dict.fromkeys(names.san_line(l.san[len(c.uci):len(c.uci) + 1], len(c.uci)) for l in c.lines if len(l.san) > len(c.uci)))
-        return lines(f'{who} has rarer moves here too: {join(first[:6])}{" and more" if len(first) > 6 else ""}.', 'You will see them now and then, so let us find an answer to each.')
+        return lines(f'{who} has rarer moves here too: {join(first[:6])}{" and more" if len(first) > 6 else ""}.', 'They come up now and then, so let us be ready for them.')
     m = chess.Move.from_uci(c.uci[-1])
-    out = [f'{who} plays {names.san_line(c.san[-1:], len(c.san) - 1)}. {that(b, m)}']
+    out = [f'{who} goes {names.san_line(c.san[-1:], len(c.san) - 1)} here. {that(b, m)}']
     b.push(m)
     if len(c.lines[0].uci) > len(c.uci):
         a = chess.Move.from_uci(c.lines[0].uci[len(c.uci)])
-        out.append(f'You answer {names.san_line([b.san(a)], len(c.uci))}. With it you {you(explain(b, a))}')
+        out.append(f'You answer {names.san_line([b.san(a)], len(c.uci))}. You {does(b, a)}')
     return lines(*out)
 
 

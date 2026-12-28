@@ -8,8 +8,8 @@ from PyQt6.QtCore import QRectF
 from PyQt6.QtSvg import QSvgRenderer
 
 HOME = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'coach_faces')
-BOX = 0, -8, 126, 130                   # the view box of the drawings
-PIVOT = {'head': (50, 62), 'jaw': (66, 65), 'ear': (52, 25), 'eye': (74, 38), 'foot': (60, 118), 'mane': (42, 60)}
+BOX = 0, -15, 126, 137                  # the view box of the drawings
+PIVOT = {'head': (53, 54), 'jaw': (78, 80), 'ear': (62, 20), 'eye': (80, 50), 'foot': (46, 118), 'mane': (40, 90)}
 LAST = {'nod': 750, 'angry': 900, 'proud': 1300, 'think': 1800, 'win': 1700, 'sad': 2000, 'hello': 900, 'poke': 600}       # milliseconds
 _faces = {}
 
@@ -20,7 +20,7 @@ def face(mood, ring='#26507f'):
         with open(os.path.join(HOME, f'{mood}.svg'), encoding='utf-8') as f:
             t = f.read().replace('#26507f', ring)
         top = t[:t.index('</defs>') + 7]
-        _faces[mood, ring] = {k: QSvgRenderer((top + g + '</svg>').encode()) for k, g in re.findall(r'<g id="(\w+)">(.*?)</g>', t, re.S)}
+        _faces[mood, ring] = {k: QSvgRenderer((top + g + '</svg>').encode()) for k, g in re.findall(r'<g id="(\w+)">(.*?)</g>\n', t, re.S)}
     return _faces[mood, ring]
 
 
@@ -35,10 +35,16 @@ def _hold(t, edge=.2):
     return x * x * (3 - 2 * x)
 
 
+def _calm(x):
+    """A swing that never repeats exactly: nothing alive moves like a pendulum."""
+    return .62 * math.sin(x) + .38 * math.sin(x * .617 + 1.3) + .15 * math.sin(x * 2.3 + .4)
+
+
 def pose(now, act='', t=0.0, talk=0.0, blink=False, twitch=0.0, look=0.0, rage=0):
     """Angles in degrees and shifts in units of the drawing. now: seconds, t: how far the action is, talk: how far the mouth opens"""
-    s = SimpleNamespace(x=0, y=0, squash=1 + .008 * math.sin(now * 1.75), head=.9 * math.sin(now * 1.75 - .6), ear=-14 * twitch, jaw=13 * talk, eye=(-3.6 * look, .4 * look), blink=blink, air=(now / 1.5) % 1, flame=now)
-    s.head -= 1.6 * talk
+    s = SimpleNamespace(x=0, y=0, squash=1 + .011 * _calm(now * 1.7), head=1.9 * _calm(now * 1.05 - .5), hair=1.7 * _calm(now * 1.05 - 1.3), ear=-14 * twitch, jaw=13 * talk, eye=(-1.6 * look, .3 * look), blink=blink, air=(now / 1.5) % 1, flame=now)
+    s.x = .6 * _calm(now * .55)
+    s.head += (2.6 * math.sin(now * 4.3) - 2) * talk ** .5         # it speaks with its whole head
     if act == 'nod':
         s.head += 11 * abs(math.sin(t * math.pi * 2)) * (1 - t * .5); s.ear += 6 * _swing(t, 2)
     elif act == 'angry':
@@ -50,9 +56,9 @@ def pose(now, act='', t=0.0, talk=0.0, blink=False, twitch=0.0, look=0.0, rage=0
         s.y = -11 * h; s.squash += .05 * h - (.07 * _hold((u % 1) / .25, .5) if u < hops and u % 1 < .25 else 0)
         s.head -= 9 * _hold(t, .15); s.jaw += 5 * _hold(t, .15); s.ear += 8 * _swing(t, 3)
     elif act == 'think':
-        s.head -= 7 * _hold(t); s.eye = (-1.5 * _hold(t), -4 * _hold(t)); s.ear += 12 * _swing(t, 3)
+        s.head -= 7 * _hold(t); s.eye = (-1 * _hold(t), -1.8 * _hold(t)); s.ear += 12 * _swing(t, 3)
     elif act == 'sad':
-        s.head += 10 * _hold(t); s.eye = (0, 3 * _hold(t)); s.ear -= 20 * _hold(t)
+        s.head += 10 * _hold(t); s.eye = (0, 1.6 * _hold(t)); s.ear -= 20 * _hold(t)
     elif act == 'hello':
         s.y = 26 * (1 - min(1, t * 2.2)) ** 2; s.head += 8 * _swing(t, 2)
     elif act == 'poke':
@@ -78,14 +84,14 @@ def paint(p, mood, s, x, y, w, ring='#26507f'):
 
     p.translate(s.x, s.y)
     turn('foot', 0, 2 - s.squash, s.squash)
-    p.save(); turn('mane', s.head * .55, 1 + .035 * math.sin(s.flame * 13), 1 + .06 * math.sin(s.flame * 9)); draw('fire'); p.restore()
-    p.save(); turn('mane', s.head * .55); draw('mane'); p.restore()
+    p.save(); turn('mane', s.head * .5 + s.hair, 1 + .035 * math.sin(s.flame * 13), 1 + .06 * math.sin(s.flame * 9)); draw('fire'); p.restore()
+    p.save(); turn('mane', s.head * .5 + s.hair); draw('mane'); p.restore()
     draw('body')
     p.save()
     turn('head', s.head)
-    p.save(); turn('ear', s.ear); draw('ear'); p.restore()
     p.save(); turn('jaw', max(0, s.jaw)); draw('jaw'); p.restore()
     draw('head')
+    p.save(); turn('ear', s.ear); draw('ear'); p.restore()
     p.save(); p.translate(*s.eye); draw('pupil'); p.restore()
     if s.blink and mood != 6:
         draw('lid')

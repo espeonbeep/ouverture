@@ -3,7 +3,7 @@ import { KINDS } from './rating.js';
 import * as names from './names.js';
 import * as sound from './sound.js';
 import { FACES } from './faces.js';
-import { SORRY, THANKS } from './coach.js';
+import { SORRY, THANKS, loosen } from './coach.js';
 
 export function h(tag, props, ...kids) {
   const el = document.createElement(tag);
@@ -69,8 +69,8 @@ export class Horse {
   wear(m) {
     if (m === this.mood) return;
     this.mood = m; this.el.title = MOODS[m];
-    const id = this.id ??= ++horses, f = Object.fromEntries(Object.entries(FACES[m]).map(([k, v]) => [k, v.replace(/(id="|url\(#)gr(\w)/g, `$1g${id}$2`).replaceAll('stop-color="#26507f"', 'style="stop-color:var(--accent)"')])), g = (k, inner = f[k] || '') => `<g class="h-${k}">${inner}</g>`;
-    this.el.innerHTML = `<svg viewBox="0 -8 126 130" aria-hidden="true">${f.defs}<g class="h-all m${m}">${g('fire')}${g('mane')}${g('body')}<g class="h-skull">${g('ear')}${g('jaw')}${g('head')}${g('pupil')}${m === 6 ? '' : g('lid')}${g('brow')}</g>${g('air')}</g></svg>`;
+    const id = this.id ??= ++horses, f = Object.fromEntries(Object.entries(FACES[m]).map(([k, v]) => [k, v.replace(/(id="|url\(#)gr(\w)/g, `$1g${id}$2`).replaceAll('fill="#26507f"', 'style="fill:var(--accent)"')])), g = (k, inner = f[k] || '') => `<g class="h-${k}">${inner}</g>`;
+    this.el.innerHTML = `<svg viewBox="0 -15 126 137" aria-hidden="true"><defs>${f.defs || ''}</defs><g class="h-all m${m}">${g('fire')}${g('mane')}${g('body')}<g class="h-skull">${g('jaw')}${g('head')}${g('ear')}${g('pupil')}${m === 6 ? '' : g('lid')}${g('brow')}</g>${g('air')}</g></svg>`;
   }
   act(name) {
     if (name === 'win') this.wear(6);
@@ -130,7 +130,7 @@ export class Coach {
     this.bubble.classList.remove('pop'); void this.bubble.offsetWidth; this.bubble.classList.toggle('pop', !kind || angry);
   }
   points(n) { this.run.textContent = `+${n} points`; this.run.hidden = false; }
-  part([head, text, key]) { return h('p', null, head && h('b', null, head + ': '), text, key && [' ', link(this.app.principleTitle(key) + ' ›', () => this.app.showPrinciple(key))]); }
+  part([head, text, key]) { return h('p', null, head && h('b', null, head + ': '), loosen(text), key && [' ', link(this.app.principleTitle(key) + ' ›', () => this.app.showPrinciple(key))]); }
   add(...r) { this.body.append(this.part([r[0], r[1], r[2]])); this.horse.react(false, (r[1] || '').length); }
 }
 
