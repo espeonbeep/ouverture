@@ -1106,9 +1106,217 @@ c('saragossa', 800, FL, 'Saragossa Opening (1.c3)', 'w', 'c3',
   'The knight loses c3. Bring it out by d2 or a3.', [],
   [v('Learn to Play the Saragossa Opening (The Chess Giant)', 'abXflgIrC9Y'), v('Saragossa Opening Explained (ChessDoctrine)', 'zvGDsAuy5JU')], via=['e5 d4', 'd5 d4'], after='kruijs')
 
+c('breyer', 1500, E4, 'King’s Gambit: Breyer Gambit', 'w', 'e4 e5 f4 exf4 Qf3',
+  'Gyula Breyer of Hungary, one of the most original minds of the 1910s, brought the queen out on move three. She wins the pawn back and looks at f7.',
+  ['Qxf4 to win the pawn back', 'Nc3 and Nd5 against c7', 'Bc4 with pressure on f7'],
+  'The queen stands where the king’s knight belongs. 3…Nc6 aims at d4 and 3…d5 opens the game. With good play Black is better, so count on surprise.', [],
+  [v('King’s Gambit Accepted, Breyer Gambit: a game', '0H9iDLUmEKw'), v('The King’s Gambit explained in 4 minutes (Chess Vibes)', 'S2hd1UxEAvo')], via=['Nc6 Qxf4 Bd6 Qe3 Nf6 Nf3 O-O d4', 'd5 exd5 Nf6 Nc3 Bd6 d3 O-O Bxf4', 'Qh4+ g3 fxg3 hxg3', 'Nf6 e5 Qe7 Qe2', 'd6 Qxf4 Nc6 Nf3 Nf6 Bc4'], after='kbg')
+c('mason', 1600, E4, 'King’s Gambit: Mason Gambit', 'w', 'e4 e5 f4 exf4 Nc3',
+  'James Mason’s idea, and a favorite of the young Paul Keres in his correspondence games of the 1930s. White lets the king walk to e2 and aims a knight at d5.',
+  ['3…Qh4+ 4.Ke2, then Nf3 with tempo', 'Nd5 against c7', 'd4 and Bxf4'],
+  'After 3…Qh4+ 4.Ke2 d5! Black opens lines at your king. Know 5.Nxd5.', [],
+  [v('The Mason-Keres Gambit in 60 minutes: preview (ChessBase, Daniel King)', 'DsKcTL7Kr6Q')], via=['Qh4+ Ke2 d5 Nxd5', 'Qh4+ Ke2 d6 Nf3', 'Qh4+ Ke2 Nc6 Nf3'], after='breyer')
+c('tartkg', 1400, E4, 'King’s Gambit: Tartakower', 'w', 'e4 e5 f4 exf4 Be2',
+  'The Lesser Bishop’s Gambit. Savielly Tartakower surprised the world’s best with it at New York in 1924.',
+  ['Bf3 or Nf3 and a quick O-O', 'd4 and Bxf4', 'The bishop cannot be hit by …d5 as on c4'],
+  '3…d5 4.exd5 Nf6 is a good answer. Play c4 or Nf3 and do not cling to the pawn.', [],
+  [v('King’s Gambit Crash Course (ChesswithAkeem)', '_dXX5iQ4FyM')], via=['d5 exd5 Nf6 Nf3 Nxd5 d4', 'Nc6 d4 d5 exd5 Qxd5 Nf3', 'Ne7 d4 d5 exd5 Nxd5 Nf3', 'd6 d4 Nf6 Nc3', 'Qh4+ Kf1 Nc6 Nf3'], after='mason')
+c('franken', 1700, E4B, 'Frankenstein-Dracula Variation', 'b', 'e4 e5 Nc3 Nf6 Bc4 Nxe4',
+  'Tim Harding gave it this name in the 1970s because the play is so bloodthirsty. Black gives a rook on a8 and gets a huge center.',
+  ['4.Qh5 Nd6 5.Bb3 Nc6 6.Nb5 g6', '…b6 and …Bb7 after the knight takes a8', '…Bg7, …e4 and a storm of pawns'],
+  '4.Qh5 threatens mate on f7. Only 4…Nd6 is good. After 5.Qxe5+ Qe7 the queens come off.', [],
+  [v('An Overlooked Opening: Frankenstein-Dracula Variation! (Chess Vibes)', 'zcY7xc6vrfg'), v('The Most Underrated Chess Gambit: Frankenstein-Dracula', 'JrsPhU_yeLo')],
+  via=['Qh5 Nd6 Bb3 Nc6 Nb5 g6 Qf3 f5 Qd5 Qe7 Nxc7+ Kd8 Nxa8 b6', 'Qh5 Nd6 Qxe5+ Qe7', 'Nxe4 d5'], after='e5black')
+c('viennam', 1400, E4, 'Vienna: Mieses Variation', 'w', 'e4 e5 Nc3 Nf6 g3',
+  'Jacques Mieses played it early in the 20th century, Vasily Smyslov made it a quiet positional weapon in the 1950s and 1960s.',
+  ['Bg2, Nge2 and O-O', 'f4 when the pieces stand ready', 'Pressure on d5'],
+  'Black frees the game with 3…d5 4.exd5 Nxd5 5.Bg2. Take on c3 only helps your center.', [],
+  [v('Vienna Game Mieses Variation (3.g3): Ideas, Principles and Common Variations (Hanging Pawns)', 'pj--06rHH5Q'), v('Simplified Openings: Vienna 3.g3 (GM Alex Colovic)', 'APvG0vHPE3w')], via=['d5 exd5 Nxd5 Bg2', 'Bc5 Bg2'], after='viennag')
+c('canal', 1200, E4, 'Italian: Canal Variation', 'w', 'e4 e5 Nf3 Nc6 Bc4 Bc5 d3 Nf6 Nc3 d6 Bg5',
+  'Esteban Canal, born in Peru and at home in Italy, gave this old pin new life in the 1920s. Simple development with a sting.',
+  ['Nd5 against the pinned knight', 'Bxf6 and Nd5 to win the d5 square', 'c3 and d4 later'],
+  'Do not castle too early: after …h6, …g5 and …h5 Black would attack your king.', [],
+  [v('Italian Game: The Giuoco Pianissimo', '9Q2oa73y5PU'), v('Italian Game: Chigorin’s Trap', 'a_qVyIACktM')], via=['h6 Bxf6 Qxf6 Nd5 Qd8 c3', 'Na5 Bb3', 'Be6 Nd5'], after='moller')
+c('exruy', 1300, E4, 'Ruy Lopez: Exchange Variation', 'w', 'e4 e5 Nf3 Nc6 Bb5 a6 Bxc6',
+  'Emanuel Lasker beat Capablanca with it in 1914, Bobby Fischer brought it back in 1966. White spoils Black’s pawns and plays for the endgame.',
+  ['O-O and d4, trade the pieces', 'The pawn majority on the kingside wins the endgame', 'Nxe5 only when the queen cannot fork on d4'],
+  'After 4…dxc6 5.Nxe5? Qd4 Black has the pawn back at once. Castle first.', [],
+  [v('Ruy Lopez: Exchange Variation (Hanging Pawns)', 'W72Vw-DxvA0'), v('How to win fast with the Ruy Lopez Exchange', 'MP0K_rMCjok')], via=['dxc6 O-O f6 d4', 'dxc6 O-O Bg4 h3', 'dxc6 O-O Qd6 d4', 'dxc6 O-O Bd6 d4', 'bxc6 d4'], after='ruy')
+c('chatard', 1700, E4, 'French: Alekhine-Chatard Attack', 'w', 'e4 e6 d4 d5 Nc3 Nf6 Bg5 Be7 e5 Nfd7 h4',
+  'Eugène Chatard found it and Alexander Alekhine made it famous at Mannheim in 1914. White offers the h-pawn for an open file.',
+  ['6…Bxg5 7.hxg5 Qxg5 8.Nh3 with a lead in development', 'Qg4 and Bd3', 'O-O-O and an attack on the h-file'],
+  'Against 6…c5 or 6…a6 keep calm: Bxe7 or Qg4 and f4 still give you the center.', [],
+  [v('Alekhine-Chatard Attack, French Defence Explained (Chessentials)', 'NAPls7X9Ejw'), v('Smashing the French with the Alekhine-Chatard Attack (Miodrag Perunovic)', 'xb0G_ih_n2c')], via=['Bxg5 hxg5 Qxg5 Nh3', 'c5 Bxe7', 'a6 Qg4', 'O-O Bd3', 'h6 Be3'], after='milner')
+c('f4sic', 1300, E4, 'Sicilian: McDonnell Attack', 'w', 'e4 c5 f4',
+  'Named after Alexander McDonnell, La Bourdonnais’ great rival, and long the direct way against the Sicilian. White wants the kingside at once.',
+  ['Nf3, Bb5 and O-O', 'd3, Qe1 and Qh4', 'f5 to open the f-file'],
+  '2…d5! is the best answer. After 3.exd5 Nf6 Black gives a pawn for quick play, so give it back when it helps.', [],
+  [v('Sicilian McDonnell Attack (2.f4) (Hanging Pawns)', '1fT9aSl1cGE')], via=['d5 exd5 Nf6 Bb5+', 'd5 exd5 Qxd5 Nc3', 'Nc6 Nf3', 'e6 Nf3'], after='grandprix')
+c('bowdler', 900, E4, 'Sicilian: Bowdler Attack', 'w', 'e4 c5 Bc4',
+  'Thomas Bowdler played it in the 18th century and Adolf Anderssen at London in 1851. Easy to play, but Black gets a good game with …e6.',
+  ['Nc3, d3 and Nge2', 'a3 or a4 so that the bishop has a home', 'f4 with a kingside attack'],
+  '2…e6 prepares …d5 with tempo on the bishop. Play Nc3 and be ready for Ba2 or exd5.', [],
+  [v('Bowdler Attack: a bad opening played 55 000 000 times (Hanging Pawns)', 'U3VS2Yh8ES8'), v('What is The Bowdler Attack?', 'o12epkA2jeE')], via=['e6 Nc3', 'Nc6 Nc3', 'd6 Nc3'], after='f4sic')
+c('keresatt', 1700, E4, 'Sicilian: Keres Attack', 'w', 'e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 e6 g4',
+  'Paul Keres played 6.g4 in 1943 and changed the Scheveningen for good. The pawn chases the knight from f6 before Black is ready.',
+  ['g5 and the knight must go', 'h4, Be3, Qd2 and O-O-O', 'Bg2 or Rg1 to support the pawns'],
+  '6…h6 is the main answer. Take your time with h4 and Rg1 before g5.', [],
+  [v('Polgar’s Keres Attack Crushes Kasimdzhanov (ChessNetwork)', 'S8WuzLsaFpM'), v('Sicilian Keres Attack: Hracek vs Shirov (kingscrusher)', '9Z5JwUvY-yA')], via=['h6 h4 Nc6 Rg1', 'Nc6 g5 Nd7', 'a6 g5 Nfd7', 'Be7 g5 Nfd7'], after='opensic')
+c('velim', 1800, E4, 'Sicilian: Velimirović Attack', 'w', 'e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 Nf6 Nc3 d6 Bc4 e6 Be3 Be7 Qe2',
+  'Dragoljub Velimirović of Yugoslavia built this setup in the 1960s. White castles long and throws everything at the king.',
+  ['O-O-O, g4 and g5', 'Bb3 out of the way of …d5 and …Na5', 'A knight sacrifice on d5 or f5'],
+  'It is a race. If you lose a move, …b5, …b4 and …Nc5 come first.', [],
+  [v('Sicilian: Velimirovic Attack (GM Ben Finegold)', 'ESMQnVT7jMM'), v('FAMOUS Velimirovic Attack vs Sicilian! (Miodrag Perunovic)', 'wG3PRM0i9lg')], via=['O-O O-O-O a6 Bb3 Qc7', 'a6 O-O-O Qc7 Bb3'], after='keresatt')
+c('panov', 1400, E4, 'Caro-Kann: Panov Attack', 'w', 'e4 c6 d4 d5 exd5 cxd5 c4',
+  'Vasily Panov recommended it around 1930 and Mikhail Botvinnik took it into his biggest games. It leads to an open game with an isolated pawn.',
+  ['Nc3, Nf3 and a bishop to d3 or c4', 'Ne5 and an attack on the king', 'd5 at the right moment'],
+  'The pawn on d4 is weak in the endgame. Keep the pieces on and attack.', [],
+  [v('Panov-Botvinnik Attack: Fight the Caro-Kann aggressively (Hanging Pawns)', 'hWLTjQ8LMeE'), v('Master Class: Panov Attack', 'KV90PAgPO2A')], via=['Nf6 Nc3 e6 Nf3', 'Nf6 Nc3 Nc6 Nf3', 'Nf6 Nc3 g6 cxd5'], after='fantasy')
+c('alek4', 1600, E4, 'Alekhine: Four Pawns Attack', 'w', 'e4 Nf6 e5 Nd5 d4 d6 c4 Nb6 f4',
+  'When Alekhine showed his defense in 1921, the masters of the time answered like this: take the whole center and dare Black to break it.',
+  ['Nc3, Be3 and Nf3 to hold the center', 'c5 or d5 to push the pieces back', 'O-O and f5'],
+  'The center needs support on every move. After 5…dxe5 6.fxe5 Nc6 play Be3 before Nf3.', [],
+  [v('Alekhine’s Defence: Four Pawns Attack', 'jwFOi039eeg'), v('Leela’s Four Pawns Attack Shreds KomodoDragon’s Alekhine (ChessNetwork)', 'X4vzLdieJCU')], via=['dxe5 fxe5 Nc6 Be3 Bf5 Nc3', 'dxe5 fxe5 c5 d5', 'dxe5 fxe5 Bf5 Nc3', 'g5 exd6'], after='valekhine')
+c('openruy', 1600, E4B, 'Ruy Lopez: Open Variation', 'b', 'e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Nxe4',
+  'Siegbert Tarrasch called it the only right defense. Max Euwe trusted it, and Viktor Korchnoi used it against Karpov in the title match of 1978.',
+  ['6.d4 b5 7.Bb3 d5 8.dxe5 Be6', '…Nc5 or …Be7 and …O-O', '…Bg4 and …d4 for active pieces'],
+  'Do not take on d4 at move six. 6…exd4 7.Re1 pins the knight.', [],
+  [v('Ruy Lopez: Open Spanish Explained', 'kv1WdNdWZPc'), v('Aggressive Variation Against the Ruy Lopez for Black (Remote Chess Academy)', 'fxImtfrMGI8')], via=['d4 b5 Bb3 d5 dxe5 Be6', 'Re1 Nc5'], after='marshall')
+c('modstein', 1400, E4B, 'Ruy Lopez: Modern Steinitz', 'b', 'e4 e5 Nf3 Nc6 Bb5 a6 Ba4 d6',
+  'Capablanca, Alekhine and Keres all used it between the wars. Black holds e5 and keeps the choice of …b5 or …Bd7.',
+  ['5.c3 Bd7 6.d4 with …Nge7 or …g6', '…f5 against a slow White', '5.Bxc6+ bxc6 and a strong center'],
+  '5.d4 b5 6.Bb3 Nxd4 7.Nxd4 exd4 8.Qxd4?? c5 traps the bishop: the Noah’s Ark Trap.', [],
+  [v('The Ruy Lopez: Modern Steinitz Defense', 'W7RD4QZ8VPI'), v('Ruy Lopez, Modern (Deferred) Steinitz Defense (Hanging Pawns)', 'ggin4Oe28VA')], via=['c3 Bd7', 'd4 b5 Bb3 Nxd4', 'O-O Bd7', 'Bxc6+ bxc6'], after='steinruy')
+c('smysruy', 1500, E4B, 'Ruy Lopez: Smyslov Defense', 'b', 'e4 e5 Nf3 Nc6 Bb5 g6',
+  'Steinitz had it first, Vasily Smyslov and Boris Spassky played it in the 20th century. The bishop goes to g7 and holds the center from there.',
+  ['…Bg7 and …Nge7', '…exd4 and …d5 when White takes too long', '…a6 to ask the bishop'],
+  'After 4.d4 exd4 5.Bg5 be careful with the dark squares: 5…Be7 is safest.', [],
+  [v('Counter the Smyslov: theory and ideas (ChessGeek)', 'asSv_Uy7EkI'), v('How to Beat the Smyslov Defense of the Ruy Lopez (Robert Plunkett)', 'YPJjmd-JCp4')], via=['c3 a6 Ba4 d6', 'd4 exd4 Nxd4 Bg7', 'd4 exd4 Bg5 Be7', 'O-O Bg7'], after='modstein')
+c('kgdecl', 1200, E4B, 'King’s Gambit Declined (2…Bc5)', 'b', 'e4 e5 f4 Bc5',
+  'The classical way to say no. The bishop on c5 stops White from castling, and the pawn on f4 stays in the way.',
+  ['…d6, …Nf6 and …Nc6', '…Bg4 to pin the knight', 'Trade on f4 only when it helps you'],
+  '3.fxe5?? loses to 3…Qh4+ 4.g3 Qxe4+ and the rook on h1 falls.', [],
+  [v('King’s Gambit Declined: Classical Defense (thechesswebsite)', 'YFydlMqz3gk'), v('Classical Variation of the King’s Gambit Declined (Hanging Pawns)', 'tCYNsrwyY-Q')], via=['Nf3 d6 c3', 'Nf3 d6 Nc3 Nf6', 'fxe5 Qh4+ g3 Qxe4+'], after='falkbeer')
+c('ulvestad', 1600, E4B, 'Two Knights: Ulvestad', 'b', 'e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 b5',
+  'Olaf Ulvestad of Seattle published it in 1941. Black hits the bishop and is ready to give a pawn for open lines.',
+  ['6.Bxb5 Qxd5 hits both g2 and the bishop', '6.Bf1! Nd4 and the knight stands well', '…Bb7 on the long diagonal'],
+  'The strange retreat 6.Bf1 is the strongest. Know your answer to it.', [],
+  [v('Italian Game: Ulvestad Variation', 'xVjeDc7h8OE'), v('Simplified Openings: Ulvestad Main Line (GM Alex Colovic)', 'ZLoaouYmtJM')], via=['Bf1 Nd4 c3 Nxd5', 'Bxb5 Qxd5 Bxc6+ Qxc6', 'dxc6 bxc4'], after='traxler')
+c('fritz', 1600, E4B, 'Two Knights: Fritz Variation', 'b', 'e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nd4',
+  'The German master Alexander Fritz worked it out around 1900. The knight jumps into the middle instead of saving the pawn.',
+  ['6.c3 b5! 7.Bf1 Nxd5', '6.d6 Qxd6 and Black is well developed', '…Qg5 or …Qh4 with an attack'],
+  'After 6.c3 b5 7.Bf1 Nxd5 White has 8.Ne4 and 8.cxd4. Play the attack, not the material.', [],
+  [v('Two Knights Defense Fritz Variation (Remote Chess Academy)', 'LEz-QvHMjp8'), v('Two Knights Fritz: The Poisoned Rook Trap (Chess Traps)', 'XMlkQw89t0k')], via=['c3 b5 Bf1 Nxd5', 'd6 Qxd6', 'Nc3 h6'], after='ulvestad')
+c('okelly', 1300, E4B, 'Sicilian: O’Kelly Variation', 'b', 'e4 c5 Nf3 a6',
+  'Albéric O’Kelly de Galway of Belgium, world champion of correspondence chess, played it in the middle of the 20th century.',
+  ['3.d4 cxd4 4.Nxd4 Nf6 5.Nc3 e5! is what Black hopes for', '3.c3 d5 or 3…Nf6', '3.c4 Nc6 and …e6'],
+  'It only works fully against 3.d4. After 3.c3 and 3.c4 the move …a6 matters less, so know both.', [],
+  [v('O’Kelly Variation (2…a6), Sicilian Defense Theory (Hanging Pawns)', 'tpa6DD6yQag'), v('O’Kelly Sicilian surprising and playable (GM Boris Avrukh)', 'quDNMLhLcgU')], via=['d4 cxd4 Nxd4 Nf6 Nc3 e5', 'c3 d5', 'c4 Nc6'], after='nimzsic')
+c('maccut', 1600, E4B, 'French: MacCutcheon Variation', 'b', 'e4 e6 d4 d5 Nc3 Nf6 Bg5 Bb4',
+  'John Lindsay McCutcheon of Pittsburgh beat Steinitz with it in an exhibition in 1885. A sharp counter that was popular in the early 1900s.',
+  ['5.e5 h6! is the point', '…Bxc3 and …Ne4', '…c5 and an attack on the center'],
+  'After 5.e5 h6 6.Bd2 Bxc3 7.bxc3 Ne4 8.Qg4 play …g6 or …Kf8 to hold g7.', [],
+  [v('The French: McCutcheon Variation (Saint Louis Chess Club)', 'nYlH2vvT8Hg'), v('The Underrated McCutcheon Variation (Chess Thinking)', 'dKXiKCxFr7E')], via=['e5 h6 Bd2 Bxc3 bxc3 Ne4 Qg4 g6', 'exd5 Qxd5'], after='french')
+c('rubinfr', 1200, E4B, 'French: Rubinstein Variation', 'b', 'e4 e6 d4 d5 Nc3 dxe4',
+  'Akiba Rubinstein’s sober way to play the French in the 1910s and 1920s. Black trades in the center and has no weaknesses.',
+  ['…Nd7 and …Ngf6', '…c5 to trade the d-pawn', '…b6 and …Bb7'],
+  'White has more room. Get …c5 in before White is fully developed.', [],
+  [v('Rubinstein Variation of the French Defense (C10) (Hanging Pawns)', 'THkLmg9vmv0'), v('French Defense, Rubinstein variation: Standard chess (ChessNetwork)', '4VD_60mbDko')], via=['Nxe4 Nd7 Nf3 Ngf6 Nxf6+ Nxf6'], after='maccut')
+c('tartcaro', 1200, E4B, 'Caro-Kann: Tartakower', 'b', 'e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nf6 Nxf6+ exf6',
+  'Savielly Tartakower took back with the e-pawn in the 1920s. Black castles fast and has open lines, White has the better endgame.',
+  ['…Bd6 and …O-O', '…Re8 and …Nd7-f8', '…h5 with an attack, a modern idea'],
+  'White’s pawn majority on the queenside wins pure pawn endgames. Keep pieces on.', [],
+  [v('Master Class: Caro-Kann, Tartakower', 'cPVp5TWZR0w'), v('Caro-Kann: Tartakower Variation (ChessGeek)', 'YsnITf68J5w')], via=['c3 Bd6 Bd3 O-O', 'Nf3 Bd6'], after='caro')
+c('bronlars', 1500, E4B, 'Caro-Kann: Bronstein-Larsen', 'b', 'e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nf6 Nxf6+ gxf6',
+  'Nimzowitsch tried it, David Bronstein and Bent Larsen made it a fighting weapon in the 1960s and 1970s.',
+  ['…Bf5 or …Bg4', '…Qc7, …Nd7 and …O-O-O', '…Rg8 on the half-open file', '…e5 or …c5 later'],
+  'The king is not safe on the kingside. Castle long.', [],
+  [v('Bronstein-Larsen Variation of the Caro-Kann (B16) (Hanging Pawns)', 'FRJexVkZXrg'), v('Master Pawn Structure to Win: Bronstein-Larsen (Chess on the Brain)', '9DPmBiucQaY')], via=['c3 Bf5', 'Nf3 Bg4', 'Bc4 Bf5'], after='tartcaro')
+c('kid4', 1600, D4, 'King’s Indian: Four Pawns Attack', 'w', 'd4 Nf6 c4 g6 Nc3 Bg7 e4 d6 f4',
+  'In the 1920s this looked like the refutation of the King’s Indian. White takes the center with four pawns, and Black tries to blow it up.',
+  ['Nf3, Be2 and O-O', 'd5 and e5 as a battering ram', 'exd5 or cxd5 after …exd5'],
+  'Finish your development first. Letelier pushed e5 too early against Fischer in 1960 and lost in 23 moves.', [],
+  [v('Four Pawns Attack, King’s Indian Defense Theory (Hanging Pawns)', 'Je1dRnNV6IQ'), v('King’s Indian Four Pawns Attack (Chess School)', 'PB6K77qZZ7I')], via=['O-O Nf3 c5 d5 e6 Be2 exd5 cxd5', 'O-O Nf3 Na6 Be2', 'O-O Nf3 e5 fxe5'], after='vkid')
+c('samnimzo', 1600, D4, 'Nimzo-Indian: Sämisch', 'w', 'd4 Nf6 c4 e6 Nc3 Bb4 a3 Bxc3+ bxc3',
+  'Friedrich Sämisch asked the bishop at once in the 1920s. Botvinnik beat Capablanca from the same pawn structure in 1938.',
+  ['f3 and e4 for a big center', 'e3, Bd3 and Ne2', 'f4 and an attack on the king'],
+  'The pawn on c4 is a target for …Ba6 and …Na5. Attack before it falls.', [],
+  [v('Nimzo-Indian Defense, Samisch Variation (Remote Chess Academy)', 'dPd01_uP90s'), v('4.a3 Samisch Variation (ChessGeek)', 'nQBJnrBtLKU')], via=['c5 e3', 'O-O f3', 'b6 f3'], after='vnimzo')
+c('collez', 1100, D4, 'Colle-Zukertort System', 'w', 'd4 d5 Nf3 Nf6 e3 e6 Bd3 c5 b3',
+  'Johannes Zukertort won his immortal game against Blackburne with the same two bishops in 1883. They point at the king.',
+  ['Bb2, O-O and Nbd2', 'Ne5 and f4', 'Bxh7+ when the knight has left f6'],
+  'Watch …c4 and …Nb4, which chase your best bishop. a3 stops the knight.', [],
+  [v('The Colle-Zukertort System: A Complete Lesson (GingerGM)', 'Frl5-esN4ZM'), v('Colle-Zukertort System: Attack & Enjoy! (Bad Bishop)', 'BLBfRDusWyY')], via=['Nc6 Bb2 Bd6 O-O O-O'], after='colle')
+c('baltic', 1300, D4B, 'Baltic Defense (2…Bf5)', 'b', 'd4 d5 c4 Bf5',
+  'Paul Keres of Estonia played it as a young man in the 1930s. The bishop gets out before …e6 locks it in.',
+  ['3.Nc3 e6 and …Nf6', '3.cxd5 Bxb1! 4.Rxb1 Qxd5', '…Nc6 and …O-O-O'],
+  '3.cxd5 Bxb1 4.Qa4+ comes before White takes back. Play 4…c6 and then sort out the pieces.', [],
+  [v('5 Minutes with GM Ben Finegold: Baltic Defense', 'vC8W5ILgTyo'), v('Baltic Defense Explained: 2…Bf5 and Its Traps (Chess Smoker)', 'CjFtGh71Nxo')], via=['cxd5 Bxb1 Qa4+ c6 Rxb1', 'cxd5 Bxb1 Rxb1 Qxd5', 'Nc3 e6', 'Nf3 e6'], after='chigorin')
+c('austrian', 1400, D4B, 'Austrian Defense (2…c5)', 'b', 'd4 d5 c4 c5',
+  'Known since 1604, when Salvio wrote about it, and studied by Austrian masters early in the 20th century. Black copies the Queen’s Gambit.',
+  ['3.cxd5 Nf6! and …Nxd5', '…cxd4 and quick development', 'Trade the center pawns and make a draw or more'],
+  'Do not take back with the queen on d5 too soon. 3.cxd5 Qxd5 4.Nf3 cxd4 5.Nc3 costs time.', [],
+  [v('The Double Queen’s Gambit Opening (Remote Chess Academy)', '6NHXVG4Efwc'), v('How to destroy the Austrian Defense: know the other side (Sam Asaka)', 'f9xU1rc-ipA')], via=['cxd5 Nf6', 'Nf3 cxd4', 'dxc5 d4'], after='baltic')
+c('winaslav', 1600, D4B, 'Slav: Winawer Countergambit', 'b', 'd4 d5 c4 c6 Nc3 e5',
+  'Szymon Winawer played it at the start of the 20th century. Black offers a pawn to break out of the quiet Slav.',
+  ['4.dxe5 d4 5.Ne4 Qa5+', '4.cxd5 cxd5 5.Nf3 e4', '…Bb4 and quick development'],
+  'After 4.dxe5 d4 5.Ne4 Qa5+ 6.Nd2 or 6.Bd2 you win the pawn on e5 back. Do not hurry.', [],
+  [v('How to play the Winawer Countergambit With Black (Robert Plunkett)', '2UEofb9FVxw'), v('Kasparov vs Nikolić: Counter the Countergambit (Jozarov)', 'bAnvUCM7CgU')], via=['dxe5 d4 Ne4 Qa5+', 'cxd5 cxd5 Nf3 e4', 'e3 exd4'], after='slav')
+c('janowski', 1500, D4B, 'Queen’s Gambit: Janowski', 'b', 'd4 d5 c4 e6 Nc3 a6',
+  'Dawid Janowski played it in the early 1900s and it was forgotten for a century. Black waits and prepares …dxc4 and …b5.',
+  ['…dxc4 and …b5', '4.cxd5 exd5 with …c6 and …Bd6', '…Nf6 and …c5'],
+  'The move …a6 costs time. If White plays c5, hit back with …e5 or …b6.', [],
+  [v('Magnus Carlsen’s unusual 3…a6!? in the QGD (Eric Rosen)', 'a_CSiBWECwI'), v('Queen’s Gambit Declined: Janowski Variation', 'UemG0aSeSNI')], via=['cxd5 exd5', 'Nf3 Nf6', 'e4 dxe4'], after='qgd')
+c('tartqgd', 1600, D4B, 'Queen’s Gambit: Tartakower', 'b', 'd4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O Nf3 h6 Bh4 b6',
+  'Savielly Tartakower introduced it in 1922. Spassky, Karpov and Kasparov all played it in matches for the world title.',
+  ['…Bb7 or …Be6', '…c5 with hanging pawns and active pieces', '…Ne4 to trade'],
+  'After cxd5 the pawns on c5 and d5 can become weak. Keep the pieces active around them.', [],
+  [v('Tartakower Defense Opening Theory (Hanging Pawns)', 'dsTMMvvFKc8'), v('Queen’s Gambit Declined, Tartakower variation (ChessNetwork)', 'GxGM-_WdZn8')], via=['cxd5 Nxd5 Bxe7 Qxe7 Nxd5 exd5', 'Be2 Bb7', 'Bd3 Bb7', 'Rc1 Bb7'], after='laskerd')
+c('semitar', 1500, D4B, 'Semi-Tarrasch Defense', 'b', 'd4 d5 c4 e6 Nc3 Nf6 Nf3 c5',
+  'Pillsbury and Alekhine used it, and Keres and Korchnoi after them. Black avoids the isolated pawn by taking back with the knight.',
+  ['5.cxd5 Nxd5 6.e4 Nxc3 7.bxc3 cxd4', '…Bb4+ to trade bishops', '…b6 and …Bb7'],
+  'White’s passed d-pawn is strong. Polugaevsky and Spassky won famous games with d5.', [],
+  [v('Semi-Tarrasch Defense Opening Theory (Hanging Pawns)', 'KNg5A_XZGfY'), v('The Semi-Tarrasch explained by Leinier Domínguez (Chessable)', 'zvVBjUayLhg')], via=['cxd5 Nxd5 e4 Nxc3 bxc3 cxd4 cxd4 Bb4+', 'cxd5 Nxd5 e3 Nc6', 'e3 Nc6'], after='tarrasch')
+c('ragozin', 1600, D4B, 'Ragozin Defense', 'b', 'd4 d5 c4 e6 Nf3 Nf6 Nc3 Bb4',
+  'Vyacheslav Ragozin developed it in the 1930s. A mix of Queen’s Gambit and Nimzo-Indian, active from the start.',
+  ['…dxc4 and …c5', '5.cxd5 exd5 6.Bg5 h6', '5.Qa4+ Nc6'],
+  'After 5.Bg5 h6 6.Bxf6 Qxf6 you have the bishops, White has the center.', [],
+  [v('Ragozin Defense Opening Theory (Hanging Pawns)', '6oRtSS4lENo'), v('Win with Ragozin Defense (TheChessWorld)', 'asmuH_dL5nQ')], via=['cxd5 exd5 Bg5 h6', 'Bg5 h6 Bxf6 Qxf6', 'Qa4+ Nc6'], after='semitar')
+c('tango', 1400, D4B, 'Black Knights’ Tango', 'b', 'd4 Nf6 c4 Nc6',
+  'Carlos Torre from Mexico played it in 1925 and Alexander Kevitz in New York. Georgi Orlov brought it back in the 1990s with the new name.',
+  ['3.d5 Ne5 and the knights dance', '3.Nf3 e6 and …Bb4+', '3.Nc3 e5'],
+  'After 3.d5 Ne5 4.e4 e6 5.f4 Ng6 White’s center looks big. Hit it with …exd5 and …Bc5.', [],
+  [v('The Black Knights’ Tango (Saint Louis Chess Club)', 'Bgs2Vrr6OAY'), v('Learn to Play the Black Knights’ Tango! (The Chess Giant)', 'kbCN8Bw_Vf4')], via=['d5 Ne5 e4 e6', 'Nf3 e6 Nc3 Bb4', 'Nf3 e6 a3 d6', 'Nc3 e5'], after='budapest')
+c('polish', 1100, D4B, 'Polish Defense (1…b5)', 'b', 'd4 b5',
+  'Alexander Wagner of Poland wrote about it shortly before the First World War. Magnus Carlsen has used it for fun in fast games.',
+  ['…Bb7 on the long diagonal', '…a6 or …b4 to keep the pawn', '…Nf6, …e6 and …c5'],
+  'White gets the center with 2.e4. After 2…Bb7 3.Bxb5 Bxe4 the pawns are even, but White develops faster.', [],
+  [v('The Polish Defense (1.d4 b5) (ChessGeek)', 'It2wpUWkJHc'), v('Magnus Carlsen’s 1.d4 b5?! (Magnus Teaches Chess)', 'Zi6vEAPxKQI')], via=['e4 Bb7 Bd3 a6', 'e4 Bb7 f3 a6', 'e4 Bb7 Bxb5 Bxe4', 'Nf3 Bb7'], after='oldbenoni')
+c('englishd', 1500, D4B, 'English Defense (2…b6)', 'b', 'd4 e6 c4 b6',
+  'Tony Miles, Raymond Keene and other English players built it in the 1970s. Black gives White the center and shoots at it.',
+  ['…Bb7 and …Bb4', '…f5 against e4', '…Qh4 when the center shakes'],
+  '3.e4 Bb7 4.Bd3 f5!? is wild. 4…Bb4+ and 4…Nc6 are the calmer moves.', [],
+  [v('e6 b6 chess opening: Opening Guide (ChessGeek)', 'D-l9c0G5j-s'), v('1…b6 Against 1.e4 & 1.d4 (Remote Chess Academy)', 'twOCQNjeT3M')], via=['e4 Bb7 Nc3 Bb4', 'e4 Bb7 Bd3 Bb4+', 'Nc3 Bb7', 'a3 Bb7'], after='polish')
+c('keresd', 1300, D4B, 'Keres Defense (2…Bb4+)', 'b', 'd4 e6 c4 Bb4+',
+  'Paul Keres played it in the 1930s and 1940s. It is also called the Kangaroo. Black checks first and decides later.',
+  ['3.Bd2 a5 or 3…Bxd2+', '3.Nc3 with a Nimzo-Indian or …c5 and …f5', '…d6 and …e5'],
+  'Trade the bishop, then put your pawns on dark squares.', [],
+  [v('Confront D4! Learn the Keres Defense (William Huynh)', '54ky4iwj5CI'), v('Nobody Expects THIS Setup: Keres Defense (Miodrag Perunovic)', 'pD7E8S3Tboo')], via=['Bd2 a5', 'Nc3 c5', 'Nd2 d5'], after='englishd')
+c('stonedutch', 1400, D4B, 'Dutch: Stonewall', 'b', 'd4 f5 g3 Nf6 Bg2 e6 c4 d5',
+  'Mikhail Botvinnik won many games with it in the 1930s and 1940s. Four pawns make a wall, and the knight sits on e4.',
+  ['…c6, …Bd6 and …O-O', '…Ne4 and …Qe7', '…b6 and …Bb7, or …Bd7-e8-h5'],
+  'The square e5 belongs to White. Trade the dark-squared bishops only when White has to spend time on it.', [],
+  [v('Rapport’s Stonewall Dutch Quickstarter Guide (GingerGM)', 'NhVjALjT4Ao')], via=['Nf3 c6 O-O Bd6', 'Nh3 c6'], after='dutch')
+c('mieses', 900, FL, 'Mieses Opening (1.d3)', 'w', 'd3',
+  'Jacques Mieses played it, and Garry Kasparov chose it against the computer Deep Blue in 1997 to get it out of its book.',
+  ['e4 and g3 with a King’s Indian Attack', 'c4 with an English', 'Nf3, Bg2 and O-O'],
+  'You give Black the center. Strike at it with e4 or c4 in time.', [],
+  [v('Learn to Play the Mieses Opening! (The Chess Giant)', 'bE3zO5hIrMM'), v('Mieses Opening Explained (ChessDoctrine)', 'DzwCSA2dqcs')], via=['d5 Nf3', 'e5 Nf3 Nc6 g3', 'Nf6 Nf3'], after='saragossa')
+
 HISTORICAL = set('moller steinitzg hanstein alapinop portop lopezop vdamiano vgreco chigfr cunning steinruy birdruy cozio cordel hungar scotchst rub4 lowen sicpin nimzsic '
                  'owen stgeorge oldbenoni cambridge laskerd anderssen kruijs saragossa evans muzio kiese allgaier kbg bishop boden urusov centre danish ponziani philidor philctr calabrese '
-                 'falkbeer chigorin albin from staunton'.split())     # the filter “Historical”: played long ago, rare today
+                 'falkbeer chigorin albin from staunton breyer mason tartkg franken viennam canal chatard f4sic bowdler velim alek4 modstein smysruy kgdecl ulvestad '
+                 'fritz okelly maccut rubinfr bronlars kid4 samnimzo baltic austrian winaslav janowski tango polish englishd keresd stonedutch mieses'.split())     # the filter “Historical”: played long ago, rare today
 
 
 _roots = {}
@@ -1143,44 +1351,44 @@ def course_for(board, side=None):
 # tests/test_core.py checks the last column against the lines of the courses.
 _E5 = ('italian evans fried maxlange nakhmanson jerome ruy scotch scotchg goring vienna viennag allgaier kg kbg kiese muzio fourkn halloween '
        'belgrade cochrane bishop urusov boden centre danish ponziani vpetrov vphilidor moller steinitzg hanstein vdamiano vgreco alapinop portop '
-       'lopezop')
+       'lopezop canal exruy viennam breyer mason tartkg')
 AGAINST = [dict(id=i, name=n, side=s, lines=l.split(' | '), courses=c.split()) for i, n, s, l, c in (
     ('e5', '1…e5', 'w', 'e4 e5', _E5),
     ('petrov', 'Petrov Defense', 'w', 'e4 e5 Nf3 Nf6', 'vpetrov cochrane'),
     ('philidor', 'Philidor Defense', 'w', 'e4 e5 Nf3 d6', 'vphilidor'),
-    ('sicilian', 'Sicilian Defense', 'w', 'e4 c5', 'opensic alapin closedsic grandprix morra wingsic rosso moscow'),
+    ('sicilian', 'Sicilian Defense', 'w', 'e4 c5', 'opensic alapin closedsic grandprix morra wingsic rosso moscow keresatt velim f4sic bowdler'),
     ('najdorf', 'Sicilian: Najdorf', 'w', 'e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6', 'opensic'),
     ('dragon', 'Sicilian: Dragon', 'w', 'e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6', 'opensic'),
-    ('french', 'French Defense', 'w', 'e4 e6', 'vfrench milner wingfr ortho duhm kia chigfr'),
-    ('caro', 'Caro-Kann Defense', 'w', 'e4 c6', 'vcaro fantasy hillbilly'),
+    ('french', 'French Defense', 'w', 'e4 e6', 'vfrench milner wingfr ortho duhm kia chigfr chatard'),
+    ('caro', 'Caro-Kann Defense', 'w', 'e4 c6', 'vcaro fantasy hillbilly panov'),
     ('scandi', 'Scandinavian Defense', 'w', 'e4 d5', 'vscandi tennison'),
-    ('alekhine', 'Alekhine Defense', 'w', 'e4 Nf6', 'valekhine'),
+    ('alekhine', 'Alekhine Defense', 'w', 'e4 Nf6', 'valekhine alek4'),
     ('pirc', 'Pirc Defense', 'w', 'e4 d6', 'vpirc'),
     ('modern', 'Modern Defense', 'w', 'e4 g6', 'vmodern'),
-    ('d5', '1…d5', 'w', 'd4 d5', 'qgdw qgaw slavw marshsemi geller london colle stonewall veresov richter bdg valbin'),
+    ('d5', '1…d5', 'w', 'd4 d5', 'qgdw qgaw slavw marshsemi geller london colle stonewall veresov richter bdg valbin collez'),
     ('qgd', 'Queen’s Gambit Declined', 'w', 'd4 d5 c4 e6', 'qgdw marshsemi'),
     ('qga', 'Queen’s Gambit Accepted', 'w', 'd4 d5 c4 dxc4', 'qgaw'),
     ('slav', 'Slav Defense', 'w', 'd4 d5 c4 c6', 'slavw geller'),
     ('semislav', 'Semi-Slav Defense', 'w', 'd4 d5 c4 c6 Nf3 Nf6 Nc3 e6', 'qgdw slavw'),
     ('tarrasch', 'Tarrasch Defense', 'w', 'd4 d5 c4 e6 Nc3 c5', 'qgdw'),
     ('albin', 'Albin Countergambit', 'w', 'd4 d5 c4 e5', 'valbin'),
-    ('nf6', '1…Nf6', 'w', 'd4 Nf6', 'catalan tromp torre vkid vgrun vnimzo vbenoni vbenko vbudapest'),
-    ('nimzo', 'Nimzo-Indian Defense', 'w', 'd4 Nf6 c4 e6 Nc3 Bb4', 'vnimzo'),
-    ('kid', 'King’s Indian Defense', 'w', 'd4 Nf6 c4 g6 Nc3 Bg7', 'vkid'),
+    ('nf6', '1…Nf6', 'w', 'd4 Nf6', 'catalan tromp torre vkid vgrun vnimzo vbenoni vbenko vbudapest kid4 samnimzo'),
+    ('nimzo', 'Nimzo-Indian Defense', 'w', 'd4 Nf6 c4 e6 Nc3 Bb4', 'vnimzo samnimzo'),
+    ('kid', 'King’s Indian Defense', 'w', 'd4 Nf6 c4 g6 Nc3 Bg7', 'vkid kid4'),
     ('grunfeld', 'Grünfeld Defense', 'w', 'd4 Nf6 c4 g6 Nc3 d5', 'vgrun'),
     ('benoni', 'Benoni and Benko', 'w', 'd4 Nf6 c4 c5', 'vbenoni vbenko'),
     ('budapest', 'Budapest Gambit', 'w', 'd4 Nf6 c4 e5', 'vbudapest'),
     ('dutch', 'Dutch Defense', 'w', 'd4 f5', 'vdutch staunton'),
     ('englund', 'Englund Gambit', 'w', 'd4 e5', 'venglund'),
-    ('italian', 'Italian Game', 'b', 'e4 e5 Nf3 Nc6 Bc4', 'e5black traxler rousseau shilling vevans hungar'),
-    ('fried', 'Fried Liver and Knight Attack', 'b', 'e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5', 'e5black traxler'),
+    ('italian', 'Italian Game', 'b', 'e4 e5 Nf3 Nc6 Bc4', 'e5black traxler rousseau shilling vevans hungar ulvestad fritz'),
+    ('fried', 'Fried Liver and Knight Attack', 'b', 'e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5', 'e5black traxler ulvestad fritz'),
     ('evans', 'Evans Gambit', 'b', 'e4 e5 Nf3 Nc6 Bc4 Bc5 b4', 'vevans'),
-    ('ruy', 'Ruy Lopez', 'b', 'e4 e5 Nf3 Nc6 Bb5', 'e5black berlin morphy schliemann marshall steinruy birdruy cozio cordel'),
+    ('ruy', 'Ruy Lopez', 'b', 'e4 e5 Nf3 Nc6 Bb5', 'e5black berlin morphy schliemann marshall steinruy birdruy cozio cordel modstein smysruy openruy'),
     ('scotch', 'Scotch Game', 'b', 'e4 e5 Nf3 Nc6 d4', 'e5black scotchst'),
     ('fourkn', 'Four Knights Game', 'b', 'e4 e5 Nf3 Nc6 Nc3', 'e5black rub4'),
     ('ponziani', 'Ponziani Opening', 'b', 'e4 e5 Nf3 Nc6 c3', 'e5black'),
-    ('vienna', 'Vienna Game', 'b', 'e4 e5 Nc3', 'e5black'),
-    ('kg', 'King’s Gambit', 'b', 'e4 e5 f4', 'e5black falkbeer cunning'),
+    ('vienna', 'Vienna Game', 'b', 'e4 e5 Nc3', 'e5black franken'),
+    ('kg', 'King’s Gambit', 'b', 'e4 e5 f4', 'e5black falkbeer cunning kgdecl'),
     ('bishop', 'Bishop’s Opening', 'b', 'e4 e5 Bc4', 'e5black calabrese'),
     ('danish', 'Center Game and Danish Gambit', 'b', 'e4 e5 d4', 'e5black'),
     ('opensic', 'Open Sicilian', 'b', 'e4 c5 Nf3 d6 d4 | e4 c5 Nf3 Nc6 d4 | e4 c5 Nf3 e6 d4', 'najdorf dragon schev classical antisic accdragon svesh taimanov kan lowen sicpin'),
@@ -1188,8 +1396,8 @@ AGAINST = [dict(id=i, name=n, side=s, lines=l.split(' | '), courses=c.split()) f
     ('morra', 'Smith-Morra Gambit', 'b', 'e4 c5 d4', 'antisic'),
     ('closed', 'Closed Sicilian and Grand Prix', 'b', 'e4 c5 Nc3', 'antisic'),
     ('rosso', 'Moscow and Rossolimo', 'b', 'e4 c5 Nf3 d6 Bb5+ | e4 c5 Nf3 Nc6 Bb5', 'antisic'),
-    ('qg', 'Queen’s Gambit', 'b', 'd4 d5 c4', 'qgd qga slav semislav tarrasch hennig albin chigorin cambridge laskerd'),
-    ('c4', '1…Nf6 2.c4', 'b', 'd4 Nf6 c4', 'nimzo qid bogo kid grunfeld benoni benko blumenfeld budapest fajaro oldindian vcatalan'),
+    ('qg', 'Queen’s Gambit', 'b', 'd4 d5 c4', 'qgd qga slav semislav tarrasch hennig albin chigorin cambridge laskerd janowski tartqgd winaslav semitar ragozin baltic austrian'),
+    ('c4', '1…Nf6 2.c4', 'b', 'd4 Nf6 c4', 'nimzo qid bogo kid grunfeld benoni benko blumenfeld budapest fajaro oldindian vcatalan tango'),
     ('catalan', 'Catalan Opening', 'b', 'd4 Nf6 c4 e6 g3', 'vcatalan'),
     ('london', 'London System', 'b', 'd4 Nf6 Nf3 e6 Bf4 | d4 d5 Bf4 | d4 Nf6 Bf4', 'vlondon'),
     ('torre', 'Torre Attack', 'b', 'd4 Nf6 Nf3 e6 Bg5', 'vlondon'),

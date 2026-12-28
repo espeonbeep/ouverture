@@ -162,11 +162,16 @@ class Book:
 
     # --- games
     def find_games(self, text='', prefix='', limit=300, old=None):
-        """old: True for the historical games in the order of time, False for the others, None for all"""
+        """old: True for the historical games in the order of time, or those of some years (from, to); False for the others, None for all"""
         sql, args = 'select id, white, black, we, be, result, year, event from game', []
         cond = []
         if old is not None:
-            cond.append(f'old={int(old)}')
+            cond.append(f'old={int(bool(old))}')
+            if isinstance(old, tuple):      # “19th c.” counts as 19
+                cond.append('cast(year as int) between %d and %d' % old)
+                limit = max(limit, 1000)
+            elif old:
+                limit = max(limit, 1000)
         for w in text.split():
             cond.append('(white like ? or black like ? or event like ? or year = ?)')
             args += [f'%{w}%', f'%{w}%', f'%{w}%', w]

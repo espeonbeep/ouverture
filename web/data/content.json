@@ -96,6 +96,37 @@
    ]
   },
   {
+   "id": "canal",
+   "level": 1200,
+   "group": "White: 1.e4",
+   "title": "Italian: Canal Variation",
+   "side": "w",
+   "line": "e4 e5 Nf3 Nc6 Bc4 Bc5 d3 Nf6 Nc3 d6 Bg5",
+   "idea": "Esteban Canal, born in Peru and at home in Italy, gave this old pin new life in the 1920s. Simple development with a sting.",
+   "plans": [
+    "Nd5 against the pinned knight",
+    "Bxf6 and Nd5 to win the d5 square",
+    "c3 and d4 later"
+   ],
+   "watch": "Do not castle too early: after …h6, …g5 and …h5 Black would attack your king.",
+   "books": [],
+   "videos": [
+    [
+     "Italian Game: The Giuoco Pianissimo",
+     "https://www.youtube.com/watch?v=9Q2oa73y5PU"
+    ],
+    [
+     "Italian Game: Chigorin’s Trap",
+     "https://www.youtube.com/watch?v=a_qVyIACktM"
+    ]
+   ],
+   "via": [
+    "h6 Bxf6 Qxf6 Nd5 Qd8 c3",
+    "Na5 Bb3",
+    "Be6 Nd5"
+   ]
+  },
+  {
    "id": "fried",
    "level": 600,
    "group": "White: 1.e4",
@@ -267,6 +298,39 @@
    "via": []
   },
   {
+   "id": "exruy",
+   "level": 1300,
+   "group": "White: 1.e4",
+   "title": "Ruy Lopez: Exchange Variation",
+   "side": "w",
+   "line": "e4 e5 Nf3 Nc6 Bb5 a6 Bxc6",
+   "idea": "Emanuel Lasker beat Capablanca with it in 1914, Bobby Fischer brought it back in 1966. White spoils Black’s pawns and plays for the endgame.",
+   "plans": [
+    "O-O and d4, trade the pieces",
+    "The pawn majority on the kingside wins the endgame",
+    "Nxe5 only when the queen cannot fork on d4"
+   ],
+   "watch": "After 4…dxc6 5.Nxe5? Qd4 Black has the pawn back at once. Castle first.",
+   "books": [],
+   "videos": [
+    [
+     "Ruy Lopez: Exchange Variation (Hanging Pawns)",
+     "https://www.youtube.com/watch?v=W72Vw-DxvA0"
+    ],
+    [
+     "How to win fast with the Ruy Lopez Exchange",
+     "https://www.youtube.com/watch?v=MP0K_rMCjok"
+    ]
+   ],
+   "via": [
+    "dxc6 O-O f6 d4",
+    "dxc6 O-O Bg4 h3",
+    "dxc6 O-O Qd6 d4",
+    "dxc6 O-O Bd6 d4",
+    "bxc6 d4"
+   ]
+  },
+  {
    "id": "scotch",
    "level": 800,
    "group": "White: 1.e4",
@@ -418,6 +482,36 @@
    ]
   },
   {
+   "id": "viennam",
+   "level": 1400,
+   "group": "White: 1.e4",
+   "title": "Vienna: Mieses Variation",
+   "side": "w",
+   "line": "e4 e5 Nc3 Nf6 g3",
+   "idea": "Jacques Mieses played it early in the 20th century, Vasily Smyslov made it a quiet positional weapon in the 1950s and 1960s.",
+   "plans": [
+    "Bg2, Nge2 and O-O",
+    "f4 when the pieces stand ready",
+    "Pressure on d5"
+   ],
+   "watch": "Black frees the game with 3…d5 4.exd5 Nxd5 5.Bg2. Take on c3 only helps your center.",
+   "books": [],
+   "videos": [
+    [
+     "Vienna Game Mieses Variation (3.g3): Ideas, Principles and Common Variations (Hanging Pawns)",
+     "https://www.youtube.com/watch?v=pj--06rHH5Q"
+    ],
+    [
+     "Simplified Openings: Vienna 3.g3 (GM Alex Colovic)",
+     "https://www.youtube.com/watch?v=APvG0vHPE3w"
+    ]
+   ],
+   "via": [
+    "d5 exd5 Nxd5 Bg2",
+    "Bc5 Bg2"
+   ]
+  },
+  {
    "id": "steinitzg",
    "level": 1400,
    "group": "White: 1.e4",
@@ -542,6 +636,95 @@
    "via": [
     "Qh4+ Kf1",
     "Nf6 Nc3"
+   ]
+  },
+  {
+   "id": "breyer",
+   "level": 1500,
+   "group": "White: 1.e4",
+   "title": "King’s Gambit: Breyer Gambit",
+   "side": "w",
+   "line": "e4 e5 f4 exf4 Qf3",
+   "idea": "Gyula Breyer of Hungary, one of the most original minds of the 1910s, brought the queen out on move three. She wins the pawn back and looks at f7.",
+   "plans": [
+    "Qxf4 to win the pawn back",
+    "Nc3 and Nd5 against c7",
+    "Bc4 with pressure on f7"
+   ],
+   "watch": "The queen stands where the king’s knight belongs. 3…Nc6 aims at d4 and 3…d5 opens the game. With good play Black is better, so count on surprise.",
+   "books": [],
+   "videos": [
+    [
+     "King’s Gambit Accepted, Breyer Gambit: a game",
+     "https://www.youtube.com/watch?v=0H9iDLUmEKw"
+    ],
+    [
+     "The King’s Gambit explained in 4 minutes (Chess Vibes)",
+     "https://www.youtube.com/watch?v=S2hd1UxEAvo"
+    ]
+   ],
+   "via": [
+    "Nc6 Qxf4 Bd6 Qe3 Nf6 Nf3 O-O d4",
+    "d5 exd5 Nf6 Nc3 Bd6 d3 O-O Bxf4",
+    "Qh4+ g3 fxg3 hxg3",
+    "Nf6 e5 Qe7 Qe2",
+    "d6 Qxf4 Nc6 Nf3 Nf6 Bc4"
+   ]
+  },
+  {
+   "id": "mason",
+   "level": 1600,
+   "group": "White: 1.e4",
+   "title": "King’s Gambit: Mason Gambit",
+   "side": "w",
+   "line": "e4 e5 f4 exf4 Nc3",
+   "idea": "James Mason’s idea, and a favorite of the young Paul Keres in his correspondence games of the 1930s. White lets the king walk to e2 and aims a knight at d5.",
+   "plans": [
+    "3…Qh4+ 4.Ke2, then Nf3 with tempo",
+    "Nd5 against c7",
+    "d4 and Bxf4"
+   ],
+   "watch": "After 3…Qh4+ 4.Ke2 d5! Black opens lines at your king. Know 5.Nxd5.",
+   "books": [],
+   "videos": [
+    [
+     "The Mason-Keres Gambit in 60 minutes: preview (ChessBase, Daniel King)",
+     "https://www.youtube.com/watch?v=DsKcTL7Kr6Q"
+    ]
+   ],
+   "via": [
+    "Qh4+ Ke2 d5 Nxd5",
+    "Qh4+ Ke2 d6 Nf3",
+    "Qh4+ Ke2 Nc6 Nf3"
+   ]
+  },
+  {
+   "id": "tartkg",
+   "level": 1400,
+   "group": "White: 1.e4",
+   "title": "King’s Gambit: Tartakower",
+   "side": "w",
+   "line": "e4 e5 f4 exf4 Be2",
+   "idea": "The Lesser Bishop’s Gambit. Savielly Tartakower surprised the world’s best with it at New York in 1924.",
+   "plans": [
+    "Bf3 or Nf3 and a quick O-O",
+    "d4 and Bxf4",
+    "The bishop cannot be hit by …d5 as on c4"
+   ],
+   "watch": "3…d5 4.exd5 Nf6 is a good answer. Play c4 or Nf3 and do not cling to the pawn.",
+   "books": [],
+   "videos": [
+    [
+     "King’s Gambit Crash Course (ChesswithAkeem)",
+     "https://www.youtube.com/watch?v=_dXX5iQ4FyM"
+    ]
+   ],
+   "via": [
+    "d5 exd5 Nf6 Nf3 Nxd5 d4",
+    "Nc6 d4 d5 exd5 Qxd5 Nf3",
+    "Ne7 d4 d5 exd5 Nxd5 Nf3",
+    "d6 d4 Nf6 Nc3",
+    "Qh4+ Kf1 Nc6 Nf3"
    ]
   },
   {
@@ -1146,6 +1329,68 @@
    "via": []
   },
   {
+   "id": "keresatt",
+   "level": 1700,
+   "group": "White: 1.e4",
+   "title": "Sicilian: Keres Attack",
+   "side": "w",
+   "line": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 e6 g4",
+   "idea": "Paul Keres played 6.g4 in 1943 and changed the Scheveningen for good. The pawn chases the knight from f6 before Black is ready.",
+   "plans": [
+    "g5 and the knight must go",
+    "h4, Be3, Qd2 and O-O-O",
+    "Bg2 or Rg1 to support the pawns"
+   ],
+   "watch": "6…h6 is the main answer. Take your time with h4 and Rg1 before g5.",
+   "books": [],
+   "videos": [
+    [
+     "Polgar’s Keres Attack Crushes Kasimdzhanov (ChessNetwork)",
+     "https://www.youtube.com/watch?v=S8WuzLsaFpM"
+    ],
+    [
+     "Sicilian Keres Attack: Hracek vs Shirov (kingscrusher)",
+     "https://www.youtube.com/watch?v=9Z5JwUvY-yA"
+    ]
+   ],
+   "via": [
+    "h6 h4 Nc6 Rg1",
+    "Nc6 g5 Nd7",
+    "a6 g5 Nfd7",
+    "Be7 g5 Nfd7"
+   ]
+  },
+  {
+   "id": "velim",
+   "level": 1800,
+   "group": "White: 1.e4",
+   "title": "Sicilian: Velimirović Attack",
+   "side": "w",
+   "line": "e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 Nf6 Nc3 d6 Bc4 e6 Be3 Be7 Qe2",
+   "idea": "Dragoljub Velimirović of Yugoslavia built this setup in the 1960s. White castles long and throws everything at the king.",
+   "plans": [
+    "O-O-O, g4 and g5",
+    "Bb3 out of the way of …d5 and …Na5",
+    "A knight sacrifice on d5 or f5"
+   ],
+   "watch": "It is a race. If you lose a move, …b5, …b4 and …Nc5 come first.",
+   "books": [],
+   "videos": [
+    [
+     "Sicilian: Velimirovic Attack (GM Ben Finegold)",
+     "https://www.youtube.com/watch?v=ESMQnVT7jMM"
+    ],
+    [
+     "FAMOUS Velimirovic Attack vs Sicilian! (Miodrag Perunovic)",
+     "https://www.youtube.com/watch?v=wG3PRM0i9lg"
+    ]
+   ],
+   "via": [
+    "O-O O-O-O a6 Bb3 Qc7",
+    "a6 O-O-O Qc7 Bb3"
+   ]
+  },
+  {
    "id": "alapin",
    "level": 1000,
    "group": "White: 1.e4",
@@ -1224,6 +1469,65 @@
     "e6 f4",
     "g6 f4",
     "a6 f4"
+   ]
+  },
+  {
+   "id": "f4sic",
+   "level": 1300,
+   "group": "White: 1.e4",
+   "title": "Sicilian: McDonnell Attack",
+   "side": "w",
+   "line": "e4 c5 f4",
+   "idea": "Named after Alexander McDonnell, La Bourdonnais’ great rival, and long the direct way against the Sicilian. White wants the kingside at once.",
+   "plans": [
+    "Nf3, Bb5 and O-O",
+    "d3, Qe1 and Qh4",
+    "f5 to open the f-file"
+   ],
+   "watch": "2…d5! is the best answer. After 3.exd5 Nf6 Black gives a pawn for quick play, so give it back when it helps.",
+   "books": [],
+   "videos": [
+    [
+     "Sicilian McDonnell Attack (2.f4) (Hanging Pawns)",
+     "https://www.youtube.com/watch?v=1fT9aSl1cGE"
+    ]
+   ],
+   "via": [
+    "d5 exd5 Nf6 Bb5+",
+    "d5 exd5 Qxd5 Nc3",
+    "Nc6 Nf3",
+    "e6 Nf3"
+   ]
+  },
+  {
+   "id": "bowdler",
+   "level": 900,
+   "group": "White: 1.e4",
+   "title": "Sicilian: Bowdler Attack",
+   "side": "w",
+   "line": "e4 c5 Bc4",
+   "idea": "Thomas Bowdler played it in the 18th century and Adolf Anderssen at London in 1851. Easy to play, but Black gets a good game with …e6.",
+   "plans": [
+    "Nc3, d3 and Nge2",
+    "a3 or a4 so that the bishop has a home",
+    "f4 with a kingside attack"
+   ],
+   "watch": "2…e6 prepares …d5 with tempo on the bishop. Play Nc3 and be ready for Ba2 or exd5.",
+   "books": [],
+   "videos": [
+    [
+     "Bowdler Attack: a bad opening played 55 000 000 times (Hanging Pawns)",
+     "https://www.youtube.com/watch?v=U3VS2Yh8ES8"
+    ],
+    [
+     "What is The Bowdler Attack?",
+     "https://www.youtube.com/watch?v=o12epkA2jeE"
+    ]
+   ],
+   "via": [
+    "e6 Nc3",
+    "Nc6 Nc3",
+    "d6 Nc3"
    ]
   },
   {
@@ -1380,6 +1684,39 @@
    ],
    "via": [
     "Nc6 Nf3 Qb6 Bd3 cxd4 cxd4 Bd7 O-O Nxd4 Nxd4 Qxd4 Nc3"
+   ]
+  },
+  {
+   "id": "chatard",
+   "level": 1700,
+   "group": "White: 1.e4",
+   "title": "French: Alekhine-Chatard Attack",
+   "side": "w",
+   "line": "e4 e6 d4 d5 Nc3 Nf6 Bg5 Be7 e5 Nfd7 h4",
+   "idea": "Eugène Chatard found it and Alexander Alekhine made it famous at Mannheim in 1914. White offers the h-pawn for an open file.",
+   "plans": [
+    "6…Bxg5 7.hxg5 Qxg5 8.Nh3 with a lead in development",
+    "Qg4 and Bd3",
+    "O-O-O and an attack on the h-file"
+   ],
+   "watch": "Against 6…c5 or 6…a6 keep calm: Bxe7 or Qg4 and f4 still give you the center.",
+   "books": [],
+   "videos": [
+    [
+     "Alekhine-Chatard Attack, French Defence Explained (Chessentials)",
+     "https://www.youtube.com/watch?v=NAPls7X9Ejw"
+    ],
+    [
+     "Smashing the French with the Alekhine-Chatard Attack (Miodrag Perunovic)",
+     "https://www.youtube.com/watch?v=xb0G_ih_n2c"
+    ]
+   ],
+   "via": [
+    "Bxg5 hxg5 Qxg5 Nh3",
+    "c5 Bxe7",
+    "a6 Qg4",
+    "O-O Bd3",
+    "h6 Be3"
    ]
   },
   {
@@ -1592,6 +1929,37 @@
    ]
   },
   {
+   "id": "panov",
+   "level": 1400,
+   "group": "White: 1.e4",
+   "title": "Caro-Kann: Panov Attack",
+   "side": "w",
+   "line": "e4 c6 d4 d5 exd5 cxd5 c4",
+   "idea": "Vasily Panov recommended it around 1930 and Mikhail Botvinnik took it into his biggest games. It leads to an open game with an isolated pawn.",
+   "plans": [
+    "Nc3, Nf3 and a bishop to d3 or c4",
+    "Ne5 and an attack on the king",
+    "d5 at the right moment"
+   ],
+   "watch": "The pawn on d4 is weak in the endgame. Keep the pieces on and attack.",
+   "books": [],
+   "videos": [
+    [
+     "Panov-Botvinnik Attack: Fight the Caro-Kann aggressively (Hanging Pawns)",
+     "https://www.youtube.com/watch?v=hWLTjQ8LMeE"
+    ],
+    [
+     "Master Class: Panov Attack",
+     "https://www.youtube.com/watch?v=KV90PAgPO2A"
+    ]
+   ],
+   "via": [
+    "Nf6 Nc3 e6 Nf3",
+    "Nf6 Nc3 Nc6 Nf3",
+    "Nf6 Nc3 g6 cxd5"
+   ]
+  },
+  {
    "id": "hillbilly",
    "level": 700,
    "group": "White: 1.e4",
@@ -1709,6 +2077,38 @@
    ]
   },
   {
+   "id": "alek4",
+   "level": 1600,
+   "group": "White: 1.e4",
+   "title": "Alekhine: Four Pawns Attack",
+   "side": "w",
+   "line": "e4 Nf6 e5 Nd5 d4 d6 c4 Nb6 f4",
+   "idea": "When Alekhine showed his defense in 1921, the masters of the time answered like this: take the whole center and dare Black to break it.",
+   "plans": [
+    "Nc3, Be3 and Nf3 to hold the center",
+    "c5 or d5 to push the pieces back",
+    "O-O and f5"
+   ],
+   "watch": "The center needs support on every move. After 5…dxe5 6.fxe5 Nc6 play Be3 before Nf3.",
+   "books": [],
+   "videos": [
+    [
+     "Alekhine’s Defence: Four Pawns Attack",
+     "https://www.youtube.com/watch?v=jwFOi039eeg"
+    ],
+    [
+     "Leela’s Four Pawns Attack Shreds KomodoDragon’s Alekhine (ChessNetwork)",
+     "https://www.youtube.com/watch?v=X4vzLdieJCU"
+    ]
+   ],
+   "via": [
+    "dxe5 fxe5 Nc6 Be3 Bf5 Nc3",
+    "dxe5 fxe5 c5 d5",
+    "dxe5 fxe5 Bf5 Nc3",
+    "g5 exd6"
+   ]
+  },
+  {
    "id": "vpirc",
    "level": 1000,
    "group": "White: 1.e4",
@@ -1789,6 +2189,37 @@
    "via": []
   },
   {
+   "id": "franken",
+   "level": 1700,
+   "group": "Black against 1.e4",
+   "title": "Frankenstein-Dracula Variation",
+   "side": "b",
+   "line": "e4 e5 Nc3 Nf6 Bc4 Nxe4",
+   "idea": "Tim Harding gave it this name in the 1970s because the play is so bloodthirsty. Black gives a rook on a8 and gets a huge center.",
+   "plans": [
+    "4.Qh5 Nd6 5.Bb3 Nc6 6.Nb5 g6",
+    "…b6 and …Bb7 after the knight takes a8",
+    "…Bg7, …e4 and a storm of pawns"
+   ],
+   "watch": "4.Qh5 threatens mate on f7. Only 4…Nd6 is good. After 5.Qxe5+ Qe7 the queens come off.",
+   "books": [],
+   "videos": [
+    [
+     "An Overlooked Opening: Frankenstein-Dracula Variation! (Chess Vibes)",
+     "https://www.youtube.com/watch?v=zcY7xc6vrfg"
+    ],
+    [
+     "The Most Underrated Chess Gambit: Frankenstein-Dracula",
+     "https://www.youtube.com/watch?v=JrsPhU_yeLo"
+    ]
+   ],
+   "via": [
+    "Qh5 Nd6 Bb3 Nc6 Nb5 g6 Qf3 f5 Qd5 Qe7 Nxc7+ Kd8 Nxa8 b6",
+    "Qh5 Nd6 Qxe5+ Qe7",
+    "Nxe4 d5"
+   ]
+  },
+  {
    "id": "traxler",
    "level": 1100,
    "group": "Black against 1.e4",
@@ -1814,6 +2245,68 @@
     ]
    ],
    "via": []
+  },
+  {
+   "id": "ulvestad",
+   "level": 1600,
+   "group": "Black against 1.e4",
+   "title": "Two Knights: Ulvestad",
+   "side": "b",
+   "line": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 b5",
+   "idea": "Olaf Ulvestad of Seattle published it in 1941. Black hits the bishop and is ready to give a pawn for open lines.",
+   "plans": [
+    "6.Bxb5 Qxd5 hits both g2 and the bishop",
+    "6.Bf1! Nd4 and the knight stands well",
+    "…Bb7 on the long diagonal"
+   ],
+   "watch": "The strange retreat 6.Bf1 is the strongest. Know your answer to it.",
+   "books": [],
+   "videos": [
+    [
+     "Italian Game: Ulvestad Variation",
+     "https://www.youtube.com/watch?v=xVjeDc7h8OE"
+    ],
+    [
+     "Simplified Openings: Ulvestad Main Line (GM Alex Colovic)",
+     "https://www.youtube.com/watch?v=ZLoaouYmtJM"
+    ]
+   ],
+   "via": [
+    "Bf1 Nd4 c3 Nxd5",
+    "Bxb5 Qxd5 Bxc6+ Qxc6",
+    "dxc6 bxc4"
+   ]
+  },
+  {
+   "id": "fritz",
+   "level": 1600,
+   "group": "Black against 1.e4",
+   "title": "Two Knights: Fritz Variation",
+   "side": "b",
+   "line": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nd4",
+   "idea": "The German master Alexander Fritz worked it out around 1900. The knight jumps into the middle instead of saving the pawn.",
+   "plans": [
+    "6.c3 b5! 7.Bf1 Nxd5",
+    "6.d6 Qxd6 and Black is well developed",
+    "…Qg5 or …Qh4 with an attack"
+   ],
+   "watch": "After 6.c3 b5 7.Bf1 Nxd5 White has 8.Ne4 and 8.cxd4. Play the attack, not the material.",
+   "books": [],
+   "videos": [
+    [
+     "Two Knights Defense Fritz Variation (Remote Chess Academy)",
+     "https://www.youtube.com/watch?v=LEz-QvHMjp8"
+    ],
+    [
+     "Two Knights Fritz: The Poisoned Rook Trap (Chess Traps)",
+     "https://www.youtube.com/watch?v=XMlkQw89t0k"
+    ]
+   ],
+   "via": [
+    "c3 b5 Bf1 Nxd5",
+    "d6 Qxd6",
+    "Nc3 h6"
+   ]
   },
   {
    "id": "vevans",
@@ -2074,6 +2567,70 @@
    ]
   },
   {
+   "id": "modstein",
+   "level": 1400,
+   "group": "Black against 1.e4",
+   "title": "Ruy Lopez: Modern Steinitz",
+   "side": "b",
+   "line": "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 d6",
+   "idea": "Capablanca, Alekhine and Keres all used it between the wars. Black holds e5 and keeps the choice of …b5 or …Bd7.",
+   "plans": [
+    "5.c3 Bd7 6.d4 with …Nge7 or …g6",
+    "…f5 against a slow White",
+    "5.Bxc6+ bxc6 and a strong center"
+   ],
+   "watch": "5.d4 b5 6.Bb3 Nxd4 7.Nxd4 exd4 8.Qxd4?? c5 traps the bishop: the Noah’s Ark Trap.",
+   "books": [],
+   "videos": [
+    [
+     "The Ruy Lopez: Modern Steinitz Defense",
+     "https://www.youtube.com/watch?v=W7RD4QZ8VPI"
+    ],
+    [
+     "Ruy Lopez, Modern (Deferred) Steinitz Defense (Hanging Pawns)",
+     "https://www.youtube.com/watch?v=ggin4Oe28VA"
+    ]
+   ],
+   "via": [
+    "c3 Bd7",
+    "d4 b5 Bb3 Nxd4",
+    "O-O Bd7",
+    "Bxc6+ bxc6"
+   ]
+  },
+  {
+   "id": "smysruy",
+   "level": 1500,
+   "group": "Black against 1.e4",
+   "title": "Ruy Lopez: Smyslov Defense",
+   "side": "b",
+   "line": "e4 e5 Nf3 Nc6 Bb5 g6",
+   "idea": "Steinitz had it first, Vasily Smyslov and Boris Spassky played it in the 20th century. The bishop goes to g7 and holds the center from there.",
+   "plans": [
+    "…Bg7 and …Nge7",
+    "…exd4 and …d5 when White takes too long",
+    "…a6 to ask the bishop"
+   ],
+   "watch": "After 4.d4 exd4 5.Bg5 be careful with the dark squares: 5…Be7 is safest.",
+   "books": [],
+   "videos": [
+    [
+     "Counter the Smyslov: theory and ideas (ChessGeek)",
+     "https://www.youtube.com/watch?v=asSv_Uy7EkI"
+    ],
+    [
+     "How to Beat the Smyslov Defense of the Ruy Lopez (Robert Plunkett)",
+     "https://www.youtube.com/watch?v=YPJjmd-JCp4"
+    ]
+   ],
+   "via": [
+    "c3 a6 Ba4 d6",
+    "d4 exd4 Nxd4 Bg7",
+    "d4 exd4 Bg5 Be7",
+    "O-O Bg7"
+   ]
+  },
+  {
    "id": "birdruy",
    "level": 1200,
    "group": "Black against 1.e4",
@@ -2185,6 +2742,36 @@
    ],
    "via": [
     "c3 d5 exd5 Nxd5 Nxe5 Nxe5 Rxe5 c6"
+   ]
+  },
+  {
+   "id": "openruy",
+   "level": 1600,
+   "group": "Black against 1.e4",
+   "title": "Ruy Lopez: Open Variation",
+   "side": "b",
+   "line": "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Nxe4",
+   "idea": "Siegbert Tarrasch called it the only right defense. Max Euwe trusted it, and Viktor Korchnoi used it against Karpov in the title match of 1978.",
+   "plans": [
+    "6.d4 b5 7.Bb3 d5 8.dxe5 Be6",
+    "…Nc5 or …Be7 and …O-O",
+    "…Bg4 and …d4 for active pieces"
+   ],
+   "watch": "Do not take on d4 at move six. 6…exd4 7.Re1 pins the knight.",
+   "books": [],
+   "videos": [
+    [
+     "Ruy Lopez: Open Spanish Explained",
+     "https://www.youtube.com/watch?v=kv1WdNdWZPc"
+    ],
+    [
+     "Aggressive Variation Against the Ruy Lopez for Black (Remote Chess Academy)",
+     "https://www.youtube.com/watch?v=fxImtfrMGI8"
+    ]
+   ],
+   "via": [
+    "d4 b5 Bb3 d5 dxe5 Be6",
+    "Re1 Nc5"
    ]
   },
   {
@@ -2452,6 +3039,37 @@
    ],
    "via": [
     "exd5 e4 d3 Nf6"
+   ]
+  },
+  {
+   "id": "kgdecl",
+   "level": 1200,
+   "group": "Black against 1.e4",
+   "title": "King’s Gambit Declined (2…Bc5)",
+   "side": "b",
+   "line": "e4 e5 f4 Bc5",
+   "idea": "The classical way to say no. The bishop on c5 stops White from castling, and the pawn on f4 stays in the way.",
+   "plans": [
+    "…d6, …Nf6 and …Nc6",
+    "…Bg4 to pin the knight",
+    "Trade on f4 only when it helps you"
+   ],
+   "watch": "3.fxe5?? loses to 3…Qh4+ 4.g3 Qxe4+ and the rook on h1 falls.",
+   "books": [],
+   "videos": [
+    [
+     "King’s Gambit Declined: Classical Defense (thechesswebsite)",
+     "https://www.youtube.com/watch?v=YFydlMqz3gk"
+    ],
+    [
+     "Classical Variation of the King’s Gambit Declined (Hanging Pawns)",
+     "https://www.youtube.com/watch?v=tCYNsrwyY-Q"
+    ]
+   ],
+   "via": [
+    "Nf3 d6 c3",
+    "Nf3 d6 Nc3 Nf6",
+    "fxe5 Qh4+ g3 Qxe4+"
    ]
   },
   {
@@ -2785,6 +3403,37 @@
    ]
   },
   {
+   "id": "okelly",
+   "level": 1300,
+   "group": "Black against 1.e4",
+   "title": "Sicilian: O’Kelly Variation",
+   "side": "b",
+   "line": "e4 c5 Nf3 a6",
+   "idea": "Albéric O’Kelly de Galway of Belgium, world champion of correspondence chess, played it in the middle of the 20th century.",
+   "plans": [
+    "3.d4 cxd4 4.Nxd4 Nf6 5.Nc3 e5! is what Black hopes for",
+    "3.c3 d5 or 3…Nf6",
+    "3.c4 Nc6 and …e6"
+   ],
+   "watch": "It only works fully against 3.d4. After 3.c3 and 3.c4 the move …a6 matters less, so know both.",
+   "books": [],
+   "videos": [
+    [
+     "O’Kelly Variation (2…a6), Sicilian Defense Theory (Hanging Pawns)",
+     "https://www.youtube.com/watch?v=tpa6DD6yQag"
+    ],
+    [
+     "O’Kelly Sicilian surprising and playable (GM Boris Avrukh)",
+     "https://www.youtube.com/watch?v=quDNMLhLcgU"
+    ]
+   ],
+   "via": [
+    "d4 cxd4 Nxd4 Nf6 Nc3 e5",
+    "c3 d5",
+    "c4 Nc6"
+   ]
+  },
+  {
    "id": "antisic",
    "level": 1300,
    "group": "Black against 1.e4",
@@ -2842,6 +3491,65 @@
    "via": []
   },
   {
+   "id": "maccut",
+   "level": 1600,
+   "group": "Black against 1.e4",
+   "title": "French: MacCutcheon Variation",
+   "side": "b",
+   "line": "e4 e6 d4 d5 Nc3 Nf6 Bg5 Bb4",
+   "idea": "John Lindsay McCutcheon of Pittsburgh beat Steinitz with it in an exhibition in 1885. A sharp counter that was popular in the early 1900s.",
+   "plans": [
+    "5.e5 h6! is the point",
+    "…Bxc3 and …Ne4",
+    "…c5 and an attack on the center"
+   ],
+   "watch": "After 5.e5 h6 6.Bd2 Bxc3 7.bxc3 Ne4 8.Qg4 play …g6 or …Kf8 to hold g7.",
+   "books": [],
+   "videos": [
+    [
+     "The French: McCutcheon Variation (Saint Louis Chess Club)",
+     "https://www.youtube.com/watch?v=nYlH2vvT8Hg"
+    ],
+    [
+     "The Underrated McCutcheon Variation (Chess Thinking)",
+     "https://www.youtube.com/watch?v=dKXiKCxFr7E"
+    ]
+   ],
+   "via": [
+    "e5 h6 Bd2 Bxc3 bxc3 Ne4 Qg4 g6",
+    "exd5 Qxd5"
+   ]
+  },
+  {
+   "id": "rubinfr",
+   "level": 1200,
+   "group": "Black against 1.e4",
+   "title": "French: Rubinstein Variation",
+   "side": "b",
+   "line": "e4 e6 d4 d5 Nc3 dxe4",
+   "idea": "Akiba Rubinstein’s sober way to play the French in the 1910s and 1920s. Black trades in the center and has no weaknesses.",
+   "plans": [
+    "…Nd7 and …Ngf6",
+    "…c5 to trade the d-pawn",
+    "…b6 and …Bb7"
+   ],
+   "watch": "White has more room. Get …c5 in before White is fully developed.",
+   "books": [],
+   "videos": [
+    [
+     "Rubinstein Variation of the French Defense (C10) (Hanging Pawns)",
+     "https://www.youtube.com/watch?v=THkLmg9vmv0"
+    ],
+    [
+     "French Defense, Rubinstein variation: Standard chess (ChessNetwork)",
+     "https://www.youtube.com/watch?v=4VD_60mbDko"
+    ]
+   ],
+   "via": [
+    "Nxe4 Nd7 Nf3 Ngf6 Nxf6+ Nxf6"
+   ]
+  },
+  {
    "id": "caro",
    "level": 900,
    "group": "Black against 1.e4",
@@ -2870,6 +3578,68 @@
     ]
    ],
    "via": []
+  },
+  {
+   "id": "tartcaro",
+   "level": 1200,
+   "group": "Black against 1.e4",
+   "title": "Caro-Kann: Tartakower",
+   "side": "b",
+   "line": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nf6 Nxf6+ exf6",
+   "idea": "Savielly Tartakower took back with the e-pawn in the 1920s. Black castles fast and has open lines, White has the better endgame.",
+   "plans": [
+    "…Bd6 and …O-O",
+    "…Re8 and …Nd7-f8",
+    "…h5 with an attack, a modern idea"
+   ],
+   "watch": "White’s pawn majority on the queenside wins pure pawn endgames. Keep pieces on.",
+   "books": [],
+   "videos": [
+    [
+     "Master Class: Caro-Kann, Tartakower",
+     "https://www.youtube.com/watch?v=cPVp5TWZR0w"
+    ],
+    [
+     "Caro-Kann: Tartakower Variation (ChessGeek)",
+     "https://www.youtube.com/watch?v=YsnITf68J5w"
+    ]
+   ],
+   "via": [
+    "c3 Bd6 Bd3 O-O",
+    "Nf3 Bd6"
+   ]
+  },
+  {
+   "id": "bronlars",
+   "level": 1500,
+   "group": "Black against 1.e4",
+   "title": "Caro-Kann: Bronstein-Larsen",
+   "side": "b",
+   "line": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nf6 Nxf6+ gxf6",
+   "idea": "Nimzowitsch tried it, David Bronstein and Bent Larsen made it a fighting weapon in the 1960s and 1970s.",
+   "plans": [
+    "…Bf5 or …Bg4",
+    "…Qc7, …Nd7 and …O-O-O",
+    "…Rg8 on the half-open file",
+    "…e5 or …c5 later"
+   ],
+   "watch": "The king is not safe on the kingside. Castle long.",
+   "books": [],
+   "videos": [
+    [
+     "Bronstein-Larsen Variation of the Caro-Kann (B16) (Hanging Pawns)",
+     "https://www.youtube.com/watch?v=FRJexVkZXrg"
+    ],
+    [
+     "Master Pawn Structure to Win: Bronstein-Larsen (Chess on the Brain)",
+     "https://www.youtube.com/watch?v=9DPmBiucQaY"
+    ]
+   ],
+   "via": [
+    "c3 Bf5",
+    "Nf3 Bg4",
+    "Bc4 Bf5"
+   ]
   },
   {
    "id": "scandi",
@@ -3369,6 +4139,35 @@
    "via": []
   },
   {
+   "id": "collez",
+   "level": 1100,
+   "group": "White: 1.d4",
+   "title": "Colle-Zukertort System",
+   "side": "w",
+   "line": "d4 d5 Nf3 Nf6 e3 e6 Bd3 c5 b3",
+   "idea": "Johannes Zukertort won his immortal game against Blackburne with the same two bishops in 1883. They point at the king.",
+   "plans": [
+    "Bb2, O-O and Nbd2",
+    "Ne5 and f4",
+    "Bxh7+ when the knight has left f6"
+   ],
+   "watch": "Watch …c4 and …Nb4, which chase your best bishop. a3 stops the knight.",
+   "books": [],
+   "videos": [
+    [
+     "The Colle-Zukertort System: A Complete Lesson (GingerGM)",
+     "https://www.youtube.com/watch?v=Frl5-esN4ZM"
+    ],
+    [
+     "Colle-Zukertort System: Attack & Enjoy! (Bad Bishop)",
+     "https://www.youtube.com/watch?v=BLBfRDusWyY"
+    ]
+   ],
+   "via": [
+    "Nc6 Bb2 Bd6 O-O O-O"
+   ]
+  },
+  {
    "id": "stonewall",
    "level": 700,
    "group": "White: 1.d4",
@@ -3641,6 +4440,37 @@
    "via": []
   },
   {
+   "id": "kid4",
+   "level": 1600,
+   "group": "White: 1.d4",
+   "title": "King’s Indian: Four Pawns Attack",
+   "side": "w",
+   "line": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 f4",
+   "idea": "In the 1920s this looked like the refutation of the King’s Indian. White takes the center with four pawns, and Black tries to blow it up.",
+   "plans": [
+    "Nf3, Be2 and O-O",
+    "d5 and e5 as a battering ram",
+    "exd5 or cxd5 after …exd5"
+   ],
+   "watch": "Finish your development first. Letelier pushed e5 too early against Fischer in 1960 and lost in 23 moves.",
+   "books": [],
+   "videos": [
+    [
+     "Four Pawns Attack, King’s Indian Defense Theory (Hanging Pawns)",
+     "https://www.youtube.com/watch?v=Je1dRnNV6IQ"
+    ],
+    [
+     "King’s Indian Four Pawns Attack (Chess School)",
+     "https://www.youtube.com/watch?v=PB6K77qZZ7I"
+    ]
+   ],
+   "via": [
+    "O-O Nf3 c5 d5 e6 Be2 exd5 cxd5",
+    "O-O Nf3 Na6 Be2",
+    "O-O Nf3 e5 fxe5"
+   ]
+  },
+  {
    "id": "vgrun",
    "level": 1500,
    "group": "White: 1.d4",
@@ -3685,6 +4515,37 @@
     ]
    ],
    "via": []
+  },
+  {
+   "id": "samnimzo",
+   "level": 1600,
+   "group": "White: 1.d4",
+   "title": "Nimzo-Indian: Sämisch",
+   "side": "w",
+   "line": "d4 Nf6 c4 e6 Nc3 Bb4 a3 Bxc3+ bxc3",
+   "idea": "Friedrich Sämisch asked the bishop at once in the 1920s. Botvinnik beat Capablanca from the same pawn structure in 1938.",
+   "plans": [
+    "f3 and e4 for a big center",
+    "e3, Bd3 and Ne2",
+    "f4 and an attack on the king"
+   ],
+   "watch": "The pawn on c4 is a target for …Ba6 and …Na5. Attack before it falls.",
+   "books": [],
+   "videos": [
+    [
+     "Nimzo-Indian Defense, Samisch Variation (Remote Chess Academy)",
+     "https://www.youtube.com/watch?v=dPd01_uP90s"
+    ],
+    [
+     "4.a3 Samisch Variation (ChessGeek)",
+     "https://www.youtube.com/watch?v=nQBJnrBtLKU"
+    ]
+   ],
+   "via": [
+    "c5 e3",
+    "O-O f3",
+    "b6 f3"
+   ]
   },
   {
    "id": "vbenoni",
@@ -3807,6 +4668,37 @@
    "via": []
   },
   {
+   "id": "janowski",
+   "level": 1500,
+   "group": "Black against 1.d4",
+   "title": "Queen’s Gambit: Janowski",
+   "side": "b",
+   "line": "d4 d5 c4 e6 Nc3 a6",
+   "idea": "Dawid Janowski played it in the early 1900s and it was forgotten for a century. Black waits and prepares …dxc4 and …b5.",
+   "plans": [
+    "…dxc4 and …b5",
+    "4.cxd5 exd5 with …c6 and …Bd6",
+    "…Nf6 and …c5"
+   ],
+   "watch": "The move …a6 costs time. If White plays c5, hit back with …e5 or …b6.",
+   "books": [],
+   "videos": [
+    [
+     "Magnus Carlsen’s unusual 3…a6!? in the QGD (Eric Rosen)",
+     "https://www.youtube.com/watch?v=a_CSiBWECwI"
+    ],
+    [
+     "Queen’s Gambit Declined: Janowski Variation",
+     "https://www.youtube.com/watch?v=UemG0aSeSNI"
+    ]
+   ],
+   "via": [
+    "cxd5 exd5",
+    "Nf3 Nf6",
+    "e4 dxe4"
+   ]
+  },
+  {
    "id": "cambridge",
    "level": 1300,
    "group": "Black against 1.d4",
@@ -3872,6 +4764,38 @@
    ]
   },
   {
+   "id": "tartqgd",
+   "level": 1600,
+   "group": "Black against 1.d4",
+   "title": "Queen’s Gambit: Tartakower",
+   "side": "b",
+   "line": "d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O Nf3 h6 Bh4 b6",
+   "idea": "Savielly Tartakower introduced it in 1922. Spassky, Karpov and Kasparov all played it in matches for the world title.",
+   "plans": [
+    "…Bb7 or …Be6",
+    "…c5 with hanging pawns and active pieces",
+    "…Ne4 to trade"
+   ],
+   "watch": "After cxd5 the pawns on c5 and d5 can become weak. Keep the pieces active around them.",
+   "books": [],
+   "videos": [
+    [
+     "Tartakower Defense Opening Theory (Hanging Pawns)",
+     "https://www.youtube.com/watch?v=dsTMMvvFKc8"
+    ],
+    [
+     "Queen’s Gambit Declined, Tartakower variation (ChessNetwork)",
+     "https://www.youtube.com/watch?v=GxGM-_WdZn8"
+    ]
+   ],
+   "via": [
+    "cxd5 Nxd5 Bxe7 Qxe7 Nxd5 exd5",
+    "Be2 Bb7",
+    "Bd3 Bb7",
+    "Rc1 Bb7"
+   ]
+  },
+  {
    "id": "qga",
    "level": 1100,
    "group": "Black against 1.d4",
@@ -3925,6 +4849,37 @@
    "via": []
   },
   {
+   "id": "winaslav",
+   "level": 1600,
+   "group": "Black against 1.d4",
+   "title": "Slav: Winawer Countergambit",
+   "side": "b",
+   "line": "d4 d5 c4 c6 Nc3 e5",
+   "idea": "Szymon Winawer played it at the start of the 20th century. Black offers a pawn to break out of the quiet Slav.",
+   "plans": [
+    "4.dxe5 d4 5.Ne4 Qa5+",
+    "4.cxd5 cxd5 5.Nf3 e4",
+    "…Bb4 and quick development"
+   ],
+   "watch": "After 4.dxe5 d4 5.Ne4 Qa5+ 6.Nd2 or 6.Bd2 you win the pawn on e5 back. Do not hurry.",
+   "books": [],
+   "videos": [
+    [
+     "How to play the Winawer Countergambit With Black (Robert Plunkett)",
+     "https://www.youtube.com/watch?v=2UEofb9FVxw"
+    ],
+    [
+     "Kasparov vs Nikolić: Counter the Countergambit (Jozarov)",
+     "https://www.youtube.com/watch?v=bAnvUCM7CgU"
+    ]
+   ],
+   "via": [
+    "dxe5 d4 Ne4 Qa5+",
+    "cxd5 cxd5 Nf3 e4",
+    "e3 exd4"
+   ]
+  },
+  {
    "id": "semislav",
    "level": 1700,
    "group": "Black against 1.d4",
@@ -3976,6 +4931,68 @@
     ]
    ],
    "via": []
+  },
+  {
+   "id": "semitar",
+   "level": 1500,
+   "group": "Black against 1.d4",
+   "title": "Semi-Tarrasch Defense",
+   "side": "b",
+   "line": "d4 d5 c4 e6 Nc3 Nf6 Nf3 c5",
+   "idea": "Pillsbury and Alekhine used it, and Keres and Korchnoi after them. Black avoids the isolated pawn by taking back with the knight.",
+   "plans": [
+    "5.cxd5 Nxd5 6.e4 Nxc3 7.bxc3 cxd4",
+    "…Bb4+ to trade bishops",
+    "…b6 and …Bb7"
+   ],
+   "watch": "White’s passed d-pawn is strong. Polugaevsky and Spassky won famous games with d5.",
+   "books": [],
+   "videos": [
+    [
+     "Semi-Tarrasch Defense Opening Theory (Hanging Pawns)",
+     "https://www.youtube.com/watch?v=KNg5A_XZGfY"
+    ],
+    [
+     "The Semi-Tarrasch explained by Leinier Domínguez (Chessable)",
+     "https://www.youtube.com/watch?v=zvVBjUayLhg"
+    ]
+   ],
+   "via": [
+    "cxd5 Nxd5 e4 Nxc3 bxc3 cxd4 cxd4 Bb4+",
+    "cxd5 Nxd5 e3 Nc6",
+    "e3 Nc6"
+   ]
+  },
+  {
+   "id": "ragozin",
+   "level": 1600,
+   "group": "Black against 1.d4",
+   "title": "Ragozin Defense",
+   "side": "b",
+   "line": "d4 d5 c4 e6 Nf3 Nf6 Nc3 Bb4",
+   "idea": "Vyacheslav Ragozin developed it in the 1930s. A mix of Queen’s Gambit and Nimzo-Indian, active from the start.",
+   "plans": [
+    "…dxc4 and …c5",
+    "5.cxd5 exd5 6.Bg5 h6",
+    "5.Qa4+ Nc6"
+   ],
+   "watch": "After 5.Bg5 h6 6.Bxf6 Qxf6 you have the bishops, White has the center.",
+   "books": [],
+   "videos": [
+    [
+     "Ragozin Defense Opening Theory (Hanging Pawns)",
+     "https://www.youtube.com/watch?v=6oRtSS4lENo"
+    ],
+    [
+     "Win with Ragozin Defense (TheChessWorld)",
+     "https://www.youtube.com/watch?v=asmuH_dL5nQ"
+    ]
+   ],
+   "via": [
+    "cxd5 exd5 Bg5 h6",
+    "Bg5 h6 Bxf6 Qxf6",
+    "Qa4+ Nc6"
+   ]
   },
   {
    "id": "hennig",
@@ -4212,6 +5229,101 @@
    ]
   },
   {
+   "id": "polish",
+   "level": 1100,
+   "group": "Black against 1.d4",
+   "title": "Polish Defense (1…b5)",
+   "side": "b",
+   "line": "d4 b5",
+   "idea": "Alexander Wagner of Poland wrote about it shortly before the First World War. Magnus Carlsen has used it for fun in fast games.",
+   "plans": [
+    "…Bb7 on the long diagonal",
+    "…a6 or …b4 to keep the pawn",
+    "…Nf6, …e6 and …c5"
+   ],
+   "watch": "White gets the center with 2.e4. After 2…Bb7 3.Bxb5 Bxe4 the pawns are even, but White develops faster.",
+   "books": [],
+   "videos": [
+    [
+     "The Polish Defense (1.d4 b5) (ChessGeek)",
+     "https://www.youtube.com/watch?v=It2wpUWkJHc"
+    ],
+    [
+     "Magnus Carlsen’s 1.d4 b5?! (Magnus Teaches Chess)",
+     "https://www.youtube.com/watch?v=Zi6vEAPxKQI"
+    ]
+   ],
+   "via": [
+    "e4 Bb7 Bd3 a6",
+    "e4 Bb7 f3 a6",
+    "e4 Bb7 Bxb5 Bxe4",
+    "Nf3 Bb7"
+   ]
+  },
+  {
+   "id": "englishd",
+   "level": 1500,
+   "group": "Black against 1.d4",
+   "title": "English Defense (2…b6)",
+   "side": "b",
+   "line": "d4 e6 c4 b6",
+   "idea": "Tony Miles, Raymond Keene and other English players built it in the 1970s. Black gives White the center and shoots at it.",
+   "plans": [
+    "…Bb7 and …Bb4",
+    "…f5 against e4",
+    "…Qh4 when the center shakes"
+   ],
+   "watch": "3.e4 Bb7 4.Bd3 f5!? is wild. 4…Bb4+ and 4…Nc6 are the calmer moves.",
+   "books": [],
+   "videos": [
+    [
+     "e6 b6 chess opening: Opening Guide (ChessGeek)",
+     "https://www.youtube.com/watch?v=D-l9c0G5j-s"
+    ],
+    [
+     "1…b6 Against 1.e4 & 1.d4 (Remote Chess Academy)",
+     "https://www.youtube.com/watch?v=twOCQNjeT3M"
+    ]
+   ],
+   "via": [
+    "e4 Bb7 Nc3 Bb4",
+    "e4 Bb7 Bd3 Bb4+",
+    "Nc3 Bb7",
+    "a3 Bb7"
+   ]
+  },
+  {
+   "id": "keresd",
+   "level": 1300,
+   "group": "Black against 1.d4",
+   "title": "Keres Defense (2…Bb4+)",
+   "side": "b",
+   "line": "d4 e6 c4 Bb4+",
+   "idea": "Paul Keres played it in the 1930s and 1940s. It is also called the Kangaroo. Black checks first and decides later.",
+   "plans": [
+    "3.Bd2 a5 or 3…Bxd2+",
+    "3.Nc3 with a Nimzo-Indian or …c5 and …f5",
+    "…d6 and …e5"
+   ],
+   "watch": "Trade the bishop, then put your pawns on dark squares.",
+   "books": [],
+   "videos": [
+    [
+     "Confront D4! Learn the Keres Defense (William Huynh)",
+     "https://www.youtube.com/watch?v=54ky4iwj5CI"
+    ],
+    [
+     "Nobody Expects THIS Setup: Keres Defense (Miodrag Perunovic)",
+     "https://www.youtube.com/watch?v=pD7E8S3Tboo"
+    ]
+   ],
+   "via": [
+    "Bd2 a5",
+    "Nc3 c5",
+    "Nd2 d5"
+   ]
+  },
+  {
    "id": "benko",
    "level": 1400,
    "group": "Black against 1.d4",
@@ -4299,6 +5411,32 @@
    "via": []
   },
   {
+   "id": "stonedutch",
+   "level": 1400,
+   "group": "Black against 1.d4",
+   "title": "Dutch: Stonewall",
+   "side": "b",
+   "line": "d4 f5 g3 Nf6 Bg2 e6 c4 d5",
+   "idea": "Mikhail Botvinnik won many games with it in the 1930s and 1940s. Four pawns make a wall, and the knight sits on e4.",
+   "plans": [
+    "…c6, …Bd6 and …O-O",
+    "…Ne4 and …Qe7",
+    "…b6 and …Bb7, or …Bd7-e8-h5"
+   ],
+   "watch": "The square e5 belongs to White. Trade the dark-squared bishops only when White has to spend time on it.",
+   "books": [],
+   "videos": [
+    [
+     "Rapport’s Stonewall Dutch Quickstarter Guide (GingerGM)",
+     "https://www.youtube.com/watch?v=NhVjALjT4Ao"
+    ]
+   ],
+   "via": [
+    "Nf3 c6 O-O Bd6",
+    "Nh3 c6"
+   ]
+  },
+  {
    "id": "budapest",
    "level": 1000,
    "group": "Black against 1.d4",
@@ -4321,6 +5459,38 @@
     ]
    ],
    "via": []
+  },
+  {
+   "id": "tango",
+   "level": 1400,
+   "group": "Black against 1.d4",
+   "title": "Black Knights’ Tango",
+   "side": "b",
+   "line": "d4 Nf6 c4 Nc6",
+   "idea": "Carlos Torre from Mexico played it in 1925 and Alexander Kevitz in New York. Georgi Orlov brought it back in the 1990s with the new name.",
+   "plans": [
+    "3.d5 Ne5 and the knights dance",
+    "3.Nf3 e6 and …Bb4+",
+    "3.Nc3 e5"
+   ],
+   "watch": "After 3.d5 Ne5 4.e4 e6 5.f4 Ng6 White’s center looks big. Hit it with …exd5 and …Bc5.",
+   "books": [],
+   "videos": [
+    [
+     "The Black Knights’ Tango (Saint Louis Chess Club)",
+     "https://www.youtube.com/watch?v=Bgs2Vrr6OAY"
+    ],
+    [
+     "Learn to Play the Black Knights’ Tango! (The Chess Giant)",
+     "https://www.youtube.com/watch?v=kbCN8Bw_Vf4"
+    ]
+   ],
+   "via": [
+    "d5 Ne5 e4 e6",
+    "Nf3 e6 Nc3 Bb4",
+    "Nf3 e6 a3 d6",
+    "Nc3 e5"
+   ]
   },
   {
    "id": "fajaro",
@@ -4465,6 +5635,69 @@
     ]
    ],
    "via": []
+  },
+  {
+   "id": "baltic",
+   "level": 1300,
+   "group": "Black against 1.d4",
+   "title": "Baltic Defense (2…Bf5)",
+   "side": "b",
+   "line": "d4 d5 c4 Bf5",
+   "idea": "Paul Keres of Estonia played it as a young man in the 1930s. The bishop gets out before …e6 locks it in.",
+   "plans": [
+    "3.Nc3 e6 and …Nf6",
+    "3.cxd5 Bxb1! 4.Rxb1 Qxd5",
+    "…Nc6 and …O-O-O"
+   ],
+   "watch": "3.cxd5 Bxb1 4.Qa4+ comes before White takes back. Play 4…c6 and then sort out the pieces.",
+   "books": [],
+   "videos": [
+    [
+     "5 Minutes with GM Ben Finegold: Baltic Defense",
+     "https://www.youtube.com/watch?v=vC8W5ILgTyo"
+    ],
+    [
+     "Baltic Defense Explained: 2…Bf5 and Its Traps (Chess Smoker)",
+     "https://www.youtube.com/watch?v=CjFtGh71Nxo"
+    ]
+   ],
+   "via": [
+    "cxd5 Bxb1 Qa4+ c6 Rxb1",
+    "cxd5 Bxb1 Rxb1 Qxd5",
+    "Nc3 e6",
+    "Nf3 e6"
+   ]
+  },
+  {
+   "id": "austrian",
+   "level": 1400,
+   "group": "Black against 1.d4",
+   "title": "Austrian Defense (2…c5)",
+   "side": "b",
+   "line": "d4 d5 c4 c5",
+   "idea": "Known since 1604, when Salvio wrote about it, and studied by Austrian masters early in the 20th century. Black copies the Queen’s Gambit.",
+   "plans": [
+    "3.cxd5 Nf6! and …Nxd5",
+    "…cxd4 and quick development",
+    "Trade the center pawns and make a draw or more"
+   ],
+   "watch": "Do not take back with the queen on d5 too soon. 3.cxd5 Qxd5 4.Nf3 cxd4 5.Nc3 costs time.",
+   "books": [],
+   "videos": [
+    [
+     "The Double Queen’s Gambit Opening (Remote Chess Academy)",
+     "https://www.youtube.com/watch?v=6NHXVG4Efwc"
+    ],
+    [
+     "How to destroy the Austrian Defense: know the other side (Sam Asaka)",
+     "https://www.youtube.com/watch?v=f9xU1rc-ipA"
+    ]
+   ],
+   "via": [
+    "cxd5 Nf6",
+    "Nf3 cxd4",
+    "dxc5 d4"
+   ]
   },
   {
    "id": "oldindian",
@@ -5003,6 +6236,37 @@
     "e5 d4",
     "d5 d4"
    ]
+  },
+  {
+   "id": "mieses",
+   "level": 900,
+   "group": "Flank openings",
+   "title": "Mieses Opening (1.d3)",
+   "side": "w",
+   "line": "d3",
+   "idea": "Jacques Mieses played it, and Garry Kasparov chose it against the computer Deep Blue in 1997 to get it out of its book.",
+   "plans": [
+    "e4 and g3 with a King’s Indian Attack",
+    "c4 with an English",
+    "Nf3, Bg2 and O-O"
+   ],
+   "watch": "You give Black the center. Strike at it with e4 or c4 in time.",
+   "books": [],
+   "videos": [
+    [
+     "Learn to Play the Mieses Opening! (The Chess Giant)",
+     "https://www.youtube.com/watch?v=bE3zO5hIrMM"
+    ],
+    [
+     "Mieses Opening Explained (ChessDoctrine)",
+     "https://www.youtube.com/watch?v=DzwCSA2dqcs"
+    ]
+   ],
+   "via": [
+    "d5 Nf3",
+    "e5 Nf3 Nc6 g3",
+    "Nf6 Nf3"
+   ]
   }
  ],
  "gambits": [
@@ -5017,6 +6281,9 @@
   "allgaier",
   "kg",
   "kbg",
+  "breyer",
+  "mason",
+  "tartkg",
   "kiese",
   "muzio",
   "hanstein",
@@ -5046,6 +6313,7 @@
   "latvian",
   "elephant",
   "falkbeer",
+  "kgdecl",
   "cunning",
   "portuguese",
   "colorado",
@@ -5057,9 +6325,12 @@
   "bdg",
   "staunton",
   "qgd",
+  "janowski",
   "cambridge",
   "laskerd",
+  "tartqgd",
   "qga",
+  "winaslav",
   "hennig",
   "benko",
   "blumenfeld",
@@ -5075,9 +6346,14 @@
  "historical": [
   "evans",
   "moller",
+  "canal",
+  "viennam",
   "steinitzg",
   "allgaier",
   "kbg",
+  "breyer",
+  "mason",
+  "tartkg",
   "kiese",
   "muzio",
   "hanstein",
@@ -5092,10 +6368,20 @@
   "lopezop",
   "danish",
   "ponziani",
+  "velim",
+  "f4sic",
+  "bowdler",
+  "chatard",
   "chigfr",
+  "alek4",
+  "franken",
+  "ulvestad",
+  "fritz",
   "hungar",
   "calabrese",
   "steinruy",
+  "modstein",
+  "smysruy",
   "birdruy",
   "cozio",
   "cordel",
@@ -5104,22 +6390,39 @@
   "philidor",
   "philctr",
   "falkbeer",
+  "kgdecl",
   "cunning",
   "lowen",
   "sicpin",
   "nimzsic",
+  "okelly",
+  "maccut",
+  "rubinfr",
+  "bronlars",
   "owen",
   "stgeorge",
   "staunton",
+  "kid4",
+  "samnimzo",
+  "janowski",
   "cambridge",
   "laskerd",
+  "winaslav",
   "oldbenoni",
+  "polish",
+  "englishd",
+  "keresd",
+  "stonedutch",
+  "tango",
   "albin",
   "chigorin",
+  "baltic",
+  "austrian",
   "from",
   "anderssen",
   "kruijs",
-  "saragossa"
+  "saragossa",
+  "mieses"
  ],
  "groups": [
   "White: 1.e4",
@@ -5173,7 +6476,13 @@
     "vgreco",
     "alapinop",
     "portop",
-    "lopezop"
+    "lopezop",
+    "canal",
+    "exruy",
+    "viennam",
+    "breyer",
+    "mason",
+    "tartkg"
    ]
   },
   {
@@ -5214,7 +6523,11 @@
     "morra",
     "wingsic",
     "rosso",
-    "moscow"
+    "moscow",
+    "keresatt",
+    "velim",
+    "f4sic",
+    "bowdler"
    ]
   },
   {
@@ -5253,7 +6566,8 @@
     "ortho",
     "duhm",
     "kia",
-    "chigfr"
+    "chigfr",
+    "chatard"
    ]
   },
   {
@@ -5266,7 +6580,8 @@
    "courses": [
     "vcaro",
     "fantasy",
-    "hillbilly"
+    "hillbilly",
+    "panov"
    ]
   },
   {
@@ -5289,7 +6604,8 @@
     "e4 Nf6"
    ],
    "courses": [
-    "valekhine"
+    "valekhine",
+    "alek4"
    ]
   },
   {
@@ -5333,7 +6649,8 @@
     "veresov",
     "richter",
     "bdg",
-    "valbin"
+    "valbin",
+    "collez"
    ]
   },
   {
@@ -5421,7 +6738,9 @@
     "vnimzo",
     "vbenoni",
     "vbenko",
-    "vbudapest"
+    "vbudapest",
+    "kid4",
+    "samnimzo"
    ]
   },
   {
@@ -5432,7 +6751,8 @@
     "d4 Nf6 c4 e6 Nc3 Bb4"
    ],
    "courses": [
-    "vnimzo"
+    "vnimzo",
+    "samnimzo"
    ]
   },
   {
@@ -5443,7 +6763,8 @@
     "d4 Nf6 c4 g6 Nc3 Bg7"
    ],
    "courses": [
-    "vkid"
+    "vkid",
+    "kid4"
    ]
   },
   {
@@ -5516,7 +6837,9 @@
     "rousseau",
     "shilling",
     "vevans",
-    "hungar"
+    "hungar",
+    "ulvestad",
+    "fritz"
    ]
   },
   {
@@ -5528,7 +6851,9 @@
    ],
    "courses": [
     "e5black",
-    "traxler"
+    "traxler",
+    "ulvestad",
+    "fritz"
    ]
   },
   {
@@ -5558,7 +6883,10 @@
     "steinruy",
     "birdruy",
     "cozio",
-    "cordel"
+    "cordel",
+    "modstein",
+    "smysruy",
+    "openruy"
    ]
   },
   {
@@ -5604,7 +6932,8 @@
     "e4 e5 Nc3"
    ],
    "courses": [
-    "e5black"
+    "e5black",
+    "franken"
    ]
   },
   {
@@ -5617,7 +6946,8 @@
    "courses": [
     "e5black",
     "falkbeer",
-    "cunning"
+    "cunning",
+    "kgdecl"
    ]
   },
   {
@@ -5728,7 +7058,14 @@
     "albin",
     "chigorin",
     "cambridge",
-    "laskerd"
+    "laskerd",
+    "janowski",
+    "tartqgd",
+    "winaslav",
+    "semitar",
+    "ragozin",
+    "baltic",
+    "austrian"
    ]
   },
   {
@@ -5750,7 +7087,8 @@
     "budapest",
     "fajaro",
     "oldindian",
-    "vcatalan"
+    "vcatalan",
+    "tango"
    ]
   },
   {
@@ -7250,25 +8588,31 @@
    "letter"
   ]
  ],
- "games": 5371,
+ "games": 5857,
  "sizes": {
   "italian": 92,
   "evans": 26,
   "moller": 11,
-  "fried": 29,
+  "canal": 9,
+  "fried": 34,
   "maxlange": 8,
   "nakhmanson": 11,
   "jerome": 8,
-  "ruy": 204,
+  "ruy": 207,
+  "exruy": 26,
   "scotch": 49,
   "scotchg": 48,
   "goring": 38,
-  "vienna": 59,
+  "vienna": 62,
   "viennag": 30,
+  "viennam": 73,
   "steinitzg": 7,
   "allgaier": 8,
-  "kg": 76,
+  "kg": 75,
   "kbg": 30,
+  "breyer": 6,
+  "mason": 6,
+  "tartkg": 7,
   "kiese": 11,
   "muzio": 7,
   "hanstein": 6,
@@ -7285,20 +8629,25 @@
   "boden": 10,
   "centre": 17,
   "alapinop": 53,
-  "portop": 205,
+  "portop": 208,
   "lopezop": 22,
   "danish": 48,
   "ponziani": 31,
   "opensic": 64,
+  "keresatt": 8,
+  "velim": 4,
   "alapin": 89,
-  "closedsic": 29,
-  "grandprix": 28,
+  "closedsic": 30,
+  "grandprix": 29,
+  "f4sic": 32,
+  "bowdler": 24,
   "morra": 55,
   "wingsic": 16,
   "rosso": 64,
   "moscow": 38,
-  "vfrench": 61,
+  "vfrench": 63,
   "milner": 53,
+  "chatard": 17,
   "wingfr": 9,
   "ortho": 7,
   "duhm": 22,
@@ -7306,59 +8655,73 @@
   "chigfr": 12,
   "vcaro": 34,
   "fantasy": 39,
+  "panov": 39,
   "hillbilly": 4,
   "vscandi": 55,
   "tennison": 22,
   "valekhine": 33,
+  "alek4": 19,
   "vpirc": 64,
   "vmodern": 33,
-  "e5black": 348,
+  "e5black": 363,
+  "franken": 11,
   "traxler": 6,
+  "ulvestad": 22,
+  "fritz": 21,
   "vevans": 12,
   "rousseau": 19,
   "shilling": 15,
   "hungar": 48,
   "calabrese": 10,
   "berlin": 89,
-  "morphy": 112,
+  "morphy": 119,
   "schliemann": 21,
   "steinruy": 37,
+  "modstein": 39,
+  "smysruy": 31,
   "birdruy": 8,
   "cozio": 36,
   "cordel": 32,
   "marshall": 40,
+  "openruy": 31,
   "scotchst": 9,
   "rub4": 12,
-  "petrov": 136,
+  "petrov": 138,
   "stafford": 16,
   "philidor": 71,
   "philctr": 8,
   "latvian": 30,
   "elephant": 32,
   "falkbeer": 29,
+  "kgdecl": 13,
   "cunning": 10,
   "najdorf": 143,
   "dragon": 27,
   "accdragon": 30,
   "svesh": 44,
-  "taimanov": 102,
+  "taimanov": 106,
   "kan": 37,
-  "schev": 37,
+  "schev": 43,
   "classical": 49,
   "lowen": 24,
   "sicpin": 11,
   "nimzsic": 29,
+  "okelly": 55,
   "antisic": 400,
-  "french": 187,
-  "caro": 204,
+  "french": 188,
+  "maccut": 13,
+  "rubinfr": 24,
+  "caro": 222,
+  "tartcaro": 32,
+  "bronlars": 12,
   "scandi": 70,
   "portuguese": 43,
-  "alekhine": 163,
+  "alekhine": 164,
   "pirc": 36,
-  "modern": 135,
-  "owen": 70,
+  "modern": 136,
+  "owen": 72,
   "stgeorge": 19,
-  "odd": 96,
+  "odd": 102,
   "colorado": 6,
   "qgdw": 113,
   "qgaw": 29,
@@ -7368,46 +8731,61 @@
   "geller": 8,
   "catalan": 93,
   "london": 59,
-  "colle": 41,
-  "stonewall": 60,
+  "colle": 70,
+  "collez": 31,
+  "stonewall": 89,
   "tromp": 63,
   "torre": 149,
-  "veresov": 116,
-  "richter": 32,
-  "bdg": 124,
+  "veresov": 118,
+  "richter": 44,
+  "bdg": 126,
   "vdutch": 19,
   "staunton": 8,
   "venglund": 25,
   "vkid": 45,
+  "kid4": 12,
   "vgrun": 16,
   "vnimzo": 59,
+  "samnimzo": 31,
   "vbenoni": 10,
   "vbenko": 15,
   "vbudapest": 12,
   "qgd": 153,
+  "janowski": 30,
   "cambridge": 18,
   "laskerd": 7,
+  "tartqgd": 11,
   "qga": 42,
   "slav": 92,
+  "winaslav": 14,
   "semislav": 35,
-  "tarrasch": 27,
-  "hennig": 11,
-  "nimzo": 101,
+  "tarrasch": 28,
+  "semitar": 21,
+  "ragozin": 61,
+  "hennig": 12,
+  "nimzo": 103,
   "qid": 35,
   "bogo": 46,
-  "kid": 63,
+  "kid": 64,
   "grunfeld": 78,
   "benoni": 46,
-  "oldbenoni": 52,
+  "oldbenoni": 53,
+  "polish": 11,
+  "englishd": 41,
+  "keresd": 50,
   "benko": 49,
   "blumenfeld": 13,
   "dutch": 58,
+  "stonedutch": 5,
   "budapest": 36,
+  "tango": 17,
   "fajaro": 5,
   "englund": 67,
   "charlick": 27,
   "albin": 39,
   "chigorin": 22,
+  "baltic": 19,
+  "austrian": 12,
   "oldindian": 47,
   "vlondon": 134,
   "vcatalan": 21,
@@ -7417,23 +8795,24 @@
   "english": 362,
   "venglish": 61,
   "reti": 389,
-  "vreti": 197,
+  "vreti": 208,
   "lisitsin": 8,
-  "bird": 56,
+  "bird": 66,
   "from": 32,
   "larsen": 110,
   "sokolski": 29,
   "grob": 36,
-  "nc3": 228,
+  "nc3": 240,
   "anderssen": 17,
-  "kruijs": 168,
-  "saragossa": 75
+  "kruijs": 197,
+  "saragossa": 75,
+  "mieses": 50
  },
  "meta": {
   "lichess_games": 235990,
   "elo_games": 554875,
   "games_scanned": 262633
  },
- "positions": 92575,
+ "positions": 107233,
  "variations": 12323
 }

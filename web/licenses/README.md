@@ -31,7 +31,7 @@ The Windows installer also contains these unchanged parts:
 | Wikibooks, Chess Opening Theory, https://en.wikibooks.org/wiki/Chess_Opening_Theory, by its contributors | notes in the explorer | CC BY-SA 4.0 |
 | Lichess games and puzzles, https://database.lichess.org | statistics of club players, levels, puzzles | CC0 1.0 |
 | Project Gutenberg, https://www.gutenberg.org: The Blue Book of Chess (#16377), Edward Lasker, Chess Strategy (#5614) and Chess and Checkers (#4913), J. R. Capablanca, Chess Fundamentals (#33870) | historical games: moves, players, results | public domain in the USA; only the moves and facts were taken, no text |
-| Own selection of famous games, `tools/historic/famous.txt` | historical games: moves, players, results | the moves of a game are facts and free to use |
+| Own selection of famous games and of the decided games of world championship matches, `tools/historic/famous.txt`; the moves were looked up in https://github.com/Dragjon/chessdatabase (MIT, from PGN Mentor) and https://github.com/pychess/pychess (GPL-3.0-or-later) | historical games: moves, players, results | the moves of a game are facts and free to use; no comments were taken |
 | lichess-org/chess-openings, https://github.com/lichess-org/chess-openings | names and ECO codes | CC0 1.0 |
 | eco.json, https://github.com/JeffML/eco.json | more named variations | MIT, Copyright (c) 2017 Ömür Yanıkoğlu, `MIT-eco.json.txt` |
 

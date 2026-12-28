@@ -62,7 +62,7 @@ With PyQt6 (including QtSvg) on the system this is enough:
 
 ## What is in it
 
-- **Openings**: 176 courses for White and Black, among them many gambits and 47 historical openings that are rarely played today, found by name, moves or ECO code, filtered by color, first move or the opening you want to meet, split into variations and sub-variations, with ideas, plans, traps, book tips and videos.
+- **Openings**: 217 courses for White and Black, among them many gambits and 79 historical openings that are rarely played today, found by name, moves or ECO code, filtered by color, first move or the opening you want to meet, split into variations and sub-variations, with ideas, plans, traps, book tips and videos.
   Missed moves come back at the end of the lesson and are repeated at growing intervals.
 - **A level for everything**: every course, every line and all 12,323 named variations carry a level: Beginner, Intermediate, Advanced or Master.
   Ouverture offers what suits your level first and greys out the rest.
@@ -73,7 +73,7 @@ With PyQt6 (including QtSvg) on the system this is enough:
 - **Middlegame**: 16 typical structures against the engine, guess the master's move, with hints in three steps.
 - **Endgame**: 27 theoretical positions to win or hold.
 - **Explorer**: how often masters and Lichess players choose a move, whether it was played in historical games, how it scores, and its evaluation. Any position can become a course.
-- **Games**: replay 18,553 master games of today from the Lichess broadcasts and 176 historical games from 1475 to 1999, fetch your own from Lichess or chess.com and see where you leave theory.
+- **Games**: replay 18,553 master games of today from the Lichess broadcasts and 662 historical games from 1475 to 2020, among them the decided games of the world championship matches, fetch your own from Lichess or chess.com and see where you leave theory.
 - **Your own books**: import a PGN with variations and comments and train it like a course.
 
 Under **Settings** you can change the theme (system, light, dark, black, liquid glass, dark glass, Linux desktop, chess site), accent color, 12 piece sets, 11 boards, text size, notation,

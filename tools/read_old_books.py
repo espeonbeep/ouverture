@@ -178,7 +178,7 @@ def main():
 
     def put(w, b, res, date, event, moves, src):
         nonlocal n
-        key = ' '.join(m.uci() for m in moves.move_stack[:30])
+        key = w.split()[-1] + ' ' + ' '.join(m.uci() for m in moves.move_stack[:36])     # the same game may be printed in two books
         if key in seen or any(not m for m in moves.move_stack):
             return
         for a, c, d2, ply, right in RESULTS:

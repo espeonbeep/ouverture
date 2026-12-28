@@ -350,6 +350,10 @@ class Looks(unittest.TestCase):
         old = bk.find_games(old=True)
         self.assertEqual([g[6] for g in old[:3]], ['1475', '1560', '1620'])
         self.assertTrue(all(not g[3] and not g[4] for g in old))
+        parts = [bk.find_games(old=x) for x in ((0, 1899), (1900, 1949), (1950, 1999), (2000, 2020))]
+        self.assertEqual(sum(map(len, parts)), len(old))
+        self.assertTrue(all(len(p) > 40 for p in parts))
+        self.assertTrue(all(1950 <= int(g[6]) <= 1999 for g in parts[2]))
         self.assertTrue(any('Kasparov' in g[1] and 'Topalov' in g[2] for g in bk.find_games('Kasparov')))
         opera = next(g for g in old if 'Opera' in g[7])
         b = chess.Board()

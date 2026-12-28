@@ -219,18 +219,19 @@ export function playPage(app) {
     field('from', 'Opening', select('from', [['Starting position', ''], ...app.content.courses.map(c => [`${c.title} (${SIDE[c.side]}, ${names.show(c.level)})`, c.id])], '', v => { id = v; })), row(button('Start game', start, 'primary')));
 }
 
+const WHEN = [['All games', null], ['Historical games', true], ['Before 1900', [0, 1899]], ['1900 to 1949', [1900, 1949]], ['1950 to 1999', [1950, 1999]], ['2000 to 2020', [2000, 2020]], ['Games of today', false]];
 export function gamesPage(app) { return page('Games', tabs('games', [['Master games', () => masters(app)], ['My games', () => mine(app)]])); }
 function masters(app) {
   const f = app.gameFilter ??= { q: '', prefix: '', title: '', old: null }, box = h('div', null, p('Loading games …')); let all, t;
   const fill = () => {
     if (!all) return;
-    const ws = f.q.toLowerCase().split(/\s+/).filter(Boolean), hits = all.filter(g => (f.old === null || !!g[6] === f.old) && (!f.prefix || (g[5] + ' ').startsWith(f.prefix)) && ws.every(w => (g.hay ??= `${g[0]} ${g[1]} ${g[4]} ${g[3]}`.toLowerCase()).includes(w)));
+    const ws = f.q.toLowerCase().split(/\s+/).filter(Boolean), hits = all.filter(g => (f.old === null || !!g[6] === !!f.old && (!Array.isArray(f.old) || parseInt(g[3]) >= f.old[0] && parseInt(g[3]) <= f.old[1])) && (!f.prefix || (g[5] + ' ').startsWith(f.prefix)) && ws.every(w => (g.hay ??= `${g[0]} ${g[1]} ${g[4]} ${g[3]}`.toLowerCase()).includes(w)));
     if (f.old) hits.sort((a, b) => (parseInt(a[3]) < 100 ? 9999 : +a[3]) - (parseInt(b[3]) < 100 ? 9999 : +b[3])); else if (f.prefix || ws.length) hits.sort((a, b) => b[6] - a[6]);
     box.replaceChildren(...(f.prefix ? [h('p', null, `Only ${f.title}. `, link('Show all', () => { f.prefix = ''; fill(); }))] : []), p(`${num(hits.length)} game${hits.length === 1 ? '' : 's'}`),
       ...long(hits, g => item('gm', [g[0], g[1], ['1–0', '½–½', '0–1'][g[2]], g[3], g[4]], () => app.explore(g[5].split(' '), `${g[0]} – ${g[1]}, ${g[3]}`, false, 'games', { at: 0 })), 100));
   };
   app.masterGames().then(g => { all = g; fill(); }).catch(() => box.replaceChildren(p('The games could not be loaded. Check your connection and open this page again.')));
-  return [row(h('input', { type: 'search', id: 'gq', value: f.q, placeholder: 'Player, event or year, like Morphy 1858', 'aria-label': 'Search games', oninput: e => { f.q = e.target.value; clearTimeout(t); t = setTimeout(fill, 160); } }), select('gwhen', [['All games', null], ['Historical games', true], ['Games of today', false]], f.old, v => { f.old = v; fill(); }, 'Which games')), box];
+  return [row(h('input', { type: 'search', id: 'gq', value: f.q, placeholder: 'Player, event or year, like Morphy 1858', 'aria-label': 'Search games', oninput: e => { f.q = e.target.value; clearTimeout(t); t = setTimeout(fill, 160); } }), select('gwhen', WHEN, f.old, v => { f.old = v; fill(); }, 'Which games')), box];
 }
 async function online(site, user) {
   const get = async (u, o) => { const r = await fetch(u, o); if (!r.ok) throw new Error(r.status === 404 ? 'There is no player with this name.' : r.status === 429 ? 'Too many requests. Wait a minute and try again.' : `The site answered with error ${r.status}.`); return r; };

@@ -4,6 +4,7 @@ import math
 import os
 import random
 import time
+from functools import reduce
 
 from PyQt6.QtCore import QEasingCurve, QEvent, QPoint, QPointF, QRect, QRectF, QSize, Qt, QTimer, QUrl, QVariantAnimation, pyqtSignal
 from PyQt6.QtGui import QColor, QDesktopServices, QFont, QFontMetrics, QIcon, QKeySequence, QPainter, QPainterPath, QPen, QPixmap, QShortcut
@@ -1048,39 +1049,40 @@ class Gallery(QWidget):
         p.save(); p.setClipPath(clip, Qt.ClipOperation.IntersectClip)
         p.drawPixmap(pic.topLeft(), mini(c['position'], self.pic, c['flip'], self.devicePixelRatioF(), c['last']))
         p.restore()
-        x = pic.right() + 14
-        t = QRectF(x, pic.y(), r.right() - 12 - x, pic.height())
-        # name: two lines at most
+        x = pic.right() + 12
+        t = QRectF(x, pic.y(), r.right() - 10 - x, pic.height())
+        # name: three lines at most
         p.setFont(name); p.setPen(QColor(T['ink']))
         def write(text, y, most):
             """Text in several lines; returns where it ends and how many lines it took."""
-            fm, rest, n = p.fontMetrics(), text.split(), 0
+            fm, rest, n = p.fontMetrics(), text.replace('-', '- ').split(), 0       # a line may end after a hyphen
+            join = lambda a, b: a + ('' if a.endswith('-') else ' ') + b
             while rest and n < most:
                 line = rest.pop(0)
-                while rest and fm.horizontalAdvance(line + ' ' + rest[0]) <= t.width():
-                    line += ' ' + rest.pop(0)
+                while rest and fm.horizontalAdvance(join(line, rest[0])) <= t.width():
+                    line = join(line, rest.pop(0))
                 n += 1
                 if n == most and rest:
-                    line, rest = ' '.join([line, *rest]), []
+                    line, rest = reduce(join, [line, *rest]), []
                 p.drawText(QRectF(t.x(), y, t.width(), fm.height()), A.AlignVCenter, fm.elidedText(line, Qt.TextElideMode.ElideRight, int(t.width())))
                 y += fm.height()
             return y, n
-        y, n = write(c['title'], t.y() - 1, 2)
+        y, n = write(c['title'], t.y() - 1, 3)
         p.setFont(small); p.setPen(QColor(T['muted']))
         fm = QFontMetrics(small)
-        write(c['moves'], y + 3, 3 - n)
+        write(c['moves'], y + 3, 2 if n < 2 else 1)
         # below: level, side and what is learned
         started, h = c['done'] > 0, fm.height() + 4
         y = t.bottom() - h - (9 * s if started else 0)
         x = t.x()
         if c['level']:
-            w = fm.horizontalAdvance(c['level']) + 14
+            w = fm.horizontalAdvance(c['level']) + 10
             p.setPen(QPen(QColor(T['line']), 1) if not c['near'] else Qt.PenStyle.NoPen)
             p.setBrush(QColor(T['soft']) if c['near'] else Qt.BrushStyle.NoBrush)
             p.drawRoundedRect(QRectF(x, y, w, h), min(h / 2, float(T['r']) + 2), min(h / 2, float(T['r']) + 2))
             p.setPen(QColor(T['ink' if c['near'] else 'muted']))
             p.drawText(QRectF(x, y, w, h), A.AlignCenter, c['level'])
-            x += w + 6
+            x += w + 5
         p.setPen(QColor(T['muted']))
         count = f"{c['done']} / {c['total']}" if started else f"{c['total']} line{'' if c['total'] == 1 else 's'}"
         d = fm.ascent() * .8                # a disc in the color of the side

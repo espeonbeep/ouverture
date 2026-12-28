@@ -893,6 +893,9 @@ class Fetch(QThread):
                           else f'No connection ({e}).')
 
 
+PERIODS = ('Before 1900', (0, 1899)), ('1900 to 1949', (1900, 1949)), ('1950 to 1999', (1950, 1999)), ('2000 to 2020', (2000, 2020))
+
+
 class Games(Page):
     def __init__(self, app):
         super().__init__(app, 'Games')
@@ -909,7 +912,7 @@ class Games(Page):
         self.flt = button('', self.unfilter, 'link')
         self.when = QComboBox()
         self.when.setAccessibleName('Which games')
-        for t, x in (('All games', None), ('Historical games', True), ('Games of today', False)):
+        for t, x in (('All games', None), ('Historical games', True), *PERIODS, ('Games of today', False)):
             self.when.addItem(t, x)
         self.when.activated.connect(lambda _: self.search())
         v.addLayout(row(self.q, self.when, button('Search', self.search), stretch=False))
@@ -1224,7 +1227,7 @@ class Settings(Page):
         m = lambda k: f'{int(bk.meta(k)):,}'
         self.about.setText(
             f"Opening book: {n('select count(*) from name')} named variations and {n('select count(*) from pos')} positions. "
-            f"Statistics from {m('games_scanned')} master games ({n('select count(*) from game where old=0')} to replay, and {n('select count(*) from game where old=1')} historical games from 1475 to 1999) and {m('lichess_games')} Lichess games of experienced players.\n"
+            f"Statistics from {m('games_scanned')} master games ({n('select count(*) from game where old=0')} to replay, and {n('select count(*) from game where old=1')} historical games from 1475 to 2020) and {m('lichess_games')} Lichess games of experienced players.\n"
             f"Levels: set by hand for each opening, refined for the variations with {m('elo_games')} Lichess games of players of every strength. They are a guide, not a rule.\n"
             f"{self.app.puzzles.total():,} puzzles.\n\n"
             'Sources: lichess-org/chess-openings (CC0), eco.json (MIT), old chess books from Project Gutenberg (public domain), Lichess broadcasts (CC BY-SA 4.0), database.lichess.org (CC0), Wikibooks (CC BY-SA 4.0). '
