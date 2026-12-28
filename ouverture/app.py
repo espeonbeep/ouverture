@@ -120,6 +120,7 @@ class Main(QMainWindow):
                 b.setObjectName('home'); b.setIconSize(QSize(30, 30)); b.setToolTip('Dashboard'); b.setAccessibleName('Ouverture, dashboard')
                 v.addSpacing(10)
             QShortcut(QKeySequence(f'Ctrl+{i + 1}'), self, activated=lambda n=name: self.go(n))
+        self.marker = widgets.Marker(self.nav)
         v.addStretch()
         self.fresh = button('', self.restart)
         self.fresh.setToolTip('The new version is ready. Your progress stays as it is.')
@@ -218,7 +219,7 @@ class Main(QMainWindow):
         board.use_set(g('pieces'))
         sound.setup(g('sound'), g('volume'))
         sound.coach = bool(g('coachsound'))
-        widgets.MOTION['on'] = bool(g('motion'))
+        widgets.MOTION['on'] = board.MOTION = bool(g('motion'))
 
     def apply(self):
         self.configure()
@@ -242,6 +243,7 @@ class Main(QMainWindow):
         clear = see and glass.composited()
         self.root.behind = glass.desktop() if see and not clear else None
         self.root.made = None
+        self.marker.show_on(not t.startswith('glass'))
         self.nav.button(0).setIcon(QIcon(widgets.logo(30, self.devicePixelRatioF())))
         self.root.clear = clear
         if self.isVisible():
@@ -282,6 +284,8 @@ class Main(QMainWindow):
         self.stack.setCurrentWidget(w)
         if veil:
             Veil(self.stack, veil)
+            if w is self.pages['Dashboard']:
+                widgets.rise(w, w.grid)
 
     def go(self, name):
         self.side.setEnabled(True)

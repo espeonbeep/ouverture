@@ -7,7 +7,7 @@ from PyQt6.QtCore import Qt, QTimer
 from PyQt6.QtGui import QKeySequence, QShortcut
 from PyQt6.QtWidgets import QHBoxLayout, QTextBrowser, QTreeWidgetItem
 
-from . import coach, levels, names, principles, rating, sound
+from . import board, coach, levels, names, principles, rating, sound
 from .book import SRC_USER, games, key
 from .engine import terminal
 from .rating import KINDS, fmt
@@ -434,7 +434,7 @@ class PuzzleScreen(BoardScreen):
             self.end()
             sound.right(Mood.streak)
         else:
-            self.timer.start(550)
+            self.timer.start(1400 if kind == 'brilliant' and board.MOTION and self.view.speed else 550)      # let it shine
 
     def score(self, ok):
         """Only the first result counts for the puzzle level."""

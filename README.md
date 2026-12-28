@@ -76,7 +76,7 @@ With PyQt6 (including QtSvg) on the system this is enough:
 - **Games**: replay 18,553 master games of today from the Lichess broadcasts and 662 historical games from 1475 to 2020, among them the decided games of the world championship matches, fetch your own from Lichess or chess.com and see where you leave theory.
 - **Your own books**: import a PGN with variations and comments and train it like a course.
 
-Under **Settings** you can change the theme (system, light, dark, black, liquid glass, dark glass, Linux desktop, chess site), accent color, 12 piece sets, 11 boards, text size, notation,
+Under **Settings** you can change the theme (system, light, dark, black, liquid glass, dark glass, Linux desktop, chess site, parchment, blossom, ocean, forest, walnut, sunset, terminal), accent color, 12 piece sets, 17 boards, text size, notation,
 animation speed, sounds (wood, felt, stone, marimba, piano, hand drum, glass, arcade, off), volume, how clear the glass themes are, and how much the coach says.
 
 Keys: arrows step through moves, `F` flips the board, Space continues, `Esc` goes back, `Ctrl+1` to `Ctrl+9` switch pages, `Ctrl` with `+` or `-` changes the size of the board.

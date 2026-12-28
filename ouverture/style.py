@@ -16,10 +16,24 @@ GLASS_DARK = dict(bg='#161c2e', surface='#1fffffff', ink='#f1f5fc', muted='#b9c4
 LINUX = dict(bg='#1b1925', surface='#24212f', ink='#dedbec', muted='#a19cba', line='#403b57', hover='#312d42', on='#17151f', good='#98d18a', bad='#ef8a8a',
              base='transparent', r='2')
 CLUB = dict(bg='#302e2b', surface='#262522', ink='#f1f1ef', muted='#b5b3ae', line='#46433f', hover='#3d3a37', on='#ffffff', good='#8fcb57', bad='#fa7466', r='6')
+PARCHMENT = dict(bg='#efe6d3', surface='#f8f2e4', ink='#33261a', muted='#6b5a45', line='#d9cbb0', hover='#e6dac1', on='#ffffff', good='#4b6b2c', bad='#a33a24', r='3')
+BLOSSOM = dict(bg='#fbeef2', surface='#fffafb', ink='#33202a', muted='#755c68', line='#edd3dc', hover='#f7e0e8', good='#3d7046', on='#ffffff', bad='#b02a2a', r='12')
+OCEAN = dict(bg='#0c1a2b', surface='#13263c', ink='#e2edf6', muted='#9ab0c6', line='#28465f', hover='#1c3651', on='#06131f', good='#7fd1a0', bad='#ff8f86',
+             base='transparent', r='8')
+FOREST = dict(bg='#141d17', surface='#1c2820', ink='#e4ebe2', muted='#9aab9c', line='#2f4034', hover='#26352b', on='#0e1710', good='#9ad37c', bad='#f08d7c', r='8')
+WALNUT = dict(bg='#2a1d15', surface='#35261c', ink='#f3e8da', muted='#c0aa93', line='#523d2e', hover='#443226', on='#20130b', good='#a9cf7c', bad='#f59480')
+SUNSET = dict(bg='#2b1b38', surface='#1cffffff', ink='#fbeee9', muted='#dac3cc', line='#36ffffff', hover='#30ffffff', on='#2a1120', good='#a5dd9a', bad='#ffaaa0',
+              base='transparent', sep='#1cffffff', pop='#3a2846', r='10')
+TERMINAL = dict(bg='#050a06', surface='#0a130c', ink='#b9f5c0', muted='#74b57f', line='#1f4027', hover='#112617', on='#031006', good='#7dff8f', bad='#ff7b6b', r='0')
+LIGHTS = ('light', 'glass', 'parchment', 'blossom')     # all others are dark
 THEMES = [('System', 'system'), ('Light', 'light'), ('Dark', 'dark'), ('Black', 'black'), ('Liquid glass', 'glass'), ('Dark glass', 'glassdark'),
-          ('Linux desktop', 'linux'), ('Chess site', 'club')]
-LOOKS = {'light': LIGHT, 'dark': DARK, 'black': BLACK, 'glass': GLASS, 'glassdark': GLASS_DARK, 'linux': LINUX, 'club': CLUB}
-MATCH = {'glass': ('aqua', 'frost'), 'glassdark': ('aqua', 'frost'), 'linux': ('violet', 'dusk'), 'club': ('lime', 'club')}      # accent and board that belong to a theme
+          ('Linux desktop', 'linux'), ('Chess site', 'club'),
+          ('Parchment', 'parchment'), ('Blossom', 'blossom'), ('Ocean', 'ocean'), ('Forest', 'forest'), ('Walnut', 'walnut'), ('Sunset', 'sunset'), ('Terminal', 'terminal')]
+LOOKS = {'light': LIGHT, 'dark': DARK, 'black': BLACK, 'glass': GLASS, 'glassdark': GLASS_DARK, 'linux': LINUX, 'club': CLUB,
+         'parchment': PARCHMENT, 'blossom': BLOSSOM, 'ocean': OCEAN, 'forest': FOREST, 'walnut': WALNUT, 'sunset': SUNSET, 'terminal': TERMINAL}
+MATCH = {'glass': ('aqua', 'frost'), 'glassdark': ('aqua', 'frost'), 'linux': ('violet', 'dusk'), 'club': ('lime', 'club'),
+         'parchment': ('sepia', 'parchment'), 'blossom': ('rose', 'petal'), 'ocean': ('teal', 'sea'), 'forest': ('forest', 'moss'), 'walnut': ('ochre', 'walnut'),
+         'sunset': ('coral', 'dune'), 'terminal': ('phosphor', 'crt')}      # accent and board that belong to a theme
 #          key: name, on light (accent, soft), on dark (accent, soft)
 ACCENTS = {
     'ink': ('Ink blue', '#26507f', '#dde6ef', '#8db4dc', '#26333f'),
@@ -31,6 +45,11 @@ ACCENTS = {
     'aqua': ('Aqua', '#0a5cb0', '#cfe3f8', '#86c5ff', '#2a4a6b'),
     'violet': ('Violet', '#54487a', '#e2ddf0', '#b5a3f5', '#3b3459'),
     'lime': ('Lime', '#4a7523', '#e0edd2', '#8cc255', '#41502f'),
+    'sepia': ('Sepia', '#7a3b1d', '#ecd9c2', '#dda37c', '#3d2c20'),
+    'rose': ('Rose', '#ad3566', '#f8dbe6', '#f29bbd', '#432838'),
+    'teal': ('Teal', '#0d6b70', '#d0e9e8', '#5fd0cf', '#1a4450'),
+    'coral': ('Coral', '#b0432a', '#f7ddd5', '#ff9f7d', '#573345'),
+    'phosphor': ('Phosphor', '#1f6b2d', '#d9ecd9', '#5df075', '#153a1d'),
 }
 #          key: name, light squares, dark squares, last-move colour
 BOARDS = {
@@ -45,6 +64,12 @@ BOARDS = {
     'frost': ('Frost', '#eaf2fa', '#8db0d3', '#ffd45e'),
     'dusk': ('Dusk', '#b7b1d2', '#6a628c', '#86d49b'),
     'club': ('Club', '#ebecd0', '#739552', '#f2ea55'),
+    'parchment': ('Parchment', '#f0e0bf', '#b98d5f', '#d8b13c'),
+    'petal': ('Petal', '#fdeff3', '#d993ab', '#b9d17a'),
+    'sea': ('Sea', '#d3e4ea', '#4e87a0', '#f0c75a'),
+    'moss': ('Moss', '#e2e6cf', '#5f8160', '#e0c14f'),
+    'dune': ('Dune', '#f6dfcd', '#b9737c', '#f2c45c'),
+    'crt': ('Phosphor', '#9cc7a2', '#3f7a4c', '#e3e86b'),
 }
 T = {}
 SCALE = 1.0
@@ -55,7 +80,7 @@ CLEAR = .7            # how much the glass themes let through
 
 def dark(theme):
     if theme != 'system':
-        return theme not in ('light', 'glass')
+        return theme not in LIGHTS
     h = QGuiApplication.styleHints()
     if hasattr(h, 'colorScheme'):
         return h.colorScheme() == Qt.ColorScheme.Dark
@@ -101,16 +126,25 @@ def match(store, theme):
         store.set(k, v)
 
 
+def blend(a, b, t):
+    """The colour between a and b, also of translucent ones."""
+    a, b = QColor(a), QColor(b)
+    return QColor(*(round(x + (y - x) * t) for x, y in zip(a.getRgb(), b.getRgb())))
+
+
 def wallpaper(p, theme, r, c=None, alpha=1.0):
     """What lies under everything."""
     c = c or T
-    if theme not in ('glass', 'glassdark', 'linux'):
-        p.fillRect(r, QColor(c['bg']))
-        return
-    ends, blobs = {
+    grounds = {
         'glass': (('#d5e5fa', '#efe3f6'), ((.12, .1, .5, '#8fc6ff'), (.92, .16, .45, '#ffbfd8'), (.75, .95, .55, '#a3ead9'), (.2, .95, .45, '#c5b6ff'))),
         'glassdark': (('#10172b', '#1d1633'), ((.1, .08, .5, '#1f5fae'), (.95, .2, .45, '#83305f'), (.75, 1, .55, '#14655f'), (.15, 1, .45, '#4b379c'))),
-        'linux': (('#191428', '#0f1119'), ((.95, .05, .6, '#3a2c63'), (.05, 1, .5, '#1d3347')))}[theme]
+        'linux': (('#191428', '#0f1119'), ((.95, .05, .6, '#3a2c63'), (.05, 1, .5, '#1d3347'))),
+        'ocean': (('#0e2136', '#091422'), ((.9, .02, .55, '#14506a'), (.05, .95, .5, '#123a5c'))),
+        'sunset': (('#2b1a3d', '#3b2038'), ((.88, .98, .6, '#74383f'), (.1, .02, .5, '#43306e')))}
+    if theme not in grounds:
+        p.fillRect(r, QColor(c['bg']))
+        return
+    ends, blobs = grounds[theme]
 
     def ink(x, a=1.0):
         q = QColor(x)
@@ -156,6 +190,9 @@ PANE = '''
 QPushButton { border-color: %(rim)s; background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 %(knob)s, stop:1 %(lo)s); }
 QTreeWidget, QListWidget, QTextBrowser, #card { border-color: %(rim)s; }
 '''
+SERIF = '''
+QLabel[role="h1"], QLabel[role="h2"], QLabel[role="num"], #nav #home { font-family: "Georgia", "Noto Serif", "Liberation Serif", "DejaVu Serif", serif; }
+'''
 EXTRA = {
     'linux': '''
 * { font-family: "JetBrains Mono", "Fira Code", "Hack", "DejaVu Sans Mono", "Liberation Mono", monospace; }
@@ -170,6 +207,20 @@ QLabel[role="h1"] { font-size: 21px; } QLabel[role="h2"] { font-size: 15px; } QL
 #titlebar { background: %(surface)s; color: %(muted)s; padding: 4px 10px; border-bottom: 1px solid %(line)s; font-size: 12px; }
 #nav QPushButton { padding: 7px 14px; }
 #nav QPushButton:checked { color: %(accent)s; }
+''',
+    'parchment': SERIF, 'walnut': SERIF,
+    'blossom': '''
+#nav QPushButton:checked { background: %(soft)s; }
+''',
+    'ocean': '''
+#nav QPushButton:checked { background: %(soft)s; }
+''',
+    'terminal': '''
+* { font-family: "JetBrains Mono", "Fira Code", "Hack", "DejaVu Sans Mono", "Liberation Mono", "Consolas", monospace; }
+QWidget { font-size: 13px; }
+QLabel[role="h1"] { font-size: 21px; } QLabel[role="h2"] { font-size: 15px; } QLabel[role="num"] { font-size: 21px; }
+#nav QPushButton:checked { color: %(accent)s; }
+QPushButton { background: transparent; border-color: %(muted)s; }
 ''',
     'club': '''
 QLabel[role="h1"], QLabel[role="h2"], QLabel[role="h3"], QLabel[role="num"] { font-weight: 800; }
@@ -191,7 +242,7 @@ QPushButton[role="chip"]:checked { background: KEY(%(fill)s,%(edge)s); border-co
 QPushButton[role="chip"]:checked:focus { border-color: %(ink)s; }
 QPushButton[role="step"] { padding: 0 0 2px; }
 QPushButton[role="tab"] { background: transparent; border: none; border-bottom: 2px solid transparent; border-radius: 0; padding: 7px 4px; color: %(muted)s; }
-QPushButton[role="tab"]:checked { color: %(ink)s; border-bottom-color: %(accent)s; }
+QPushButton[role="tab"]:checked { color: %(ink)s; }
 QPushButton[role="tab"]:focus { color: %(accent)s; }
 QPushButton[role="link"] { background: transparent; border: none; border-radius: 0; padding: 2px 0; color: %(accent)s; }
 #nav QPushButton { color: %(ink)s; border-radius: 0; }
@@ -227,7 +278,7 @@ QLabel[role="num"] { font-size: 25px; font-weight: 600; }
 #nav QPushButton:hover { background: %(hover)s; }
 #nav QPushButton:focus { background: %(hover)s; }
 #nav #home { font-size: 17px; font-weight: 700; padding-top: 10px; padding-bottom: 10px; }
-#nav QPushButton:checked { background: %(hover)s; border-left-color: %(accent)s; font-weight: 600; }
+#nav QPushButton:checked { background: %(hover)s; font-weight: 600; }
 QPushButton { background: %(surface)s; border: 1px solid %(line)s; border-radius: %(r)spx; padding: 7px 14px; }
 QPushButton:hover { background: %(hover)s; }
 QPushButton:pressed { background: %(line)s; }
@@ -237,7 +288,7 @@ QPushButton[role="primary"] { background: %(fill)s; color: %(on)s; border-color:
 QPushButton[role="primary"]:focus { border-color: %(ink)s; }
 QPushButton[role="primary"]:disabled { background: %(line)s; color: %(muted)s; border-color: %(line)s; }
 QPushButton[role="tab"] { border: none; border-bottom: 2px solid transparent; border-radius: 0; background: transparent; padding: 7px 4px; margin-right: 16px; color: %(muted)s; }
-QPushButton[role="tab"]:checked { color: %(ink)s; border-bottom-color: %(accent)s; font-weight: 600; }
+QPushButton[role="tab"]:checked { color: %(ink)s; font-weight: 600; }
 QPushButton[role="tab"]:focus { color: %(accent)s; }
 QPushButton[role="step"] { padding: 0; min-width: 28px; max-width: 28px; min-height: 26px; max-height: 26px; font-size: 16px; }
 QPushButton[role="chip"] { padding: 5px 13px; font-weight: 400; }

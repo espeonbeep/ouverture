@@ -3,7 +3,7 @@ import { Pos, play, playSan, fromUci, uci, same, QUEEN } from './rules.js';
 import { KINDS, classify, expected, accuracy, fmt, isSacrifice } from './rating.js';
 import { terminal } from './engine.js';
 import { games, USER } from './book.js';
-import { Board } from './board.js';
+import { Board, conf } from './board.js';
 import { h, button, link, out, row, Coach, Moves, mood, praise } from './ui.js';
 import * as names from './names.js';
 import * as coach from './coach.js';
@@ -238,7 +238,7 @@ export class Puzzle extends Screen {
     this.view.badge(m.to, kind);
     const [text, asks] = coach.comment(before, m, kind, null, null, this.detail);
     this.coach.lesson(kind, KINDS[kind][0], [...(t.mate() ? text.slice(0, 1) : coach.lines('You ' + coach.does(before, m))), ...text.slice(1)], this.i >= this.moves.length ? asks : []);
-    if (this.i >= this.moves.length || t.over()) { this.result(!this.failed && !this.hinted); this.end(); sound.right(mood.streak); } else this.after(550, () => this.reply());
+    if (this.i >= this.moves.length || t.over()) { this.result(!this.failed && !this.hinted); this.end(); sound.right(mood.streak); } else this.after(kind === 'brilliant' && conf.motion && conf.speed ? 1400 : 550, () => this.reply());
   }
   /** Only the first result counts for the puzzle level. */
   result(ok) {

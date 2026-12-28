@@ -10,11 +10,11 @@ from PyQt6.QtWidgets import (QButtonGroup, QCheckBox, QComboBox, QFileDialog, QF
                              QSlider, QSpinBox, QStackedWidget, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
 from . import __version__, engine, imports, levels, names, paths, principles, sound, style, update
-from .board import SETS, SPEEDS, Board, piece_renderer
+from .board import SETS, SPEEDS, Board, later, piece_renderer
 from .content import AGAINST, COURSES, FREE_BOOKS, GENERAL_BOOKS, GROUPS, HISTORICAL
 from .positions import ENDGAMES, STRUCTURES
 from .puzzles import GROUPS as PUZZLES
-from .widgets import Flow, Gallery, Tree, Avatar, logo, tick, Picker, Progress, Week, button, clear, label, open_url, row, rule, scroll
+from .widgets import Flow, Gallery, Marker, Tree, Veil, Avatar, logo, tick, Picker, Progress, Week, button, clear, label, open_url, row, rule, scroll
 
 ROLE = Qt.ItemDataRole.UserRole
 SIDE = {'w': 'White', 'b': 'Black'}
@@ -70,6 +70,7 @@ def tabs(owner, stack, titles):
         b.setChecked(i == 0)
         g.addButton(b, i)
         h.addWidget(b)
+    g.marker = Marker(g, below=True)
     h.addStretch()
     return g, h
 
@@ -92,6 +93,8 @@ NEWS = ('This is the new name of the app. Your progress and settings came along.
 
 class Dashboard(Page):
     """Everything at a glance: what comes next, the day's goal, and a way into every kind of training."""
+    rising = None               # its cards are just coming up
+
     def __init__(self, app):
         super().__init__(app, 'Ouverture')
         self.v.removeWidget(self.title)
@@ -126,6 +129,9 @@ class Dashboard(Page):
         return self.width() > 960 * style.SCALE
 
     def refresh(self):
+        if self.rising:
+            self.rising.stop()
+            self.rising = None
         clear(self.grid)
         s, app, today = self.app.store, self.app, dt.date.today()
         self.wide = self.is_wide()
@@ -1105,8 +1111,11 @@ class Settings(Page):
             p.setBrush(QColor(c['accent'])); p.drawRoundedRect(QRectF(68, 28, 15, 8), n / 2, n / 2)
 
         def theme(v):
+            old = app.root.grab() if app.isVisible() and s.get('motion') else None
             style.match(s, v)
             app.apply()
+            if old:
+                Veil(app.root, old, 260, 0)
         self.theme = Picker([(t, k) for t, k in style.THEMES], s.get('theme'), QSize(92, 50), QSize(112, 82), 170, window)
         self.theme.picked.connect(theme)
         self.accent = pick('accent', [(v[0], k) for k, v in style.ACCENTS.items()], QSize(44, 30), QSize(84, 66), 72, swatch)
@@ -1149,7 +1158,7 @@ class Settings(Page):
         self.big = big
         page((('Board size', big), ('Piece animation', speed), ('Interface', check('motion', 'Animate pages, bars and the coach')),
               ('Board', row(check('coords', 'Coordinates'), check('dots', 'Legal moves'), check('evalbar', 'Evaluation bar'), spacing=18)),
-              ('Sounds', snd), ('Volume', vol), ('Listen', heard), ('', check('coachsound', 'The coach snorts at repeated mistakes'))), label('Try it', 'h2'), row(self.demo))
+              ('Sounds', snd), ('Volume', vol), ('Listen', heard), ('', check('coachsound', 'The coach snorts at repeated mistakes'))), label('Try it', 'h2'), row(self.demo), row(button('Show a brilliant move', self.show_brilliant)))
 
         # --- coach and training
         goal = QSpinBox()
@@ -1194,6 +1203,23 @@ class Settings(Page):
                               else f'Version {__version__} is the newest.')
         self.app.updated.connect(done)
         return rule(), label('Updates', 'h2'), check('autoupdate', 'Fetch new versions automatically'), row(button('Check now', look), self.news)
+
+    def show_brilliant(self):
+        """Légal's mate: White gives the queen."""
+        b = chess.Board('rn1qkbnr/ppp2p1p/3p2p1/4p3/2B1P1b1/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 5')
+        self.demo.loud = False
+        self.demo.show_board(b, animate=False)
+        m = chess.Move.from_uci('f3e5')
+
+        def go():
+            if self.demo.board.fen() != b.fen():
+                return
+            t = b.copy()
+            t.push(m)
+            self.demo.loud = True
+            self.demo.show_board(t, m)
+            self.demo.set_badge(m.to_square, 'brilliant')
+        later(self, 350, go)
 
     def try_move(self, m):
         b = self.demo.board.copy()

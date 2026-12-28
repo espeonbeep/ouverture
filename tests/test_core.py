@@ -11,6 +11,7 @@ import unittest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 import ouverture  # noqa
 import chess
+from PyQt6.QtGui import QColor
 from ouverture import board, coach, content, imports, levels, names, paths, positions, principles, puzzles, rating, sound, store as st, style, widgets
 from ouverture.book import Book, key
 
@@ -309,6 +310,61 @@ class Looks(unittest.TestCase):
         for _, t in style.THEMES[1:]:
             style.choose(t, 'ink', 'slate')
             self.assertNotIn('%(', style.sheet())
+
+    def test_readable(self):
+        """Text, links and buttons of the plain themes stand out from what they are on."""
+        def light(c):
+            return sum(w * (v / 12.92 if v <= .04 else ((v + .055) / 1.055) ** 2.4) for w, v in zip((.2126, .7152, .0722), QColor(c).getRgbF()))
+
+        def contrast(a, b):
+            a, b = sorted((light(a), light(b)))
+            return (b + .05) / (a + .05)
+        for _, t in style.THEMES[1:]:
+            c = style.colours(t)
+            if len(c['surface']) == 9:      # translucent: depends on what is behind
+                continue
+            for a in ('ink', 'muted', 'accent', 'good', 'bad'):
+                for b in ('bg', 'surface'):
+                    self.assertGreater(contrast(c[a], c[b]), 4.3, (t, a, b))
+            self.assertGreater(contrast(c['on'], c['fill']), 3.5, t)      # bold text
+
+    def test_themes_everywhere(self):
+        """The website knows the same themes, accents and boards."""
+        web = os.path.join(os.path.dirname(__file__), '..', 'web')
+        with open(os.path.join(web, 'js', 'pages.js'), encoding='utf-8') as f, open(os.path.join(web, 'css', 'app.css'), encoding='utf-8') as g:
+            js, css = f.read(), g.read()
+        for k, v in list(style.ACCENTS.items()) + list(style.BOARDS.items()):
+            self.assertIn(f"{k}: ['{v[0]}', '{v[1]}'", js)
+        for k, v in style.MATCH.items():
+            self.assertIn(f"{k}: ['{v[0]}', '{v[1]}']", js)
+            self.assertIn(f'[data-look={k}]', css)
+
+    def test_brilliant(self):
+        """Only a brilliant move shines, it ends by itself, and without animations there is none."""
+        os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
+        from PyQt6.QtTest import QTest
+        from PyQt6.QtWidgets import QApplication
+        from ouverture import board as bd
+        app = QApplication.instance() or QApplication([])      # noqa: F841
+        style.choose('light')
+        b = bd.Board()
+        b.speed = 20
+        b.show()
+        try:
+            for kind, on in (('best', True), ('brilliant', False), ('brilliant', True)):
+                bd.MOTION = on
+                b.set_badge(None, None)
+                b.set_badge(chess.E2, kind)
+                QTest.qWait(120)
+                self.assertEqual(b.shine is not None, kind == 'brilliant' and on)
+                self.assertEqual(b.badge, (chess.E2, kind))
+            b.grab()
+            QTest.qWait(bd.SHINE)
+            self.assertIsNone(b.shine)
+            self.assertAlmostEqual(b.pop_t, 1.0)
+        finally:
+            bd.MOTION = True
+            b.close()
 
     def test_clear_glass(self):
         """More transparency means a thinner tint, down to none of the light one's own colour in the way."""

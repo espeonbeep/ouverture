@@ -3,8 +3,8 @@ import math
 import os
 
 import chess
-from PyQt6.QtCore import QEasingCurve, QPointF, QRectF, QSize, Qt, QVariantAnimation, pyqtSignal
-from PyQt6.QtGui import QColor, QFont, QPainter, QPainterPath, QPen, QPixmap, QPolygonF
+from PyQt6.QtCore import QEasingCurve, QPointF, QRectF, QSize, Qt, QTimer, QVariantAnimation, pyqtSignal
+from PyQt6.QtGui import QColor, QFont, QLinearGradient, QPainter, QPainterPath, QPen, QPixmap, QPolygonF, QRadialGradient
 from PyQt6.QtSvg import QSvgRenderer
 from PyQt6.QtWidgets import QSizePolicy, QWidget
 
@@ -16,9 +16,19 @@ PIECES = os.path.join(os.path.dirname(__file__), 'pieces')
 SETS = [('Classic', 'cburnett'), ('Merida', 'merida'), ('Chessnut', 'chessnut'), ('Fantasy', 'fantasy'), ('Celtic', 'celtic'), ('Spatial', 'spatial'),
         ('Block', 'mpchess'), ('Rhos', 'rhosgfx'), ('Papercut', 'papercut'), ('Totoy', 'totoy'), ('Pixel', 'pixel'), ('Letters', 'letter')]
 SPEEDS = [('Off', 0), ('Fast', 110), ('Normal', 190), ('Slow', 380)]
+MOTION = True               # interface animations, switched in the settings
+SHINE = 1150                # milliseconds a brilliant move shines
 _svg = {}
 _set = 'cburnett'
 _mini = {}
+
+
+def later(owner, ms, fn):
+    """Call fn after ms, unless the owner is gone by then."""
+    t = QTimer(owner)
+    t.setSingleShot(True)
+    t.timeout.connect(fn); t.timeout.connect(t.deleteLater)
+    t.start(ms)
 
 
 def use_set(name):
@@ -87,6 +97,44 @@ def draw_mark(p, kind, r):
         p.drawText(r, Qt.AlignmentFlag.AlignCenter, KINDS[kind][1])
 
 
+def shine_under(p, r, t):
+    """Brilliant move, below the pieces: light spreads from the square r. t runs from 0 to 1."""
+    s, c, e = r.width(), r.center(), 1 - (1 - t) ** 3
+    g = QRadialGradient(c, s * (.6 + .75 * e))
+    for at, a in ((0, .8), (.45, .45), (1, 0)):
+        k = QColor(KINDS['brilliant'][2]).lighter(135)
+        k.setAlphaF(a * (1 - t))
+        g.setColorAt(at, k)
+    p.setPen(Qt.PenStyle.NoPen); p.setBrush(g)
+    p.drawEllipse(c, s * (.6 + .75 * e), s * (.6 + .75 * e))
+    p.setBrush(Qt.BrushStyle.NoBrush)
+    for late in (0, .18):
+        u = (t - late) / (1 - late)
+        if u > 0:
+            p.setPen(QPen(QColor(255, 255, 255, round(210 * (1 - u))), max(.5, s * .07 * (1 - u))))
+            q = s * (.4 + .8 * (1 - (1 - u) ** 3))
+            p.drawEllipse(c, q, q)
+
+
+def shine_over(p, r, t):
+    """Brilliant move, above the pieces: a gleam crosses the square and small stars fly off."""
+    s, c, e = r.width(), r.center(), 1 - (1 - t) ** 3
+    u = (t - .08) / .42
+    if 0 < u < 1:
+        x = r.left() - s * .5 + 2 * s * u
+        g = QLinearGradient(QPointF(x - s * .3, r.top()), QPointF(x + s * .1, r.top() + s * .3))
+        for at, a in ((0, 0), (.5, 150), (1, 0)):
+            g.setColorAt(at, QColor(255, 255, 255, a))
+        p.fillRect(r, g)
+    p.setPen(Qt.PenStyle.NoPen)
+    for i in range(10):
+        a, far = math.radians(36 * i - 72), (1.12, .8)[i % 2]
+        size = s * (.2, .14)[i % 2] * math.sin(math.pi * min(1, .12 + .88 * t))
+        at = c + QPointF(math.cos(a), math.sin(a)) * s * (.25 + (far - .25) * e)
+        p.setBrush(QColor(('#ffffff', '#63e0d4', '#ffe08a')[i % 3]))
+        p.drawPolygon(QPolygonF([at + QPointF(math.sin(k * math.pi / 4 + t), -math.cos(k * math.pi / 4 + t)) * (size if k % 2 == 0 else size * .32) for k in range(8)]))
+
+
 def mark_pixmap(kind, size=18):
     pm = QPixmap(size * 2, size * 2)
     pm.fill(Qt.GlobalColor.transparent)
@@ -114,7 +162,8 @@ class Board(QWidget):
         self.sel = self.drag = self.press = None
         self.promo = None
         self.anim = self.pop = None
-        self.t = self.pop_t = 1.0
+        self.t = self.pop_t = self.dot_t = self.arrow_t = 1.0
+        self.shine, self.runs = None, {}    # (square, 0 to 1) of a brilliant move, running small animations
         self.slides, self.fades = {}, []    # square -> origin, [(symbol, square)]
         self.dropped = None                 # square a piece was just dropped on by hand
         self.cache = {}
@@ -132,6 +181,8 @@ class Board(QWidget):
             prev = board.copy()
             if prev.pop() == last and prev.board_fen() == old.board_fen():
                 sound.play(sound.for_move(prev, last, board))
+        if self.shine and board.piece_at(self.shine[0]) != old.piece_at(self.shine[0]):
+            self._stop('shine'); self.shine = None
         self.board = board.copy()
         self.last = last
         self.sel = self.drag = self.press = self.promo = None
@@ -183,15 +234,56 @@ class Board(QWidget):
         self.pop_t = v
         self.update()
 
+    def _stop(self, name):
+        if name in self.runs:
+            self.runs.pop(name).stop()
+
+    def _run(self, name, ms, fn, curve=QEasingCurve.Type.OutCubic):
+        """A small animation of its own; without animations it is at its end at once."""
+        self._stop(name)
+        if MOTION and self.speed and self.isVisible():
+            fn(0.0)
+            self.runs[name] = self._animation(ms, fn, curve)
+        else:
+            fn(1.0)
+
+    def _dots(self, v):
+        self.dot_t = v
+        self.update()
+
+    def _arrows(self, v):
+        self.arrow_t = v
+        self.update()
+
+    def _shine(self, v):
+        self.shine = (self.shine[0], v) if self.shine and v < 1 else None
+        self.update()
+
+    def _brilliant(self, sq):
+        """The only good move that gets a show; it waits until the piece has arrived."""
+        def start():
+            if self.badge == (sq, 'brilliant'):
+                self.shine = (sq, 0.0)
+                self._run('pop', 460, self._pop, QEasingCurve.Type.OutBack)
+                self._run('shine', SHINE, self._shine, QEasingCurve.Type.Linear)
+        if MOTION and self.speed and self.isVisible():
+            self.pop_t = 0.0
+            later(self, self.speed if self.t < 1 else 0, start)
+
     def set_arrows(self, arrows):
+        if arrows and arrows != self.arrows:
+            self._run('arrows', 200, self._arrows)
         self.arrows = arrows
         self.update()
 
     def set_badge(self, sq, kind):
         new = (sq, kind) if kind else None
         if new != self.badge:
+            self._stop('pop')
             self.badge, self.pop_t = new, 1.0
-            if new and self.speed and kind in ('inaccuracy', 'miss', 'mistake', 'blunder'):
+            if kind == 'brilliant':
+                self._brilliant(sq)
+            elif new and self.speed and kind in ('inaccuracy', 'miss', 'mistake', 'blunder'):
                 self.pop = self._animation(260, self._pop, QEasingCurve.Type.OutBack)
         self.update()
 
@@ -244,6 +336,8 @@ class Board(QWidget):
         if self.board.is_check():
             c = QColor(T['bad']); c.setAlpha(140)
             p.fillRect(self.rect_of(self.board.king(self.board.turn)), c)
+        if self.shine:
+            shine_under(p, self.rect_of(self.shine[0]), self.shine[1])
         if self.coords:
             f = QFont(self.font()); f.setPixelSize(max(9, s // 7)); f.setBold(True); p.setFont(f)
             for i in range(8):
@@ -255,32 +349,40 @@ class Board(QWidget):
         for sq, pc in self.board.piece_map().items():
             if (sq in self.slides and self.t < 1) or (self.drag is not None and sq == self.press):
                 continue
+            if self.shine and sq == self.shine[0]:
+                self._scaled(p, self.rect_of(sq).center(), pc.symbol(), s, 1 + .16 * math.sin(math.pi * min(1, self.shine[1] / .4)))
+                continue
             p.drawPixmap(self.rect_of(sq).topLeft(), self.pix(pc.symbol(), s))
         if self.t < 1:
             p.setOpacity(1 - self.t)
             for sym, sq in self.fades:
-                p.drawPixmap(self.rect_of(sq).topLeft(), self.pix(sym, s))
+                self._scaled(p, self.rect_of(sq).center(), sym, s, 1 - .25 * self.t)
             p.setOpacity(1)
         if self.sel is not None and self.free and self.dots:
+            k = .5 + .5 * self.dot_t
             p.setPen(Qt.PenStyle.NoPen)
             for m in self.board.legal_moves:
                 if m.from_square == self.sel:
                     r = self.rect_of(m.to_square)
-                    dot = QColor(20, 28, 30, 70)
+                    dot = QColor(20, 28, 30, round(70 * self.dot_t))
                     if self.board.piece_at(m.to_square):
                         p.setBrush(Qt.BrushStyle.NoBrush); p.setPen(QPen(dot, s * .08))
                         p.drawEllipse(r.adjusted(s * .07, s * .07, -s * .07, -s * .07)); p.setPen(Qt.PenStyle.NoPen)
                     else:
-                        p.setBrush(dot); p.drawEllipse(r.center(), s * .14, s * .14)
+                        p.setBrush(dot); p.drawEllipse(r.center(), s * .14 * k, s * .14 * k)
+        p.setOpacity(self.arrow_t)
         for a in self.arrows:
             self._arrow(p, *a, s)
+        p.setOpacity(1)
         if self.t < 1:
             for sq, src in self.slides.items():
                 a, b = self.rect_of(src).topLeft(), self.rect_of(sq).topLeft()
                 pc = self.board.piece_at(sq)
                 if pc:
                     p.drawPixmap(a + (b - a) * self.t, self.pix(pc.symbol(), s))
-        if self.badge and self.t >= 1:
+        if self.shine:
+            shine_over(p, self.rect_of(self.shine[0]), self.shine[1])
+        if self.badge and self.t >= 1 and self.pop_t > 0:
             r = self.rect_of(self.badge[0])
             d = s * .4
             x = min(r.right() - d * .62, x0 + 8 * s - d)
@@ -288,13 +390,21 @@ class Board(QWidget):
             z = d * max(.05, self.pop_t)
             draw_mark(p, self.badge[1], QRectF(x + (d - z) / 2, y + (d - z) / 2, z, z))
         if self.drag is not None and self.board.piece_at(self.press):
-            p.drawPixmap(self.drag - QPointF(s / 2, s / 2), self.pix(self.board.piece_at(self.press).symbol(), s))
+            self._scaled(p, self.drag, self.board.piece_at(self.press).symbol(), s, 1.1)
         if self.promo:
             p.fillRect(QRectF(x0, y0, 8 * s, 8 * s), QColor(0, 0, 0, 90))
             for r, pt in self.promo_rects():
                 p.fillRect(r, QColor(T['pop']))
                 p.setPen(QPen(QColor(T['line']), 1)); p.setBrush(Qt.BrushStyle.NoBrush); p.drawRect(r)
                 p.drawPixmap(r.topLeft(), self.pix(chess.Piece(pt, self.board.turn).symbol(), s))
+
+    def _scaled(self, p, c, sym, s, k):
+        """A piece around the point c, k times its size."""
+        p.save()
+        p.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
+        p.translate(c); p.scale(k, k)
+        p.drawPixmap(QPointF(-s / 2, -s / 2), self.pix(sym, s))
+        p.restore()
 
     def _arrow(self, p, a, b, color, s):
         A, B = self.rect_of(a).center(), self.rect_of(b).center()
@@ -353,6 +463,8 @@ class Board(QWidget):
             return
         self.was = self.sel == sq
         self.sel = self.press = sq if self.mine(sq) else None
+        if self.sel is not None and not self.was:
+            self._run('dots', 130, self._dots)
         self.update()
 
     def mouseMoveEvent(self, e):

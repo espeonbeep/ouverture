@@ -10,10 +10,10 @@ from PyQt6.QtCore import QEasingCurve, QEvent, QPoint, QPointF, QRect, QRectF, Q
 from PyQt6.QtGui import QColor, QDesktopServices, QFont, QFontMetrics, QIcon, QKeySequence, QPainter, QPainterPath, QPen, QPixmap, QShortcut
 from PyQt6.QtSvg import QSvgRenderer
 from PyQt6.QtWidgets import (QFrame, QGraphicsOpacityEffect, QHBoxLayout, QLabel, QLayout, QListWidget, QHeaderView, QListWidgetItem, QPushButton, QScrollArea, QSizePolicy,
-                             QStyledItemDelegate, QTextBrowser, QTreeWidget, QVBoxLayout, QWidget)
+                             QStyle, QStyledItemDelegate, QStyleOptionButton, QStylePainter, QTextBrowser, QTreeWidget, QVBoxLayout, QWidget)
 
 from . import horse, names, sound, style
-from .board import Board, EvalBar, mark_pixmap, mini
+from .board import Board, EvalBar, later, mark_pixmap, mini
 from .rating import KINDS
 from .coach import SORRY, THANKS
 from .style import T
@@ -42,7 +42,42 @@ class Text(QLabel):
             self.fit()
 
 
-class Link(QPushButton):
+class Soft(QPushButton):
+    """Button whose colour under the pointer fades in and out."""
+    heat, hot = 1.0, None
+
+    def enterEvent(self, e):
+        super().enterEvent(e)
+        self.warm()
+
+    def leaveEvent(self, e):
+        super().leaveEvent(e)
+        self.warm()
+
+    def warm(self):
+        if self.hot:
+            self.hot.stop()
+        self.hot = animate(self, 130, self.glow) if self.isEnabled() and not self.isDown() else None
+
+    def glow(self, v):
+        self.heat = v
+        self.update()
+
+    def paintEvent(self, e):
+        if self.heat >= 1 or self.isDown() or not self.isEnabled():
+            return super().paintEvent(e)
+        p, o, over = QStylePainter(self), QStyleOptionButton(), QStyle.StateFlag.State_MouseOver
+        self.initStyleOption(o)
+        now = o.state
+        p.setOpacity(1 - self.heat if T['base'] == 'transparent' else 1)        # translucent colours must not add up
+        o.state = now ^ over
+        p.drawControl(QStyle.ControlElement.CE_PushButton, o)
+        p.setOpacity(self.heat)
+        o.state = now
+        p.drawControl(QStyle.ControlElement.CE_PushButton, o)
+
+
+class Link(Soft):
     """Text button that is shortened with dots where there is no room."""
     def __init__(self, text=''):
         super().__init__(text)
@@ -87,7 +122,7 @@ class Tree(QTreeWidget):
             self.fit()
 
 
-class Tab(QPushButton):
+class Tab(Soft):
     """Has room for its bold text from the start, so nothing is cut off or moves when it is chosen."""
     def sizeHint(self):
         s, f = super().sizeHint(), QFont(self.font())
@@ -111,7 +146,7 @@ def label(text='', role=None, wrap=True):
 
 
 def button(text, fn=None, role=None, tip=None):
-    b = {'link': Link, 'tab': Tab, 'chip': Tab}.get(role, QPushButton)(text)
+    b = {'link': Link, 'tab': Tab, 'chip': Tab}.get(role, Soft)(text)
     if role:
         b.setProperty('role', role)
     if fn:
@@ -186,16 +221,90 @@ def animate(owner, ms, fn, start=0.0, end=1.0, curve=QEasingCurve.Type.OutCubic,
     return a
 
 
+def rise(owner, layout, by=14):
+    """The parts of a page come up one after the other."""
+    if not MOTION['on']:
+        return
+
+    def start():
+        layout.activate()
+        parts = [w for w in (layout.itemAt(i).widget() for i in range(layout.count())) if w and w.isVisible()]
+        homes, total = [(w, w.pos()) for w in parts], 240 + 35 * len(parts)
+
+        def tick(v):
+            for i, (w, p) in enumerate(homes):
+                t = max(0, min(1, (v * total - 35 * i) / 240))
+                w.move(p.x(), p.y() + round(by * (1 - t) ** 3))
+
+        def done():                 # wherever the window was resized meanwhile
+            layout.invalidate(); layout.activate()
+        owner.rising = animate(owner, total, tick, curve=QEasingCurve.Type.Linear, done=done)
+    later(owner, 0, start)
+
+
+class Marker(QWidget):
+    """The line at the chosen button of a group; it glides to the next one."""
+    def __init__(self, group, below=False):
+        super().__init__()
+        self.group, self.below, self.a, self.on = group, below, None, True
+        self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+        self.hide()
+        for b in group.buttons():
+            b.installEventFilter(self)
+        group.buttonToggled.connect(lambda _, on: on and self.place(True))
+
+    def goal(self):
+        b = self.group.checkedButton()
+        g = b.geometry()
+        return QRect(g.x(), g.bottom() - 1, g.width() - 16, 2) if self.below else QRect(g.x(), g.y(), 3, g.height())      # tabs have a margin of 16
+
+    def show_on(self, on):
+        self.on = on
+        self.place()
+
+    def place(self, glide=False):
+        b = self.group.checkedButton()
+        if not b or not b.parentWidget() or not self.on:
+            return self.hide()
+        if self.parent() is not b.parentWidget():
+            self.setParent(b.parentWidget())
+            glide = False
+        if self.a:
+            self.a.stop()
+            self.a = None
+        old, new = self.geometry(), self.goal()
+        glide = glide and self.isVisible()
+        self.show(); self.raise_()
+        if glide:
+            mix = lambda x, y, v: round(x + (y - x) * v)
+            self.a = animate(self, 200, lambda v: self.setGeometry(*(mix(x, y, v) for x, y in zip(old.getRect(), new.getRect()))))
+        else:
+            self.setGeometry(new)
+
+    def eventFilter(self, b, e):
+        if e.type() in (QEvent.Type.Show, QEvent.Type.Move, QEvent.Type.Resize) and b.isChecked():
+            later(self, 0, self.settle)
+        return False
+
+    def settle(self):
+        """The buttons have been laid out anew."""
+        if not self.a or self.a.state() != QVariantAnimation.State.Running:
+            self.place()
+
+    def paintEvent(self, _):
+        QPainter(self).fillRect(self.rect(), QColor(T['accent']))
+
+
 class Veil(QWidget):
     """Picture of the previous page that fades out above the new one."""
-    def __init__(self, parent, pixmap):
+    def __init__(self, parent, pixmap, ms=170, slide=14):
         super().__init__(parent)
-        self.pm, self.v = pixmap, 0.0
+        self.pm, self.v, self.slide = pixmap, 0.0, slide
         self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
         self.setAttribute(Qt.WidgetAttribute.WA_NoSystemBackground)
         self.setGeometry(parent.rect())
         self.show(); self.raise_()
-        self.a = animate(self, 170, self.tick, done=self.deleteLater)
+        self.a = animate(self, ms, self.tick, done=self.deleteLater)
 
     def tick(self, v):
         self.v = v
@@ -204,7 +313,7 @@ class Veil(QWidget):
     def paintEvent(self, _):
         p = QPainter(self)
         p.setOpacity(1 - self.v)
-        p.drawPixmap(QPointF(-14 * self.v, 0), self.pm)
+        p.drawPixmap(QPointF(-self.slide * self.v, 0), self.pm)
 
 
 class Progress(QWidget):
@@ -922,13 +1031,14 @@ class Gallery(QWidget):
     def __init__(self):
         super().__init__(objectName='plain')
         self.groups, self.heads, self.cards, self.hot, self.cur = [], [], [], -1, -1
+        self.was, self.heat, self.a = -1, 1.0, None      # card the pointer has left, and how far the change is
         self.setMouseTracking(True)
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         self.setAccessibleName('Courses')
 
     def show_groups(self, groups):
         """groups: [(title, [card])], a card is a dict with data, title, moves, position, last, flip, side, level, near, done, total"""
-        self.groups, self.hot, self.cur = groups, -1, -1
+        self.groups, self.hot, self.cur, self.was = groups, -1, -1, -1
         self.arrange()
 
     def size_of(self, px, weight=None):
@@ -971,14 +1081,27 @@ class Gallery(QWidget):
     def mouseMoveEvent(self, e):
         i = self.at(e.position())
         if i != self.hot:
-            self.hot = i
+            self.point(i)
             self.setCursor(Qt.CursorShape.PointingHandCursor if i >= 0 else Qt.CursorShape.ArrowCursor)
             self.setToolTip(self.cards[i][1]['moves'] if i >= 0 else '')
-            self.update()
 
     def leaveEvent(self, _):
-        self.hot = -1
-        self.update()
+        self.point(-1)
+
+    def point(self, i):
+        """The card under the pointer rises a little, the one before it sinks back."""
+        if i == self.hot:
+            return
+        if self.a:
+            self.a.stop()
+        self.was, self.hot = self.hot, i
+        self.a = animate(self, 140, self.tick)
+
+    def tick(self, v):
+        self.heat = v
+        for i in (self.was, self.hot):
+            if 0 <= i < len(self.cards):
+                self.update(self.cards[i][0].toAlignedRect().adjusted(-3, -5, 3, 3))
 
     def mousePressEvent(self, e):
         self.down = self.at(e.position()) if e.button() == Qt.MouseButton.LeftButton else -1
@@ -1040,8 +1163,10 @@ class Gallery(QWidget):
     def paint_card(self, p, r, c, i):
         s, A, name, small = style.SCALE, Qt.AlignmentFlag, self.size_of(15, QFont.Weight.DemiBold), self.size_of(12.5)
         round_, focus = float(T['r']) + 2, i == self.cur and self.hasFocus()
-        p.setPen(QPen(QColor(T['accent' if focus or i == self.hot else 'line']), 2 if focus else 1))
-        p.setBrush(QColor(T['hover' if i == self.hot else 'surface']))
+        h = self.heat if i == self.hot else 1 - self.heat if i == self.was else 0
+        r = r.translated(0, -2 * h)
+        p.setPen(QPen(QColor(T['accent']) if focus else style.blend(T['line'], T['accent'], h), 2 if focus else 1))
+        p.setBrush(style.blend(T['surface'], T['hover'], h))
         p.drawRoundedRect(r.adjusted(.5, .5, -.5, -.5), round_, round_)
         pic = QRectF(r.x() + 10, r.y() + 10, self.pic, self.pic)
         clip = QPainterPath()

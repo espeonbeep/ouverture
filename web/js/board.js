@@ -6,7 +6,9 @@ import * as sound from './sound.js';
 
 const L = ' PNBRQK', NAMES = ['', 'pawn', 'knight', 'bishop', 'rook', 'queen', 'king'];
 export const code = p => (p < 8 ? 'w' : 'b') + L[p & 7];
-export const conf = { url: c => c, speed: 190, dots: true, coords: true };
+/** Milliseconds a brilliant move shines */
+export const SHINE = 1150;
+export const conf = { url: c => c, speed: 190, motion: true, dots: true, coords: true };
 
 /** Small picture of a position. */
 export function mini(pos, flip = false) {
@@ -20,11 +22,12 @@ export class Board {
   constructor(onMove = null) {
     this.onMove = onMove; this.flip = false; this.free = false; this.side = null; this.loud = true; this.men = new Map(); this.sel = null; this.cursor = 12;
     this.marks = h('div', { class: 'layer' }); this.men_ = h('div', { class: 'layer men' }); this.dots = h('div', { class: 'layer' }); this.top = h('div', { class: 'layer' });
+    this.under = h('div', { class: 'layer' }); this.over = h('div', { class: 'layer' });
     this.svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); this.svg.setAttribute('viewBox', '0 0 8 8'); this.svg.classList.add('layer');
     this.coords = h('div', { class: 'layer coords' });
     this.live = h('span', { class: 'sr', 'aria-live': 'polite' });
     this.el = h('div', { class: 'board', tabindex: onMove ? 0 : null, role: onMove ? 'application' : 'img', 'aria-label': onMove ? 'Chess board. Arrow keys move the cursor, Enter picks up and puts down a piece.' : 'Chess board' },
-      this.coords, this.marks, this.men_, this.dots, this.svg, this.top, this.live);
+      this.coords, this.marks, this.under, this.men_, this.dots, this.svg, this.over, this.top, this.live);
     if (onMove) {
       this.el.addEventListener('pointerdown', e => this.down(e)); this.el.addEventListener('pointermove', e => this.drag(e));
       this.el.addEventListener('pointerup', e => this.up(e)); this.el.addEventListener('pointercancel', () => this.cancel());
@@ -48,6 +51,7 @@ export class Board {
 
   show(pos, last = pos.last) {
     const old = this.pos, gone = [], fresh = [];
+    if (this.lit != null && pos.b[this.lit] !== old?.b[this.lit]) this.dim();
     this.cancel(); this.pos = pos; this.last = last;
     for (let s = 0; s < 64; s++) {
       const p = pos.b[s], m = this.men.get(s);
@@ -91,7 +95,22 @@ export class Board {
       el.setAttribute('opacity', .8); this.svg.append(el);
     }
   }
-  badge(s, kind) { this.top.replaceChildren(...(kind ? [this.cell(['inaccuracy', 'miss', 'mistake', 'blunder'].includes(kind) ? 'bdg bad' : 'bdg', s, h('b', { style: `background:${KINDS[kind][2]}` }, KINDS[kind][1]))] : [])); }
+  dim() { this.under.replaceChildren(); this.over.replaceChildren(); this.men_.querySelector('.lit')?.classList.remove('lit'); clearTimeout(this.dark); this.lit = null; }
+  /** The only good move that gets a show: light, a gleam and small stars. It waits until the piece has arrived. */
+  shine(s) {
+    this.dim();
+    if (!conf.motion || !conf.speed) return;
+    this.lit = s; this.el.style.setProperty('--late', conf.speed + 'ms');
+    this.under.append(this.cell('shine', s, h('i'), h('i'), h('i')));
+    this.over.append(this.cell('gleam', s, h('i')), this.cell('stars', s, [...Array(10).keys()].map(k => h('i', { style: `--a:${36 * k - 18}deg;--d:${k % 2 ? 80 : 112}%;--z:${k % 2 ? .7 : 1};--c:${['#fff', '#63e0d4', '#ffe08a'][k % 3]}` }))));
+    this.men.get(s)?.el.classList.add('lit');
+    this.dark = setTimeout(() => this.dim(), SHINE + conf.speed);
+  }
+  badge(s, kind) {
+    const was = this.shown; this.shown = kind ? s + kind : '';
+    if (kind === 'brilliant' && was !== this.shown) this.shine(s);
+    this.top.replaceChildren(...(kind ? [this.cell(['inaccuracy', 'miss', 'mistake', 'blunder'].includes(kind) ? 'bdg bad' : kind === 'brilliant' && this.lit === s ? 'bdg star' : 'bdg', s, h('b', { style: `background:${KINDS[kind][2]}` }, KINDS[kind][1]))] : []));
+  }
 
   // --- input
   mine(s) { return this.free && this.pos.own(s) && (this.side === null || this.side === this.pos.white); }

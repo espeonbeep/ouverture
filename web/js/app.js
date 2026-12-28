@@ -68,7 +68,7 @@ class App {
   get elo() { return this.store.get('elo') || 1000; }
 
   apply() {
-    const g = k => this.store.get(k), t = g('theme'), host = root.dataset.theme, dark = t === 'system' ? host ? host === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches : !['light', 'glass'].includes(t);
+    const g = k => this.store.get(k), t = g('theme'), host = root.dataset.theme, dark = t === 'system' ? host ? host === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches : !pages.LOOKS.lights.includes(t);
     const a = pages.LOOKS.accents[g('accent')] || pages.LOOKS.accents.ink, b = pages.LOOKS.boards[g('board')] || pages.LOOKS.boards.slate, look = pages.LOOKS.match[t] || t === 'black' ? t : dark ? 'dark' : 'light';
     if (root.dataset.look !== look) root.dataset.look = look;
     root.style.setProperty('--clear', g('clear') / 100); root.style.setProperty('--size', g('boardsize') / 100);
@@ -77,7 +77,7 @@ class App {
     for (const [k, v] of [['accent', a[dark ? 3 : 1]], ['soft', a[dark ? 4 : 2]], ['band', dark ? a[4] : a[1]], ['sq-l', b[1]], ['sq-d', b[2]], ['mark', b[3]], ['speed', g('speed') + 'ms']]) root.style.setProperty('--' + k, v);
     root.style.fontSize = 100 * g('scale') + '%';
     names.setNotation(g('notation')); sound.setup(g('sound'), g('volume'), g('coachsound'));
-    Object.assign(conf, { url: this.pieceUrl.bind(this), speed: g('speed'), dots: g('dots'), coords: g('coords') });
+    Object.assign(conf, { url: this.pieceUrl.bind(this), speed: g('speed'), motion: g('motion') && !matchMedia('(prefers-reduced-motion: reduce)').matches, dots: g('dots'), coords: g('coords') });
   }
   /** Special themes bring their own accent and board; going back restores the learner's choice. */
   theme(t) {
