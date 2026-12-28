@@ -43,8 +43,8 @@ export function classify(pos, m, bestCp, afterCp, best = null, second = null, in
   if (inBook && loss < .1) return ['book', loss];
   if (pos.legal().length === 1) return ['forced', 0];
   if (loss <= .02 && eAfter >= .45 && eBest < .95 && isSacrifice(pos, m)) return ['brilliant', loss];
-  if (played || loss <= .002) {
-    if (second != null && played) {
+  if (played) {      // only the engine's first choice; an equally good move is excellent
+    if (second != null) {
       const back = pos.last && pos.last.to === m.to && pos.isCapture(m);
       if (eBest - expected(s * second) >= .1 && !back && eBest >= .4 && expected(s * second) < .9) return ['great', 0];
     }

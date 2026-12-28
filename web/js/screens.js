@@ -162,7 +162,7 @@ export class Lesson extends Screen {
     this.adopt.replaceChildren();
     if (u === st.uci) {
       this.pos = before.push(m); this.view.free = false; this.view.arrows([]); this.hint.hidden = true; this.view.show(this.pos);
-      const kind = e && e.cp != null && cp != null ? classify(before, m, cp, e.cp, b, null, true)[0] : e ? 'book' : 'best';
+      const kind = e && e.cp != null && cp != null ? classify(before, m, cp, e.cp, b, null, true)[0] : 'book';
       this.view.badge(m.to, kind);
       if (!st.teach) {
         mood.judge(true);
@@ -196,7 +196,7 @@ export class Lesson extends Screen {
     if (!m) return;
     const after = before.push(m);
     this.view.show(after);
-    let pre = cp == null ? await this.engine.ask(before, .3, 1, this) : { cp, pv: best ? [best] : [] };
+    let pre = cp == null ? await this.engine.ask(before, .3, 1, this) : { cp, pv: b ? [b] : [] };
     const post = await this.engine.ask(after, .3, 1, this);
     if (!pre || !post || this.phase !== 'wrong' || this.step !== st) return;
     const [kind] = classify(before, m, pre.cp, post.cp, pre.pv[0]);

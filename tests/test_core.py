@@ -105,6 +105,8 @@ class Rating(unittest.TestCase):
     def test_scale(self):
         b = after('e4 e5')
         self.assertEqual(self.kind(b, 'Nf3', 30, 30, 'Nf3', 25), 'best')
+        self.assertEqual(self.kind(b, 'Nc3', 30, 30, 'Nf3', 30), 'excellent')         # as good, but not the first choice
+        self.assertEqual(self.kind(b, 'Nc3', 30, 45, 'Nf3', 30), 'excellent')
         self.assertEqual(self.kind(b, 'Nc3', 30, 15, 'Nf3'), 'excellent')
         self.assertEqual(self.kind(b, 'd3', 30, -15, 'Nf3'), 'good')
         self.assertEqual(self.kind(b, 'a3', 30, -60, 'Nf3'), 'inaccuracy')

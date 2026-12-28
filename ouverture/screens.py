@@ -226,7 +226,7 @@ class LessonScreen(BoardScreen):
             self.view.set_arrows([])
             self.view.show_board(self.board, move)
             cp, best = book.pos(key(before))
-            kind = 'book' if e else 'best'
+            kind = 'book'
             if e and e.cp is not None and cp is not None:
                 kind, _ = rating.classify(before, move, cp, e.cp, chess.Move.from_uci(best) if best else None, in_book=True)
             self.view.set_badge(move.to_square, kind)

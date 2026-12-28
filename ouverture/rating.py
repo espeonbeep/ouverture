@@ -77,8 +77,8 @@ def classify(board, move, best_cp, after_cp, best_move=None, second_cp=None, in_
         return 'forced', 0.0
     if loss <= 0.02 and e_after >= 0.45 and e_best < 0.95 and is_sacrifice(board, move):
         return 'brilliant', loss
-    if played_best or loss <= 0.002:
-        if second_cp is not None and played_best:
+    if played_best:         # only the engine's first choice; an equally good move is excellent
+        if second_cp is not None:
             gap = e_best - expected(s * second_cp)
             recapture = bool(board.move_stack) and board.peek().to_square == move.to_square and board.is_capture(move)
             if gap >= 0.10 and not recapture and e_best >= 0.4 and expected(s * second_cp) < 0.9:

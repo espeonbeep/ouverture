@@ -90,7 +90,7 @@ Keys: arrows step through moves, `F` flips the board, Space continues, `Esc` goe
 ## How moves are rated
 
 Stockfish scores are turned into expected points. What counts is how much of that a move costs:
-up to 2 % Excellent, 5 % Good, 10 % Inaccuracy, 20 % Mistake, above that Blunder.
+only the engine's first choice is Best. Up to 2 % is Excellent, 5 % Good, 10 % Inaccuracy, 20 % Mistake, above that Blunder.
 Great is the only good move, Brilliant a sound sacrifice. The thresholds follow the model chess.com has published.
 Its exact rules are not public, so single verdicts can differ.
 
