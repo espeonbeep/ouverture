@@ -1,7 +1,11 @@
 """python3 -m unittest discover tests"""
 import datetime as dt
 import os
+import re
+import shutil
+import subprocess
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
@@ -393,6 +397,63 @@ class Looks(unittest.TestCase):
     def test_puzzle_groups(self):
         all_ = [k for _, ts in puzzles.GROUPS for k, _ in ts]
         self.assertEqual(sorted(all_), sorted(k for k, _ in puzzles.THEMES + puzzles.END_THEMES if k))
+
+
+class LauncherTest(unittest.TestCase):
+    OLD = '[Desktop Entry]\nType=Application\nName=Tabiya\nExec=tabiya\nIcon=tabiya\nCategories=Game;\n'
+
+    def setUp(self):
+        from ouverture import launcher, paths
+        self.l, self.p, self.was = launcher, paths, paths._data
+        self.d = tempfile.mkdtemp()
+        self.home, self.sys = os.path.join(self.d, 'home'), os.path.join(self.d, 'sys')
+        paths._data = os.path.join(self.home, 'ouverture')
+
+    def tearDown(self):
+        self.p._data = self.was
+        shutil.rmtree(self.d)
+
+    def put(self, *f, text=OLD):
+        f = os.path.join(self.d, *f)
+        os.makedirs(os.path.dirname(f), exist_ok=True)
+        with open(f, 'w') as h:
+            h.write(text)
+        return f
+
+    def test_menu(self):
+        """An entry with the old name is shown with the new one, and only once."""
+        self.put('sys', 'applications', 'tabiya.desktop')
+        copy, other = self.put('desk', 'tabiya.desktop'), self.put('desk', 'x.desktop', text='[Desktop Entry]\nName=Other\n')
+        for _ in range(2):
+            self.l.linux(self.home, [self.sys], [copy, other])
+            new, old = (self.l._read(os.path.join(self.home, 'applications', n)) for n in ('ouverture.desktop', 'tabiya.desktop'))
+            for t in (new, old, self.l._read(copy)):
+                self.assertIn('\nName=Ouverture\n', t)
+                self.assertNotIn('Tabiya', t)
+                self.assertTrue(os.path.isfile(re.search('(?m)^Icon=(.*)$', t)[1]))
+            self.assertIn('NoDisplay=true', old); self.assertNotIn('NoDisplay', new)
+            self.assertIn('Exec=tabiya', self.l._read(copy))
+            self.assertIn('Name=Other', self.l._read(other))
+        start = re.search('(?m)^Exec="(.*)"$', new)[1]
+        cmd = self.put('bin', 'tabiya', text='#!/bin/sh\necho started "$1"\n'); os.chmod(cmd, 0o755)
+        env = dict(os.environ, HOME=self.d, PATH=os.path.join(self.d, 'bin') + ':/usr/bin:/bin')
+        self.assertEqual(subprocess.run([start, 'x'], env=env, capture_output=True, text=True).stdout, 'started x\n')
+        # the new package brings its own entry
+        os.remove(os.path.join(self.sys, 'applications', 'tabiya.desktop'))
+        self.put('sys', 'applications', 'ouverture.desktop', text='[Desktop Entry]\nName=Ouverture\nExec=ouverture\n')
+        self.l.linux(self.home, [self.sys])
+        self.assertEqual(os.listdir(os.path.join(self.home, 'applications')), [])
+
+    def test_nothing_to_do(self):
+        self.l.linux(self.home, [self.sys])
+        self.assertFalse(os.path.exists(self.home))
+
+    def test_windows(self):
+        a, b = self.put('desk', 'Tabiya.lnk', text='a'), self.put('menu', 'Tabiya.lnk', text='b')
+        self.put('menu', 'Ouverture.lnk', text='c')
+        self.l.windows([os.path.dirname(a), os.path.dirname(b), os.path.join(self.d, 'none')])
+        self.assertEqual([os.listdir(os.path.join(self.d, x)) for x in ('desk', 'menu')], [['Ouverture.lnk']] * 2)
+        self.assertEqual(self.l._read(os.path.join(self.d, 'menu', 'Ouverture.lnk')), 'c')
 
 
 if __name__ == '__main__':

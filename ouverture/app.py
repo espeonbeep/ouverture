@@ -4,11 +4,11 @@ import sys
 import threading
 
 import chess
-from PyQt6.QtCore import QDateTime, QLocale, QPoint, QRectF, QSize, Qt, QTimer, pyqtSignal
+from PyQt6.QtCore import QDateTime, QLocale, QPoint, QRectF, QSize, QStandardPaths, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QIcon, QImage, QKeySequence, QPainter, QPixmap, QShortcut
 from PyQt6.QtWidgets import QApplication, QButtonGroup, QFrame, QHBoxLayout, QMainWindow, QMessageBox, QStackedWidget, QVBoxLayout, QWidget
 
-from . import __version__, board, engine, glass, levels, names, pages, paths, screens, sound, style, update, widgets
+from . import __version__, board, engine, glass, launcher, levels, names, pages, paths, screens, sound, style, update, widgets
 from .book import Book, key
 from .engine import Engine, find_engine
 from .positions import ENDGAMES, STRUCTURES
@@ -463,6 +463,7 @@ def main():
     if '--selftest' in sys.argv:            # for packagers: open the window and close it again
         QTimer.singleShot(400, w.close)
     else:
+        launcher.rename(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.DesktopLocation))
         w.watch_updates()
         if paths.WINDOWS and not w.engine.path and engine.downloadable():
             w.fetch_engine()                # no package manager there that could bring it

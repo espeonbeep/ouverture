@@ -176,19 +176,32 @@ QLabel[role="h1"], QLabel[role="h2"], QLabel[role="h3"], QLabel[role="num"] { fo
 #nav { border: none; }
 #nav QPushButton { font-weight: 600; font-size: 15px; padding: 10px 18px; }
 #nav QPushButton:checked { background: %(hover)s; font-weight: 800; }
-QPushButton { background: #45423e; border: none; border-bottom: 3px solid #1f1e1b; font-weight: 600; padding: 8px 15px; }
-QPushButton:hover { background: #524e49; }
-QPushButton:pressed { border-bottom-width: 1px; margin-top: 2px; }
-QPushButton:focus { border-bottom-color: %(accent)s; }
-QPushButton[role="primary"] { border-bottom: 3px solid %(edge)s; font-weight: 800; padding: 10px 22px; }
-QPushButton[role="primary"]:hover { background: %(accent)s; }
-QPushButton[role="primary"]:focus { border-bottom-color: %(ink)s; }
-QPushButton[role="tab"], QPushButton[role="link"] { background: transparent; border-bottom: 2px solid transparent; }
-QPushButton[role="tab"] { padding: 7px 4px; }
-QPushButton[role="link"] { border: none; padding: 2px 0; }
-QPushButton[role="tab"]:checked { border-bottom-color: %(accent)s; }
+QPushButton { border: 1px solid transparent; border-radius: 6px; font-weight: 600; padding: 7px 15px 9px; color: #ffffff; background: KEY(#45423e,#1f1e1b); }
+QPushButton:hover { background: KEY(#524e49,#1f1e1b); }
+QPushButton:focus { border-color: %(accent)s; }
+QPushButton:pressed { background: KEY(#393633,#393633); }
+QPushButton:disabled { background: #393633; color: #8f8b86; }
+QPushButton[role="primary"] { background: KEY(%(fill)s,%(edge)s); border-color: transparent; font-weight: 800; padding: 9px 22px 11px; }
+QPushButton[role="primary"]:hover { background: KEY(%(accent)s,%(edge)s); }
+QPushButton[role="primary"]:focus { border-color: %(ink)s; }
+QPushButton[role="primary"]:pressed { background: %(edge)s; }
+QPushButton[role="primary"]:disabled { background: #393633; color: #8f8b86; border-color: transparent; }
+QPushButton[role="chip"] { padding: 4px 13px 6px; font-weight: 400; }
+QPushButton[role="chip"]:checked { background: KEY(%(fill)s,%(edge)s); border-color: transparent; font-weight: 600; }
+QPushButton[role="chip"]:checked:focus { border-color: %(ink)s; }
+QPushButton[role="step"] { padding: 0 0 2px; }
+QPushButton[role="tab"] { background: transparent; border: none; border-bottom: 2px solid transparent; border-radius: 0; padding: 7px 4px; color: %(muted)s; }
+QPushButton[role="tab"]:checked { color: %(ink)s; border-bottom-color: %(accent)s; }
+QPushButton[role="tab"]:focus { color: %(accent)s; }
+QPushButton[role="link"] { background: transparent; border: none; border-radius: 0; padding: 2px 0; color: %(accent)s; }
+#nav QPushButton { color: %(ink)s; border-radius: 0; }
 ''',
 }
+
+
+def key(m):
+    """A solid button: its lower edge is part of the background, so it follows the round corners."""
+    return f'qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 {m[1]}, stop:.91 {m[1]}, stop:.915 {m[2]}, stop:1 {m[2]})'
 
 
 def sheet():
@@ -280,4 +293,4 @@ QToolTip { background: %(pop)s; color: %(ink)s; border: 1px solid %(line)s; padd
 #card { background: %(surface)s; border: 1px solid %(line)s; border-radius: %(card)spx; }
 #plain { background: transparent; }
 #panel, #titlebar { background: transparent; }
-''' + (pane() if THEME.startswith('glass') else EXTRA.get(THEME, ''))) % dict(T, icons=icons, tick='light' if T['on'] == '#ffffff' else 'dark', card=max(4, round(int(T['r']) * 1.4))))
+''' + (pane() if THEME.startswith('glass') else re.sub(r'KEY\(([^,]+),([^)]+\)s|[^)]+)\)', key, EXTRA.get(THEME, '')))) % dict(T, icons=icons, tick='light' if T['on'] == '#ffffff' else 'dark', card=max(4, round(int(T['r']) * 1.4))))

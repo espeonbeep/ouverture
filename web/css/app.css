@@ -433,11 +433,16 @@ body:has(nav[hidden]) #top { height: auto; border: 0; background: none; position
 [data-look=club] :is(h1, h2, h3, #top > .home) { font-weight: 800; }
 [data-look=club] #top { border: 0; }
 [data-look=club] nav a { font-weight: 650; } [data-look=club] nav a[aria-current] { background: var(--hover); font-weight: 800; }
-[data-look=club] :is(button:not(.link, .it, .er, .open, .tabs button, .moves button, .promo button), .btn) { background: #45423e; border: 0; border-bottom: 3px solid #1f1e1b; border-radius: 6px; color: #fff; font-weight: 650; }
+[data-look=club] :is(button:not(.link, .it, .er, .open, .tabs button, .moves button, .promo button), .btn) { background: #45423e; border: 0; box-shadow: inset 0 -3px #1f1e1b; border-radius: 6px; color: #fff; font-weight: 650; }
 [data-look=club] :is(button:not(.link, .it, .er, .open, .primary, .tabs button, .moves button, .promo button), .btn):hover { background: #524e49; }
-[data-look=club] :is(button.primary, .hero button.primary, button[aria-pressed=true]) { background: color-mix(in srgb, var(--accent) 72%, #000); border-bottom-color: color-mix(in srgb, var(--accent) 45%, #000); color: #fff; font-weight: 800; }
+[data-look=club] :is(button.primary, .hero button.primary, button[aria-pressed=true]) { background: color-mix(in srgb, var(--accent) 72%, #000); box-shadow: inset 0 -3px color-mix(in srgb, var(--accent) 45%, #000); color: #fff; font-weight: 800; }
 [data-look=club] button.primary:hover { background: color-mix(in srgb, var(--accent) 80%, #000); }
 [data-look^=glass] .open :is(.line, .foot) { color: color-mix(in srgb, var(--ink) 88%, transparent); }
+[data-look=club] :is(button:not(.link, .it, .er, .open, .tabs button, .moves button, .promo button), .btn):is(:active, :disabled) { box-shadow: none; }
+[data-look=club] button:disabled { background: #393633 !important; color: #8f8b86; }
+[data-look=club] button.chip[aria-pressed=true] { background: color-mix(in srgb, var(--accent) 72%, #000) !important; }
+[data-look=club] .asks button.ask { background: none; border: 1px solid var(--accent); box-shadow: none; color: var(--accent); }
+[data-look=club] .asks button.ask:hover { background: var(--accent); color: var(--on); }
 [data-look=club] .open { border: 0; }
 [data-look=club] :is(.hero, .card) { border-radius: 10px; }
 
