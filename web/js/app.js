@@ -9,7 +9,7 @@ import { Book } from './book.js';
 import { Store } from './store.js';
 import { Engine } from './engine.js';
 import { conf } from './board.js';
-import { Lesson, Puzzle, Game, Explorer, Guess, Principle } from './screens.js';
+import { Lesson, Tour, Puzzle, Game, Explorer, Guess, Principle } from './screens.js';
 import { h, icon, toast, mood } from './ui.js';
 
 const home = document.querySelector('.home'); home.firstChild.innerHTML = LOGO;
@@ -137,7 +137,7 @@ class App {
   // --- courses
   rootOf(c) { return c.line ? playSan(c.line).line().map(uci) : c.root; }
   course(c) {
-    if (!this.courses.has(c.id)) { const lines = this.book.course(this.rootOf(c), c.side, this.byId[c.id]?.level ?? null, this.byId[c.id]?.via); this.courses.set(c.id, { lines, units: this.book.units(lines) }); }
+    if (!this.courses.has(c.id)) { const lines = this.book.course(this.rootOf(c), c.side, this.byId[c.id]?.level ?? null, this.byId[c.id]?.via); this.courses.set(c.id, { lines, chapters: this.book.chapters(lines, c.side, this.byId[c.id]?.title) }); }
     return this.courses.get(c.id);
   }
   progressOf(c) {
@@ -146,11 +146,10 @@ class App {
     const { lines } = this.course(c);
     return [lines.filter(l => ids[l.id]).length, lines.length];
   }
-  /** First open line; those that suit the learner's level come before the harder ones. after: stay in the variation of this line */
-  nextLine(c, after) {
-    const done = this.store.lessons(c.id), all = this.course(c).units.map(u => u[1].flatMap(s => s[1])), open = ls => ls.filter(l => !done[l.id]);
-    const near = open(all.find(ls => ls.some(l => l.id === after)) || []), todo = near.length ? near : open(all.flat());
-    return todo.find(l => names.fits(l.level, this.elo)) || todo.reduce((a, l) => !a || l.level < a.level ? l : a, null);
+  /** The way through a course: the open lines of a chapter that suit the learner, then the next chapter, and the harder lines at the end. after: the line that was learned last */
+  nextLine(c, after, chapters = this.course(c).chapters) {
+    const done = this.store.lessons(c.id), i = Math.max(0, chapters.findIndex(x => x.lines.some(l => l.id === after))), todo = [...chapters.slice(i), ...chapters.slice(0, i)].flatMap(x => x.lines).filter(l => !done[l.id]);
+    return todo.find(l => names.fits(l.level, this.elo)) || todo.reduce((a, l) => !a || names.tier(l.level) < names.tier(a.level) ? l : a, null);
   }
   suggestions() {
     const e = this.elo, G = this.content.groups, cs = this.content.courses, solid = ['italian', 'ruy', 'caro', 'najdorf', 'qgd', 'nimzo', 'semislav', 'scandi', 'catalan'];
@@ -162,6 +161,7 @@ class App {
   openCourse(c) { this.last = c; nav.hidden = false; this.show(null, 'c-' + c.id); this.page = 'course'; this.mark('openings'); this.mount(pages.course(this, c)); }
   nextLesson(c) { const l = this.nextLine(c); l ? this.lesson(c, l, 'dashboard') : this.openCourse(c); }
   lesson(c, line, back) { this.last = c; this.store.startCourse(c.id, c.title, c.side, this.rootOf(c)); this.swap(Lesson.forLine(this, c, c.title, c.side, line, back)); }
+  tour(c, at = 0) { this.last = c; this.swap(new Tour(this, c, at)); }
   openLine(ucis, side) {
     const pos = play(ucis), n = this.book.nameFor(pos), c = { id: `x${pos.key}${side}`, title: n ? names.pretty(n.name) : 'All openings', side, root: ucis };
     if (!this.course(c).lines.length) { this.courses.delete(c.id); return toast('The book has no further moves for this side here. Go back a few moves.'); }

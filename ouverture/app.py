@@ -20,7 +20,7 @@ NAV = [('Dashboard', pages.Dashboard), ('Openings', pages.Openings), ('Principle
        ('Play', pages.Play), ('Games', pages.Games), ('Settings', pages.Settings)]
 HEADS = {'Openings': 'Learn', 'Puzzles': 'Practise', 'Play': 'Games'}       # headings in the navigation, above these pages
 SHOWN = {'Games': 'Game library'}
-HOME = {'Course': 'Openings', 'Lesson': 'Openings', 'Puzzle': 'Puzzles', 'Game': 'Play', 'Explorer': 'Openings', 'Guess': 'Middlegame', 'Principle': 'Principles'}      # page a screen belongs to
+HOME = {'Course': 'Openings', 'Lesson': 'Openings', 'Tour': 'Openings', 'Puzzle': 'Puzzles', 'Game': 'Play', 'Explorer': 'Openings', 'Guess': 'Middlegame', 'Principle': 'Principles'}      # page a screen belongs to
 
 
 class Root(QWidget):
@@ -161,7 +161,7 @@ class Main(QMainWindow):
         h.addWidget(nav); h.addWidget(window, 1)
         self.ticker = QTimer(self, interval=5000, timeout=self.tick)
         self.setCentralWidget(root)
-        self.extra = Screens(self, (('Course', pages.Course), ('Lesson', screens.LessonScreen), ('Puzzle', screens.PuzzleScreen), ('Game', screens.PlayScreen),
+        self.extra = Screens(self, (('Course', pages.Course), ('Lesson', screens.LessonScreen), ('Tour', screens.TourScreen), ('Puzzle', screens.PuzzleScreen), ('Game', screens.PlayScreen),
                                     ('Explorer', screens.ExplorerScreen), ('Guess', screens.GuessScreen), ('Principle', screens.PrincipleScreen), ('Welcome', pages.Welcome)))
         self.last_course = None
         if self.store.get('elo') is None:
@@ -372,7 +372,7 @@ class Main(QMainWindow):
             else:
                 lines = self.book.course(self.root_of(cid, root), side, level=info.get('level'), via=info.get('via', ()))
                 self.store.keep(k, pack(lines))
-            self.courses[cid] = (lines, self.book.units(lines))
+            self.courses[cid] = (lines, self.book.chapters(lines, side, info.get('title', '')))
             self.store.set(self.size_key(cid), len(lines))
         return self.courses[cid]
 
@@ -394,13 +394,13 @@ class Main(QMainWindow):
             n = len(self.course(cid, root, side)[0])
         return min(len(ids), n), n
 
-    def next_line(self, units, done, after=None):
-        """First open line, those that suit the learner's level before the harder ones. after: stay in the variation of this line"""
-        todo = [l for _, subs in units for _, ls in subs for l in ls if l.id not in done]
-        near = next(([l for _, ls in subs for l in ls if l.id not in done] for _, subs in units if any(l.id == after for _, ls in subs for l in ls)), None)
-        todo = near or todo
+    def next_line(self, chapters, done, after=None):
+        """The way through a course: the open lines of a chapter that suit the learner, then the next chapter, and the harder lines at the end.
+        after: the line that was learned last"""
+        i = next((i for i, c in enumerate(chapters) if any(l.id == after for l in c.lines)), 0)
+        todo = [l for c in chapters[i:] + chapters[:i] for l in c.lines if l.id not in done]
         fit = [l for l in todo if levels.fits(l.level, self.elo())]
-        return fit[0] if fit else min(todo, key=lambda l: l.level, default=None)
+        return fit[0] if fit else min(todo, key=lambda l: levels.tier(l.level), default=None)
 
     def open_course(self, cid, title, side, root=None):
         self.last_course = (cid, title, side, root)
@@ -417,7 +417,11 @@ class Main(QMainWindow):
     def lesson(self, cid, title, side, root, line, back='Course'):
         self.last_course = (cid, title, side, root)
         self.store.start_course(cid, title, side, self.root_of(cid, root))
-        self.show_extra('Lesson').start_lesson(cid, side, line, title, back)
+        self.show_extra('Lesson').start_lesson(cid, side, line, title, back, self.course(cid, root, side)[1])
+
+    def tour(self, cid, title, side, root, at=0):
+        self.last_course = (cid, title, side, root)
+        self.show_extra('Tour').start(cid, side, title, self.course(cid, root, side)[1], at)
 
     def open_line(self, ucis, side):
         """From the explorer: open an own course that starts at this position."""

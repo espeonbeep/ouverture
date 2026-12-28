@@ -486,6 +486,23 @@ def answered(board, move, who):
     return f'{who} {pick(("answers", "replies", "goes"), board, move)} {names.san(board.san(move))}. {that(board, move)} {threats(after)}'.strip()
 
 
+def chapter(c, side):
+    """What a chapter of a course is about, told on its first position: sentences for the speech bubble."""
+    who, b = 'Black' if side == 'w' else 'White', chess.Board()
+    for u in c.uci[:len(c.uci) - (not c.rest)]:
+        b.push_uci(u)
+    if c.rest:
+        first = list(dict.fromkeys(names.san_line(l.san[len(c.uci):len(c.uci) + 1], len(c.uci)) for l in c.lines if len(l.san) > len(c.uci)))
+        return lines(f'{who} has rarer moves here too: {join(first[:6])}{" and more" if len(first) > 6 else ""}.', 'You will see them now and then, so let us find an answer to each.')
+    m = chess.Move.from_uci(c.uci[-1])
+    out = [f'{who} plays {names.san_line(c.san[-1:], len(c.san) - 1)}. {that(b, m)}']
+    b.push(m)
+    if len(c.lines[0].uci) > len(c.uci):
+        a = chess.Move.from_uci(c.lines[0].uci[len(c.uci)])
+        out.append(f'You answer {names.san_line([b.san(a)], len(c.uci))}. With it you {you(explain(b, a))}')
+    return lines(*out)
+
+
 def next_step(board, me):
     """A question about the plan for the position on the board, as a list for the speech bubble."""
     pl = [] if board.is_game_over() else plan(board, me)

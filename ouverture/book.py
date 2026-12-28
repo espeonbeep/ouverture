@@ -16,6 +16,7 @@ SRC_LICHESS, SRC_ECOJSON, SRC_GAMES, SRC_USER = 1, 2, 4, 8
 MIN_SHARE = 0.02        # opponent's replies from this share on become part of a course
 MIN_CLUB = 0.04         # likewise if club players on Lichess play it this often
 MAX_DEPTH = 26          # plies
+FULL, MOST = 12, 15        # lines in a chapter before it is divided, chapters of a course
 MIN_OWN = 3             # a line has at least this many moves of the learner, counted from the start of the game
 
 
@@ -59,11 +60,38 @@ def _push(root):
 
 class Line:
     """One line of a course: moves from the start of the game."""
-    __slots__ = ('uci', 'san', 'weight', 'name', 'start', 'id', 'level')
+    __slots__ = ('uci', 'san', 'weight', 'name', 'start', 'id', 'level', 'title', 'at')
 
     def __init__(self, uci, san, weight, name, start):
         self.uci, self.san, self.weight, self.name, self.start, self.level = uci, san, weight, name, start, 0
         self.id = ' '.join(uci)
+
+
+class Chapter:
+    """One variation of a course. uci, san: the moves to where it begins, the last one is the choice of the opponent.
+    rest: rare moves together, here the position before the choice. Its lines know their title and, in at, where they leave the lines before them."""
+    def __init__(self, uci, san, lines, rest):
+        self.uci, self.san, self.lines, self.rest, self.title = uci, san, lines, rest, ''
+        self.level = min(l.level for l in lines)
+
+
+def common(lines):
+    """Number of moves that all lines share."""
+    a, z = min(l.uci for l in lines), max(l.uci for l in lines)
+    n = 0
+    while n < min(len(a), len(z)) and a[n] == z[n]:
+        n += 1
+    return n
+
+
+def in_order(lines, ply):
+    """Lines so that each one leaves those before it as late as possible, the most important branch first."""
+    if len(lines) < 2 or ply > 200:
+        return list(lines)
+    kids = {}
+    for l in lines:
+        kids.setdefault(l.uci[ply] if ply < len(l.uci) else '', []).append(l)
+    return [l for k in sorted(kids.values(), key=lambda k: -sum(l.weight for l in k)) for l in in_order(k, ply + 1)]
 
 
 def pack(lines):
@@ -349,12 +377,72 @@ class Book:
         r = self.db.execute('select v from meta where k=?', ('course:' + cid,)).fetchone()
         return int(r[0]) if r else None
 
-    def units(self, lines):
-        """Group lines by variation, then by sub-variation: [(variation, [(sub, [Line])])], most important first."""
-        groups = {}
-        for l in lines:
-            fam, var, sub = names.split(l.name) if l.name else ('Other lines', '', '')
-            groups.setdefault(f'{fam}: {var}' if var else fam, {}).setdefault(sub, []).append(l)
-        w = lambda ls: -sum(x.weight for x in ls)
-        out = [(n, sorted(subs.items(), key=lambda s: w(s[1]))) for n, subs in groups.items()]
-        return sorted(out, key=lambda g: sum(w(ls) for _, ls in g[1]))
+    def chapters(self, lines, side, title=''):
+        """The variations of a course as a way through it: a chapter begins where the opponent chooses.
+        The most important ones come first, and what belongs together stays together. title: of the course, no chapter repeats it"""
+        if not lines:
+            return []
+
+        def fork(ls, first=False):          # chapters that begin at the next choice of the opponent
+            n, kids, few, out = common(ls), {}, [], []
+            for l in ls:
+                kids.setdefault(l.uci[n] if n < len(l.uci) else '', []).append(l)
+            ms = {e.uci: e for e in self.moves(_push(ls[0].uci[:n]))}
+            tot, tli = sum(games(e) for e in ms.values()), sum(e.li for e in ms.values())
+            # how often the opponent goes there; without numbers the size of the branch counts
+            share = {u: (games(ms[u]) / tot if tot else 0) + (ms[u].li / tli if tli else 0) if u in ms and tot + tli else len(k) / len(ls) for u, k in kids.items()}
+            for u, k in sorted(kids.items(), key=lambda x: -share[x[0]]):
+                small = len(k) < 3 and share[u] < .2 if first else len(k) < 4
+                (few if small else out).append(k)
+            if len(few) < 2 or not out:
+                return [(k, n + 1, False) for k in out + few]
+            return [(k, n + 1, False) for k in out] + [([l for k in few for l in k], n, True)]
+
+        found = fork(lines, True) if len(lines) > 1 else [(lines, common(lines), False)]
+        while True:
+            big = max((c for c in found if not c[2]), key=lambda c: len(c[0]), default=None)
+            if not big or len(big[0]) <= (FULL if len(found) < MOST else 2.5 * FULL if len(found) < 1.6 * MOST else 1e9):
+                break
+            i = found.index(big)
+            found[i:i + 1] = fork(big[0])
+        out, used = [], names.parts(title)[-1:]
+        for ls, ply, rest in found:
+            c = Chapter(ls[0].uci[:ply], ls[0].san[:ply], in_order(ls, ply), rest)
+            told = self._title(c, side, used)
+            for i, l in enumerate(c.lines):
+                l.at = min(ply if not i else max(common([l, x]) for x in c.lines[:i]), len(l.uci) - 1)
+                own = names.special(l.name)
+                if own and not names.same(own, told):
+                    l.title = own
+                    told.append(names.plain(own))
+                else:
+                    l.title = 'Main line' if not i and not rest else f"{'White' if l.at % 2 == 0 else 'Black'} plays {names.san_line(l.san[l.at:l.at + 1], l.at)}"
+            out.append(c)
+        return out
+
+    def _title(self, c, side, used):
+        """Give the chapter its name. used: names that are taken, those of the chapter are added. Returns the names that its lines need not repeat."""
+        b, told, near, own = chess.Board(), list(used), '', ''
+        for i, u in enumerate(c.lines[0].uci[:common(c.lines)], 1):
+            b.push_uci(u)
+            nm = self._names.get(key(b))
+            x = names.special(nm[1]) if nm else ''
+            if not x or own:
+                continue
+            if i < len(c.uci) or c.rest:    # on the way there
+                if i > c.lines[0].start and not names.same(x, used[:1]):
+                    near = x
+                told += names.parts(nm[1])
+            elif not names.same(x, told):   # the name of the position, or the first one that all its lines reach
+                own = x
+        move = names.san_line(c.san[-1:], len(c.san) - 1)
+        if c.rest:
+            n = len(c.uci) // 2 + 1
+            c.title = f"{'Black' if side == 'w' else 'White'}’s other {n}{ {1: 'st', 2: 'nd', 3: 'rd'}.get(n, 'th')} moves"
+            if names.plain(c.title) in used:
+                c.title += f' after {move}'
+            used.append(names.plain(c.title))
+        else:
+            c.title = own or (f'{near}, {move}' if near else f'The {move} line')
+            used.append(names.plain(c.title))
+        return told + [names.plain(c.title)]

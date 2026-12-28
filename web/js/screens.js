@@ -6,6 +6,7 @@ import { games, USER } from './book.js';
 import { Board, conf } from './board.js';
 import { h, button, link, out, row, Coach, Moves, mood, praise, result } from './ui.js';
 import * as names from './names.js';
+import { dots } from './pages.js';
 import * as coach from './coach.js';
 import * as sound from './sound.js';
 
@@ -81,18 +82,37 @@ export class Lesson extends Screen {
     Object.assign(this, { steps, course, line, i: 0, right: 0, wrong: 0, pos: null });
     this.name = h('p', { class: 'muted' }); this.list = new Moves();
     this.next = button('Continue', () => this.go(), 'primary'); this.hint = button('Show the move', () => this.giveUp()); this.adopt = h('p');
-    this.side.append(h('p', { class: 'muted' }, line ? names.show(line.level) : ''), this.name, this.coach.el, this.adopt, row(this.next, this.hint), this.list.el);
-    this.enter();
+    this.top = h('div', { class: 'chapter' }); this.side.append(this.top, this.name, this.coach.el, this.adopt, row(this.next, this.hint), this.list.el);
+    if (line) this.map(); this.enter();
+    if (line && !this.chapter.lines.some(l => this.known[l.id]) && steps.some(s => s.teach)) this.introduce();
   }
   static forLine(app, course, title, side, line, back) {
-    const me = side === 'w' ? 0 : 1, teach = [], quiz = [], begun = Object.keys(app.store.lessons(course.id)).length > 0;
+    const me = side === 'w' ? 0 : 1, all = [], begun = Object.keys(app.store.lessons(course.id)).length > 0;
     line.uci.forEach((u, i) => {
       if (i % 2 !== me) return;
-      const lead = i < line.start;      // on the way to the opening: part of every lesson, explained once per course and never part of the review
-      const key = i ? line.keys[i - 1] : new Pos().key, c = app.store.card(key, side), s = { before: line.uci.slice(0, i), uci: u, side, line: line.id, lead }, known = lead ? begun : !!c && c.uci === u && c.reps > 0;
-      teach.push({ ...s, teach: !known }); if (!lead || !known) quiz.push(s);
+      const lead = i < line.start;      // on the way to the opening: explained once per course and never part of the review
+      const key = i ? line.keys[i - 1] : new Pos().key, c = app.store.card(key, side);
+      all.push({ before: line.uci.slice(0, i), uci: u, side, line: line.id, lead, teach: !(lead ? begun : !!c && c.uci === u && c.reps > 0) });
     });
-    return new Lesson(app, title, teach.some(s => s.teach) ? [...teach, ...quiz] : teach, back, course, line);
+    const at = all.findIndex(s => s.teach);         // known moves are skipped up to shortly before the first new one; what is new is first shown, then asked
+    return new Lesson(app, title, at < 0 ? all : [...all.slice(Math.max(0, at - 2)), ...all.filter(s => s.teach).map(s => ({ ...s, teach: false }))], back, course, line);
+  }
+  /** Where the learner is in the course, and where the opponent leaves what is known already. */
+  map() {
+    const { chapters } = this.app.course(this.course), done = this.known = { ...this.store.lessons(this.course.id) }, l = this.line;
+    this.chapters = chapters; this.chapter = chapters.find(c => c.lines.some(x => x.id === l.id));
+    this.states();
+    const share = x => { let n = 0; while (n < x.uci.length && x.uci[n] === l.uci[n]) n++; return n; }, old = chapters.flatMap(c => c.lines).filter(x => done[x.id] && x.id !== l.id).reduce((a, x) => !a || share(x) > share(a) ? x : a, null), n = old ? share(old) : 0;
+    this.fork = old && n % 2 !== (this.course.side === 'w' ? 0 : 1) && n >= l.start && n < old.san.length && n < l.san.length ? [n, old.san[n]] : null;
+  }
+  states() { const c = this.chapter, done = this.store.lessons(this.course.id); this.top.replaceChildren(h('b', null, this.chapters.length > 1 ? c.title : 'All variations'), ...(c.lines.length > 1 ? [dots(c.lines.map(x => x.id === this.line.id && this.phase !== 'end' ? 2 : done[x.id] ? 1 : 0))] : [])); }
+  /** The first lesson of a chapter begins with a look at it. */
+  introduce() {
+    clearTimeout(this.timer); this.phase = 'intro';
+    const c = this.chapter, info = !Object.keys(this.known).length && this.app.byId[this.course.id], k = c.lines.length;
+    this.pos = play(c.uci); this.view.show(this.pos); this.refresh();
+    this.coach.lesson(null, this.chapters.length > 1 ? `Variation ${this.chapters.indexOf(c) + 1} of ${this.chapters.length}: ${c.title}` : this.course.title, [...(info ? coach.lines(names.movesIn(info.idea)) : []), ...coach.chapter(c, this.course.side), ...coach.lines(k > 1 && `It has ${k} lines. I will show you one after the other.`)], []);
+    this.setNext('Show me the moves', () => this.enter());
   }
   static review(app, cards, back) {
     const steps = [];
@@ -131,6 +151,7 @@ export class Lesson extends Screen {
       const reply = this.book.moves(this.pos.push(m).key).reduce((a, e) => !a || games(e) > games(a) ? e : a, null);
       const [rows, asks] = coach.comment(this.pos, m, null, null, null, this.detail, { learner: this.white, reply: reply && fromUci(reply.uci), others: alt.map(e => fromUci(e.uci)) });
       if (com) rows.splice(1, 0, ['', com, null]);
+      if (this.fork && this.step.before.length === this.fork[0] + 1) { const [n, old] = this.fork; rows.unshift(['', `This is new: ${coach.side(n % 2 === 0)} plays ${names.sanLine(this.line.san.slice(n, n + 1), n)} instead of ${names.san(old)}.`, null]); }
       rows.push(...coach.lines(coach.pick(['Now you: follow the arrow.', 'Go on, play it.', 'Try it on the board.'], this.pos, m)));
       this.coach.lesson(null, `New move: ${names.san(this.pos.san(m))}`, rows, asks); this.view.arrows([[m.from, m.to, BLUE]]);
     } else { this.coach.say(null, 'Your move', this.step.retry ? 'We had this position before. Do you have it now?' : coach.pick(['What did I show you here?', 'What comes next?', 'You know this one. What do you play?', 'Do you remember?'], this.pos, m)); this.hint.hidden = false; }
@@ -194,12 +215,57 @@ export class Lesson extends Screen {
     if (this.line) this.store.finishLesson(this.course.id, this.line.id, n ? Math.round(100 * this.right / n) : 100);
     this.progress(1); sound.play('finish'); setTimeout(() => this.coach.horse.act('win'));
     this.coach.lesson(null, this.line ? 'Lesson complete' : 'Review complete', coach.lines(n ? `You had ${this.right} of ${n} moves right at the first try. ${this.right === n ? 'Perfect. I have nothing to complain about!' : this.right * 2 >= n ? 'Well done, we will practise the others again.' : 'Do not worry, we will see them again soon.'}` : 'You have seen the whole line now. Next time I will ask you.')); this.coach.points(xp);
-    const c = this.course, line = c && this.app.nextLine(c, this.line.id);
-    if (line) { this.setNext('Next line', () => this.app.lesson(c, line, this.back)); this.hint.hidden = false; this.hint.textContent = 'Done'; this.giveUp = () => this.leave(); }
-    else { if (c) { this.coach.lesson(null, 'Opening complete', [['', `You have learned every line of “${c.title}”. I am proud of you!`, null]]); this.coach.points(xp);
-      this.close(500, { mood: 'win', head: 'Opening complete!', text: `You have learned every line of “${c.title}”.`, accuracy: n ? Math.round(100 * this.right / n) : null, note: 'I am proud of you! I will ask you about it again from time to time.', points: xp, buttons: [['Done', () => this.leave()], ['See the course', () => this.app.openCourse(c)]] }); } this.setNext('Done', () => this.leave()); }
+    if (!this.line) return this.setNext('Done', () => this.leave());
+    const c = this.course, x = this.chapter, line = this.app.nextLine(c, this.line.id), acc = n ? Math.round(100 * this.right / n) : null, seeAll = ['See the course', () => this.app.openCourse(c)];
+    this.states();
+    if (!line) {
+      this.coach.lesson(null, 'Opening complete', [['', `You have learned every line of “${c.title}”. I am proud of you!`, null]]); this.coach.points(xp); this.setNext('Done', () => this.leave());
+      return this.close(500, { mood: 'win', head: 'Opening complete!', text: `You have learned every line of “${c.title}”.`, accuracy: acc, note: 'I am proud of you! I will ask you about it again from time to time.', points: xp, buttons: [['Done', () => this.leave()], seeAll] });
+    }
+    const go = () => this.app.lesson(c, line, this.back), next = this.chapters.find(y => y.lines.includes(line)), done = this.store.lessons(c.id);
+    this.hint.hidden = false; this.hint.textContent = 'Done'; this.giveUp = () => this.leave();
+    if (next === x) { this.coach.add('', line.title.includes(' plays ') ? `Next: what if ${line.title}?` : `Next: ${line.title}.`); return this.setNext('Next line', go); }
+    this.setNext('Next variation', go);
+    const left = x.lines.filter(l => !done[l.id]).length;
+    this.close(500, { mood: 'win', head: 'Variation complete!', text: x.title, accuracy: acc, points: xp, note: `Next comes: ${next.title}.` + (left ? ` ${left} harder line${left === 1 ? '' : 's'} of this one can wait until later.` : ''), buttons: [['Next variation', go], seeAll] });
   }
   key(k) { if (k === ' ' && !this.next.hidden) this.go(); }
+}
+
+// ---------------------------------------------------------------- tour
+
+/** A walk through the variations of a course: the coach plays the first moves of each and says what it is about. */
+export class Tour extends Screen {
+  constructor(app, course, at = 0) {
+    super(app, course.title, 'course');
+    this.course = course; this.chapters = app.course(course).chapters; this.view.free = false;
+    if (course.side === 'b') this.view.setFlip(true);
+    const done = app.store.lessons(course.id);
+    this.next = button('Next variation', () => this.go(), 'primary'); this.prev = button('Back one', () => this.open(this.at - 1));
+    this.list = h('ol', { class: 'stops' }, this.chapters.map((c, i) => h('li', null, h('button', { type: 'button', class: c.lines.every(l => done[l.id]) ? 'ok' : '', title: names.sanLine(c.san), onclick: () => this.open(i) }, h('span', null, String(i + 1)), h('span', null, c.title), h('small', null, String(c.lines.length))))));
+    this.side.append(this.coach.el, row(this.next, this.prev, button('Learn this one', () => this.learn(this.at))), this.list);
+    this.open(at);
+  }
+  open(i) {
+    const c = this.chapters[i], info = i === 0 && this.app.byId[this.course.id]; if (!c) return;
+    this.at = i; this.progress((i + 1) / this.chapters.length);
+    [...this.list.children].forEach((li, k) => { const b = li.firstChild; if (k === i) { b.setAttribute('aria-current', 'step'); this.list.scrollTop = li.offsetTop - this.list.clientHeight / 2; } else b.removeAttribute('aria-current'); });
+    this.coach.lesson(null, c.title, [...(info ? coach.lines(names.movesIn(info.idea)) : []), ...coach.chapter(c, this.course.side)], []);
+    this.prev.disabled = i === 0; this.next.textContent = i + 1 < this.chapters.length ? 'Next variation' : 'Start learning';
+    // from the position that this one shares with what is on the board, then on with the first moves of its main line
+    const goal = c.rest ? c.uci : c.lines[0].uci.slice(0, c.uci.length + 3), now = this.pos ? this.pos.line().map(uci) : goal.slice(0, c.lines[0].start); let n = 0;
+    while (n < Math.min(now.length, goal.length, Math.max(0, c.uci.length - 1)) && now[n] === goal[n]) n++;
+    this.pos = play(goal.slice(0, n)); this.pending = goal.slice(n); this.view.show(this.pos);
+    this.after(450, () => this.play());
+  }
+  play() {
+    if (!this.pending.length) return;
+    this.pos = this.pos.push(this.pending.shift()); this.view.show(this.pos);
+    this.after(this.store.get('speed') + (this.pos.ply >= this.chapters[this.at].uci.length ? 1100 : 260), () => this.play());
+  }
+  go() { this.at + 1 < this.chapters.length ? this.open(this.at + 1) : this.learn(0); }
+  learn(i) { const c = this.chapters[i]; this.stop(); this.app.lesson(this.course, this.app.nextLine(this.course, null, [c]) || c.lines[0], 'course'); }
+  key(k) { if (k === ' ' || k === 'ArrowRight') this.go(); else if (k === 'ArrowLeft') this.open(this.at - 1); }
 }
 
 // ---------------------------------------------------------------- puzzles

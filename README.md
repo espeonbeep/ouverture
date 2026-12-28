@@ -62,8 +62,10 @@ With PyQt6 (including QtSvg) on the system this is enough:
 
 ## What is in it
 
-- **Openings**: 219 courses for White and Black, among them many gambits and 79 historical openings that are rarely played today, found by name, moves or ECO code, filtered by color, first move or the opening you want to meet, split into variations and sub-variations, with ideas, plans, traps, book tips and videos.
-  Missed moves come back at the end of the lesson and are repeated at growing intervals.
+- **Openings**: 219 courses for White and Black, among them many gambits and 79 historical openings that are rarely played today, found by name, moves or ECO code, filtered by color, first move or the opening you want to meet, with ideas, plans, traps, book tips and videos.
+- **Guided courses**: every course is a way through its variations, ordered by what the opponent plays, each with its position and your progress. The coach introduces a variation, tells you where the opponent leaves the line you know, and shows only the moves that are new.
+  The tour plays the first moves of all variations one after the other.
+  Missed moves come back at the end of a lesson and are repeated at growing intervals.
 - **A level for everything**: every course, every line and all 12,323 named variations carry a level: Beginner, Intermediate, Advanced or Master.
   Ouverture offers what suits your level first and greys out the rest.
 - **Coach**: explains the idea of a move, the principle behind it, what goes wrong with a mistake, what was better, and the plan.

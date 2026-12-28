@@ -1446,12 +1446,12 @@ class Gallery(QWidget):
         p.restore()
         return pic
 
-    def paint_done(self, p, right, top):
+    def paint_done(self, p, right, top, m=None):
         """The tick of something that is learned."""
-        m = 22 * style.SCALE
+        m = m or 22 * style.SCALE
         q = QRectF(right - m, top, m, m)
         p.setPen(Qt.PenStyle.NoPen); p.setBrush(QColor('#47793a')); p.drawEllipse(q)
-        p.setPen(QPen(QColor('white'), 2.4 * style.SCALE, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
+        p.setPen(QPen(QColor('white'), 2.4 * m / 22, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
         p.drawPolyline([q.topLeft() + QPointF(a * m, b * m) for a, b in ((.28, .53), (.44, .68), (.73, .34))])
 
     def paint_level(self, p, x, y, h, text, near):
@@ -1545,6 +1545,171 @@ class Shelf(Gallery):
             p.drawText(QRectF(e, foot, t.right() - e, h), A.AlignRight | A.AlignVCenter, c.get('note') or '')
         elif self.lines and c.get('text'):
             write(p, c['text'], t, y + 3, self.lines)
+
+
+class Dots(QWidget):
+    """The lines of a chapter as dots: learned, the one on the board, still open."""
+    def __init__(self):
+        super().__init__()
+        self.states = []
+        self.setFixedHeight(round(12 * style.SCALE))
+
+    def show_states(self, states):
+        """states: for each line 0 open, 1 learned, 2 now"""
+        self.states = states
+        self.setVisible(len(states) > 1)
+        self.setAccessibleName(f'{sum(x == 1 for x in states)} of {len(states)} lines learned')
+        self.update()
+
+    def paintEvent(self, _):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        paint_dots(p, QRectF(0, 0, self.width(), self.height()), self.states)
+
+
+def paint_dots(p, r, states):
+    d = min(9 * style.SCALE, r.height())
+    step = min(d + 4 * style.SCALE, (r.width() - d) / max(1, len(states) - 1))
+    for i, x in enumerate(states):
+        q = QRectF(r.x() + i * step, r.center().y() - d / 2, d, d).adjusted(.7, .7, -.7, -.7)
+        p.setPen(QPen(QColor(T['good' if x == 1 else 'accent' if x == 2 else 'muted']), 1.3))
+        p.setBrush(QColor(T['good' if x == 1 else 'accent' if x == 2 else 'surface']))
+        p.drawEllipse(q)
+
+
+class Path(Gallery):
+    """The way through a course: numbered chapters along a line, each with the position where it begins. An open chapter shows its lines below.
+    A chapter is a dict with title, text, position, last, flip, level, near, states, open, now, lines; a line one with data, title, text, level, near, state, now.
+    What is chosen is emitted: a line, or ('learn' or 'board' or 'open', number of the chapter)."""
+    PIC, edge = 92, 4
+
+    def __init__(self):
+        super().__init__()
+        self.chapters = []
+        self.setAccessibleName('Variations')
+
+    def show_chapters(self, chapters):
+        self.chapters, self.hot, self.cur, self.was = chapters, -1, -1, -1
+        self.arrange()
+
+    def arrange(self):
+        s, w = style.SCALE, max(260, self.width() - self.edge)
+        self.pic, self.gut = round(self.PIC * s), round(50 * s)
+        self.cards, self.spots, y = [], [], 4
+        row, small = round(50 * s), self.size_of(13)
+        for i, c in enumerate(self.chapters):
+            r = QRectF(self.gut, y, w - self.gut, self.pic + 20)
+            self.cards.append((r, dict(c, kind='chapter', n=i, data=('open', i), moves='')))
+            self.spots.append(r.center().y())
+            y += r.height()
+            if c['open']:
+                y += 8
+                for l in c['lines']:
+                    self.cards.append((QRectF(self.gut + 16 * s, y, w - self.gut - 16 * s, row), dict(l, kind='line', moves=l['all'])))
+                    y += row
+                y += 6
+                x = self.gut + 16 * s
+                for k, t in (('learn', 'Learn this variation'), ('board', 'Open on the board')):
+                    b = QFontMetrics(small).horizontalAdvance(t) + 28 * s
+                    self.cards.append((QRectF(x, y, b, 32 * s), dict(kind='button', title=t, data=(k, i), moves='')))
+                    x += b + 8 * s
+                y += 32 * s + 10
+            y += 12
+        self.setMinimumHeight(int(y))
+        self.update()
+
+    def say(self, c):
+        return ', '.join(x for x in (c['title'], c.get('text'), c.get('level'), f"{sum(x == 1 for x in c['states'])} of {len(c['states'])} lines" if 'states' in c else '') if x)
+
+    def mouseReleaseEvent(self, e):
+        self.cur = self.at(e.position())
+        super().mouseReleaseEvent(e)
+
+    def paintEvent(self, e):
+        p, s = QPainter(self), style.SCALE
+        p.setRenderHints(QPainter.RenderHint.Antialiasing | QPainter.RenderHint.SmoothPixmapTransform)
+        x, seen = 19 * s, QRectF(e.rect())
+        for (c, y), nxt in zip(zip(self.chapters, self.spots), self.spots[1:]):
+            p.setPen(QPen(QColor(T['good' if all(k == 1 for k in c['states']) else 'line']), 3 * s))
+            p.drawLine(QPointF(x, y), QPointF(x, nxt))
+        for i, (c, y) in enumerate(zip(self.chapters, self.spots)):
+            self.paint_stop(p, QPointF(x, y), 16 * s, i, c)
+        for i, (r, c) in enumerate(self.cards):
+            if r.intersects(seen):
+                getattr(self, 'paint_' + c['kind'])(p, r, c, i)
+
+    def paint_stop(self, p, at, rad, i, c):
+        """The number of a chapter; the ring round it fills with what is learned."""
+        n, full = sum(x == 1 for x in c['states']), len(c['states'])
+        disc = QRectF(at.x() - rad, at.y() - rad, 2 * rad, 2 * rad)
+        if n == full:
+            return self.paint_done(p, disc.right(), disc.y(), 2 * rad)
+        p.setPen(QPen(QColor(T['line']), 3 * style.SCALE)); p.setBrush(QColor(T['accent' if c['now'] else 'surface']))
+        p.drawEllipse(disc)
+        if n:
+            p.setPen(QPen(QColor(T['good']), 3 * style.SCALE, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap)); p.setBrush(Qt.BrushStyle.NoBrush)
+            p.drawArc(disc, 90 * 16, -round(360 * 16 * n / full))
+        p.setFont(self.size_of(13, QFont.Weight.DemiBold)); p.setPen(QColor(T['on' if c['now'] else 'ink']))
+        p.drawText(disc, Qt.AlignmentFlag.AlignCenter, str(i + 1))
+
+    def paint_chapter(self, p, r, c, i):
+        s, A = style.SCALE, Qt.AlignmentFlag
+        r = self.paint_box(p, r, i)
+        x = self.paint_picture(p, r, c).right() + 14
+        t = QRectF(x, r.y() + 11, r.right() - 14 - x, r.height() - 22)
+        y = t.y() + 8 * s                   # the arrow that opens it
+        p.setPen(QPen(QColor(T['muted']), 1.8 * s, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
+        d = (3 if not c['open'] else -3) * s
+        p.drawPolyline([QPointF(t.right() - 11 * s, y - d), QPointF(t.right() - 5.5 * s, y + d), QPointF(t.right(), y - d)])
+        p.setFont(self.size_of(15, QFont.Weight.DemiBold)); p.setPen(QColor(T['ink']))
+        y, _ = write(p, c['title'], QRectF(t.x(), t.y(), t.width() - 22 * s, t.height()), t.y() - 2, 1)
+        p.setFont(self.size_of(12.5)); p.setPen(QColor(T['muted']))
+        h = p.fontMetrics().height() + 4
+        write(p, c['text'], t, y + 3, max(1, int((t.bottom() - h - y - 6) // p.fontMetrics().height())))
+        foot, full = t.bottom() - h, len(c['states'])
+        e = self.paint_level(p, t.x(), foot, h, c['level'], c['near']) + 12 * s
+        n = sum(x == 1 for x in c['states'])
+        note = f'{n} / {full}' if n else f"{full} line{'' if full == 1 else 's'}"
+        p.setPen(QColor(T['muted'])); p.drawText(QRectF(e, foot, t.right() - e, h), A.AlignRight | A.AlignVCenter, note)
+        room = t.right() - e - p.fontMetrics().horizontalAdvance(note) - 12 * s
+        if room > 40 * s:
+            paint_dots(p, QRectF(e, foot, room, h), c['states'])
+
+    def paint_line(self, p, r, c, i):
+        s, A = style.SCALE, Qt.AlignmentFlag
+        h = self.heat if i == self.hot else 1 - self.heat if i == self.was else 0
+        focus = i == self.cur and self.hasFocus()
+        if h or c['now'] or focus:
+            p.setPen(QPen(QColor(T['accent']), 1.5) if focus else Qt.PenStyle.NoPen)
+            k = QColor(T['soft'] if c['now'] else T['hover'])
+            k.setAlphaF(k.alphaF() * (1 if c['now'] else h if not focus else 1)); p.setBrush(k)
+            p.drawRoundedRect(r.adjusted(1, 1, -1, -1), float(T['r']) + 1, float(T['r']) + 1)
+        d = 14 * s
+        q = QRectF(r.x() + 10 * s, r.center().y() - d / 2, d, d)
+        if c['state']:
+            self.paint_done(p, q.right(), q.y(), d)
+        else:
+            p.setPen(QPen(QColor(T['accent' if c['now'] else 'muted']), 1.6)); p.setBrush(Qt.BrushStyle.NoBrush); p.drawEllipse(q)
+        small = self.size_of(12.5)
+        p.setFont(small); fm = p.fontMetrics()
+        note = c['note']
+        side = max(fm.horizontalAdvance(note), 82 * s)
+        t = QRectF(q.right() + 12 * s, r.y() + 5 * s, r.right() - q.right() - 32 * s - side, r.height() - 10 * s)
+        p.setPen(QColor(T['muted'])); p.drawText(QRectF(r.right() - side - 10 * s, r.y(), side, r.height()), A.AlignRight | A.AlignVCenter, note)
+        p.setFont(self.size_of(14, QFont.Weight.DemiBold if c['now'] else QFont.Weight.Medium)); p.setPen(QColor(T['ink' if c['near'] else 'muted']))
+        y, _ = write(p, c['title'], t, t.y(), 1)
+        p.setFont(small); p.setPen(QColor(T['muted']))
+        write(p, c['text'], t, y, 1)
+
+    def paint_button(self, p, r, c, i):
+        h, main = self.heat if i == self.hot else 1 - self.heat if i == self.was else 0, c['data'][0] == 'learn'
+        focus = i == self.cur and self.hasFocus()
+        p.setPen(QPen(QColor(T['ink' if focus else 'accent' if main else 'muted']), 2 if focus else 1))
+        p.setBrush(style.blend(T['accent'], T['ink'], .15 * h) if main else style.blend(T['surface'], T['hover'], h))
+        rad = min(float(T['r']) + 2, r.height() / 2)
+        p.drawRoundedRect(r.adjusted(.5, .5, -.5, -.5), rad, rad)
+        p.setFont(self.size_of(13, QFont.Weight.DemiBold if main else None)); p.setPen(QColor(T['on' if main else 'ink']))
+        p.drawText(r, Qt.AlignmentFlag.AlignCenter, c['title'])
 
 
 def write(p, text, t, y, most):

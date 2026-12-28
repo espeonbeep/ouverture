@@ -10,11 +10,11 @@ from PyQt6.QtWidgets import (QButtonGroup, QCheckBox, QComboBox, QFileDialog, QF
                              QSlider, QSpinBox, QStackedWidget, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
 from . import __version__, engine, imports, levels, names, paths, principles, sound, style, update
-from .board import SETS, SPEEDS, Board, later, piece_renderer
+from .board import SETS, SPEEDS, Board, later, mini, piece_renderer
 from .content import AGAINST, COURSES, FREE_BOOKS, GENERAL_BOOKS, GROUPS, HISTORICAL
 from .positions import ENDGAMES, STRUCTURES
 from .puzzles import GROUPS as PUZZLES
-from .widgets import Flow, Gallery, Shelf, Marker, Tree, Veil, Avatar, MOTION, logo, tick, Picker, Progress, Week, button, clear, label, open_url, row, rule, scroll
+from .widgets import Flow, Gallery, Path, Shelf, Marker, Tree, Veil, Avatar, MOTION, logo, Picker, Progress, Week, button, clear, label, open_url, row, rule, scroll
 
 ROLE = Qt.ItemDataRole.UserRole
 SIDE = {'w': 'White', 'b': 'Black'}
@@ -575,154 +575,175 @@ class Openings(Page):
 
 
 class Course(QWidget):
+    """One course: what the opening is about, and the way through its variations."""
     def __init__(self, app):
         super().__init__()
         self.app = app
+        self.opened, self.seen = set(), None
         v = QVBoxLayout(self)
-        v.setContentsMargins(32, 18, 32, 24)
+        v.setContentsMargins(32, 18, 20, 0)
         v.setSpacing(12)
         v.addLayout(row(button('Back', lambda: app.go('Openings'), 'link'), 1, button('Reset course', self.reset, 'link'), stretch=False))
-        self.title = label('', 'h1')
-        self.sub = label('', 'muted')
-        v.addWidget(self.title); v.addWidget(self.sub)
-        h = QHBoxLayout()
-        h.setSpacing(32)
-        v.addLayout(h, 1)
-        left = QWidget()
-        self.text = QVBoxLayout(left)
-        self.text.setContentsMargins(0, 0, 12, 0)
-        self.text.setSpacing(8)
-        self.left = sc = scroll(left)
-        h.addWidget(sc)
-        r = QVBoxLayout()
-        r.setSpacing(12)
+        inner = QWidget()
+        self.grid = QGridLayout(inner)
+        self.grid.setContentsMargins(0, 0, 12, 24)
+        self.grid.setHorizontalSpacing(28); self.grid.setVerticalSpacing(18)
+        self.area = scroll(inner)
+        v.addWidget(self.area, 1)
+
+        self.top = QFrame(objectName='card')
+        h = QHBoxLayout(self.top)
+        h.setContentsMargins(18, 18, 22, 18); h.setSpacing(22)
+        self.pic = QLabel()
+        h.addWidget(self.pic, 0, Qt.AlignmentFlag.AlignTop)
+        t = QVBoxLayout()
+        t.setSpacing(7)
+        self.title, self.sub, self.idea, self.bar, self.count, self.ahead = label('', 'h1'), label('', 'muted'), label(''), Progress(8), label('', 'muted'), label('', 'h3')
         self.go_btn = button('', self.next, 'primary')
-        self.var_btn = button('Learn variation', self.learn_variation)
-        r.addLayout(row(self.go_btn, self.var_btn, button('Explorer', self.explore, tip='Look at the opening move by move'), spacing=10))
-        self.tree = tree(['Variation', 'Level', 'Moves', 'Status'], (0, 118, 70, 90), on=self.pick)
-        self.tree.headerItem().setToolTip(1, 'The level at which the line is worth learning')
-        self.tree.setTextElideMode(Qt.TextElideMode.ElideMiddle)     # the end tells the lines apart
-        self.tree.currentItemChanged.connect(lambda it, _: self.selected(it))
-        r.addWidget(self.tree, 1)
+        self.tour_btn = button('Tour of the variations', self.tour, tip='The coach shows you every variation in a few moves')
+        for w in (self.title, self.sub, self.idea):
+            t.addWidget(w)
+        t.addSpacing(4)
+        t.addWidget(self.bar); t.addWidget(self.count)
+        t.addStretch()
+        t.addWidget(self.ahead)
+        t.addLayout(row(self.go_btn, self.tour_btn, button('Explorer', self.explore, tip='Look at the opening move by move')))
+        h.addLayout(t, 1)
+
+        self.way = QWidget()
+        w = QVBoxLayout(self.way)
+        w.setContentsMargins(0, 0, 0, 0); w.setSpacing(8)
+        self.path = Path()
+        self.path.opened.connect(self.pick)
         self.note = label('', 'muted')
-        r.addWidget(self.note)
-        h.addLayout(r, 1)
+        for x in (label('The variations', 'h2'), self.path, self.note):
+            w.addWidget(x)
+        w.addStretch()
+        self.about = QFrame(objectName='card')
+        self.text = QVBoxLayout(self.about)
+        self.text.setContentsMargins(18, 14, 18, 16); self.text.setSpacing(8)
+        self.place()
 
     def resizeEvent(self, e):
         super().resizeEvent(e)
-        self.left.setFixedWidth(max(270, min(400, round(self.width() * .32))))
+        self.place()
+
+    def place(self):
+        """What there is to know beside the way, or below it in a narrow window."""
+        wide = self.width() > 960 * style.SCALE
+        if wide == getattr(self, 'wide', None):
+            return
+        self.wide = wide
+        for x in (self.top, self.way, self.about):
+            self.grid.removeWidget(x)
+        self.grid.addWidget(self.top, 0, 0, 1, 2 if wide else 1)
+        self.grid.addWidget(self.way, 1, 0)
+        self.grid.addWidget(self.about, *((1, 1) if wide else (2, 0)), Qt.AlignmentFlag.AlignTop)
+        self.grid.setColumnStretch(0, 1)
+        self.about.setMaximumWidth(round(300 * style.SCALE) if wide else 16777215)
+        self.about.setMinimumWidth(round(270 * style.SCALE) if wide else 0)
+        self.grid.setRowStretch(3, 1)
 
     def show_course(self, cid, title, side, root):
-        self.cid, self.side, self.root = cid, side, root
-        self.title.setText(title)
-        self.name = title
+        self.cid, self.side, self.root, self.name = cid, side, root, title
         c, elo = BY_ID.get(cid), self.app.elo()
-        lines, units = self.app.course(cid, root, side)
-        self.lines = lines
-        done = self.app.store.lessons(cid)
+        lines, self.chapters = self.app.course(cid, root, side)
+        self.lines, done = lines, self.app.store.lessons(cid)
+        first = lines[0].san[:lines[0].start] if lines else []
+        self.title.setText(title)
+        self.sub.setText('  ·  '.join(x for x in (SIDE[side], levels.show(c['level']) if c else '', names.san_line(first)) if x))
+        m = names.moves_in
+        self.idea.setText(m(c['idea']) if c else ''); self.idea.setVisible(bool(c))
+        b = chess.Board()
+        for x in first:
+            b.push_san(x)
+        self.pic.setPixmap(mini(b, round(200 * style.SCALE), side == 'b', self.devicePixelRatioF(), b.peek() if b.move_stack else None))
+        n, ready = sum(l.id in done for l in lines), sum(all(l.id in done for l in x.lines) for x in self.chapters)
+        self.bar.set(n / len(lines) if lines else 0)
+        self.count.setText(f'{n} of {len(lines)} lines  ·  {ready} of {len(self.chapters)} variations')
+
+        self.nextline = self.app.next_line(self.chapters, done)
+        here = next((i for i, x in enumerate(self.chapters) if self.nextline in x.lines), None)
+        fresh = self.nextline is not None
+        if not fresh and lines:                 # everything learned: weakest line first
+            self.nextline = min(lines, key=lambda l: done.get(l.id, (0, 0)))
+        self.go_btn.setText(('Continue' if done else 'Start course') if fresh else 'Practise again')
+        self.go_btn.setEnabled(bool(lines))
+        self.ahead.setText(f'Next: {self.chapters[here].title}' + ('' if self.nextline.title == 'Main line' else f', {self.nextline.title}') if fresh else 'You know every line of this course.' if lines else '')
+        self.tour_btn.setVisible(len(self.chapters) > 1)
+        if self.seen != (cid, here):            # the chapter where it goes on is open, the others stay as they were in this course
+            self.opened = (self.opened if self.seen and self.seen[0] == cid else set()) | ({here} if here is not None else set())
+            if self.seen and self.seen[0] == cid:
+                self.opened.discard(self.seen[1])
+            else:
+                self.area.verticalScrollBar().setValue(0)
+            self.seen = cid, here
+        self.here, self.known = here, done
+        self.draw()
+        far = sum(not levels.fits(l.level, elo) and l.id not in done for l in lines)
+        self.note.setText(f'{far} line{" is" if far == 1 else "s are"} above your level ({levels.show(elo)}). They come at the end, but you can start them at any time.' if far else '')
+        self.note.setVisible(bool(far))
+
         clear(self.text)
-        first = names.san_line(lines[0].san[:lines[0].start]) if lines else ''
-        self.sub.setText('  ·  '.join(x for x in (SIDE[side], levels.show(c['level']) if c else '', first, f'{len(lines)} lines') if x))
-        T, m = self.text, names.moves_in
+        T = self.text
 
         def block(head, items):
             if items:
-                T.addSpacing(6)
+                if T.count():
+                    T.addSpacing(6)
                 T.addWidget(label(head, 'h2'))
                 for i in items:
                     T.addWidget(i if isinstance(i, QWidget) else label(i))
         if c:
-            T.addWidget(label(m(c['idea'])))
             block('Plans', [m(x) for x in c['plans']])
             block('Watch out', [m(c['watch'])])
             block('Books', c['books'] or GENERAL_BOOKS[:2])
-            block('Videos', [button(n, lambda u=u: open_url(u), 'link', u) for n, u in c['videos']])
         q = 'chess opening ' + (c['title'] if c else title)
-        T.addWidget(button('Search YouTube for more', lambda: open_url('https://www.youtube.com/results?search_query=' + q.replace(' ', '+')), 'link'))
-        ms = lines[0].uci[:lines[0].start] if lines else []
-        prefix = ' '.join(ms)
-        n = len(self.app.book.find_games('', prefix, 60)) if ms else 0
+        block('Videos', [button(n, lambda u=u: open_url(u), 'link', u) for n, u in (c['videos'] if c else [])] + [button('Search YouTube for more', lambda: open_url('https://www.youtube.com/results?search_query=' + q.replace(' ', '+')), 'link')])
+        prefix = ' '.join(lines[0].uci[:lines[0].start]) if lines else ''
+        n = len(self.app.book.find_games('', prefix, 60)) if prefix else 0
         if n:
-            T.addWidget(button(f'Master games in this opening ({n}{"+" if n == 60 else ""})', lambda: self.app.show_games(prefix, title), 'link'))
-        T.addStretch()
+            block('Games', [button(f'Master games in this opening ({n}{"+" if n == 60 else ""})', lambda: self.app.show_games(prefix, title), 'link')])
 
-        # --- variation > sub-variation > line
-        self.tree.clear()
-        self.nextline = None
-        later = 0
-        for unit, subs in units:
-            ls = [l for _, x in subs for l in x]
-            top = bold(QTreeWidgetItem([unit, levels.show(min(l.level for l in ls)), '', f'{sum(l.id in done for l in ls)} / {len(ls)}']))
-            top.setToolTip(0, unit)
-            top.setIcon(0, tick(sum(l.id in done for l in ls), len(ls)))
-            top.setData(1, ROLE, ls)
-            self.tree.addTopLevelItem(top)
-            for sub, x in subs:
-                parent = top
-                if sub and len(subs) > 1 and len(x) > 1:
-                    parent = QTreeWidgetItem([sub, levels.show(min(l.level for l in x)), '', f'{sum(l.id in done for l in x)} / {len(x)}'])
-                    parent.setData(1, ROLE, x)
-                    parent.setToolTip(0, sub)
-                    parent.setIcon(0, tick(sum(l.id in done for l in x), len(x)))
-                    top.addChild(parent)
-                prev = None
-                for l in x:
-                    at = 0                  # from the first move; after that only where the line differs from the one above
-                    while prev and at < min(len(l.uci), len(prev.uci)) - 1 and l.uci[at] == prev.uci[at]:
-                        at += 1
-                    prev = l
-                    text = ('… ' if at else '') + names.san_line(l.san[at:], at)
-                    if sub and parent is top:
-                        text = f'{sub}:  {text}'
-                    mine = sum(1 for i in range(len(l.san)) if (i % 2 == 0) == (side == 'w'))
-                    it = QTreeWidgetItem([text, levels.show(l.level), str(mine), STATES[done[l.id][0]] if l.id in done else ''])
-                    it.setIcon(0, tick(l.id in done))
-                    it.setToolTip(0, (names.pretty(l.name) + '\n' if l.name else '') + names.san_line(l.san))
-                    it.setData(0, ROLE, l)
-                    if not levels.fits(l.level, elo):
-                        dim(it)
-                        later += 1
-                    parent.addChild(it)
-        self.nextline = self.app.next_line(units, done)
-        if self.nextline is None and lines:         # everything learned: weakest line first
-            self.nextline = min(lines, key=lambda l: done.get(l.id, (0, 0)))
-        if self.nextline and self.tree.topLevelItemCount():
-            for i in range(self.tree.topLevelItemCount()):
-                if self.nextline in self.tree.topLevelItem(i).data(1, ROLE):
-                    self.tree.topLevelItem(i).setExpanded(True)
-        self.selected(None)
-        self.note.setText(f'Grey lines are above your level ({levels.show(elo)}). They come last, but you can start them at any time.' if later else '')
-        self.note.setVisible(bool(later))
-        self.go_btn.setText('Continue' if done else 'Start course')
-        self.go_btn.setEnabled(bool(lines))
+    def draw(self):
+        elo, done, who, rows = self.app.elo(), self.known, 'Black' if self.side == 'w' else 'White', []
+        for i, c in enumerate(self.chapters):
+            b, k = chess.Board(), len(c.uci)
+            for u in c.uci:
+                b.push_uci(u)
+            start = c.lines[0].start
+            text = (f'{who} plays ' if not c.rest else 'After ') + names.san_line(c.san[-1:], k - 1) if k else 'From the first move'
+            if k - 1 > start:
+                text += f'  ·  {names.san_line(c.san[start:], start)}'
+            rows.append(dict(title=c.title, text=text, position=b, last=b.peek() if k else None, flip=self.side == 'b', level=levels.show(c.level), near=levels.fits(c.level, elo),
+                             states=[1 if l.id in done else 2 if l is self.nextline and i == self.here else 0 for l in c.lines], open=i in self.opened, now=i == self.here,
+                             lines=[dict(data=l, title=l.title, text=names.san_line(l.san[l.at:], l.at), all=names.san_line(l.san), near=levels.fits(l.level, elo), state=done[l.id][0] if l.id in done else 0,
+                                         now=l is self.nextline and i == self.here, note=STATES[done[l.id][0]].capitalize() if l.id in done else levels.show(l.level)) for l in c.lines] if i in self.opened else []))
+        self.path.show_chapters(rows)
 
-    def selected(self, it):
-        d = it.data(1, ROLE) if it else None
-        self.group = d if isinstance(d, list) else None
-        self.var_btn.setEnabled(bool(self.group))
-        self.var_btn.setToolTip('' if self.group else 'Select a variation in the list first')
-
-    def pick(self, it, _=0):
-        l = it.data(0, ROLE)
-        if hasattr(l, 'uci'):
-            self.app.lesson(self.cid, self.name, self.side, self.root, l)
-
-    def learn_variation(self):
-        done = self.app.store.lessons(self.cid)
-        todo = [l for l in self.group if l.id not in done] or sorted(self.group, key=lambda l: done[l.id])
-        self.app.lesson(self.cid, self.name, self.side, self.root, todo[0])
+    def pick(self, what):
+        if not isinstance(what, tuple):
+            return self.app.lesson(self.cid, self.name, self.side, self.root, what)
+        do, i = what
+        c = self.chapters[i]
+        if do == 'open':
+            self.opened ^= {i}
+            cur = self.path.cur
+            self.draw()
+            self.path.cur = next((k for k, (_, x) in enumerate(self.path.cards) if x['data'] == what), cur)
+        elif do == 'board':
+            self.app.explore(c.uci, f'{self.name}: {c.title}', self.side == 'b', 'Course')
+        else:
+            self.pick(self.app.next_line([c], self.known) or min(c.lines, key=lambda l: self.known[l.id]))
 
     def next(self):
-        self.app.lesson(self.cid, self.name, self.side, self.root, self.nextline)
+        self.pick(self.nextline)
+
+    def tour(self):
+        self.app.tour(self.cid, self.name, self.side, self.root)
 
     def explore(self):
-        l = self.group[0] if self.group else self.nextline
-        n = l.start if l else 0
-        if self.group:                      # common start of the selected variation
-            n = min(len(x.uci) for x in self.group)
-            while any(x.uci[:n] != l.uci[:n] for x in self.group):
-                n -= 1
-        self.app.explore(l.uci[:n] if l else [], self.name, self.side == 'b', 'Course')
+        self.app.explore(self.lines[0].uci[:self.lines[0].start] if self.lines else [], self.name, self.side == 'b', 'Course')
 
     def reset(self):
         if QMessageBox.question(self, 'Reset course', f'Delete your progress in “{self.name}”? Your review positions are kept.') == QMessageBox.StandardButton.Yes:

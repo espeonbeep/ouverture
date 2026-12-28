@@ -32,6 +32,14 @@ export function split(name) {
   const [v, , sub] = part(rest, ', ');
   return /^\d/.test(v) ? [fam, '', rest] : [fam, v, sub];
 }
+export const plain = s => s.normalize('NFKD').replace(/[^\x00-\x7f]|['’]/g, '').toLowerCase();
+const partsOf = name => pretty(name).split(/: |, | - /).map(x => x.trim().replace('Defence', 'Defense')).filter(x => x && !/^(\d|with |without |Main Line)/.test(x));
+/** The most exact part of a name: "Two Knights Defense" of "Italian Game: Two Knights Defense, 4.d3". */
+export const special = name => name ? partsOf(name).at(-1) || '' : '';
+export const parts = name => name ? partsOf(name).map(plain) : [];
+const core = x => x.replace(/ (variation|defense|attack|gambit|system|opening|game|line)$/, '');
+/** Is this one of the names told before? The kind, like Variation or Attack, does not count. */
+export const same = (name, told) => { const a = core(plain(name)); return told.some(t => core(t) === a); };
 export function sanLine(sans, start = 0) {
   return sans.map((s, i) => { const p = start + i; return p % 2 === 0 ? `${p / 2 + 1}.${san(s)}` : i === 0 ? `${(p + 1) / 2}…${san(s)}` : san(s); }).join(' ');
 }

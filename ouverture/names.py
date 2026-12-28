@@ -47,6 +47,27 @@ def split(name):
     return fam, var, sub
 
 
+def _parts(name):
+    xs = [x.strip().replace('Defence', 'Defense') for x in re.split(r': |, | - ', pretty(name))]
+    return [x for x in xs if x and not x[0].isdigit() and not x.startswith(('with ', 'without ', 'Main Line'))]
+
+
+def special(name):
+    """The most exact part of a name: "Two Knights Defense" of "Italian Game: Two Knights Defense, 4.d3"."""
+    return (_parts(name) or [''])[-1]
+
+
+def parts(name):
+    return [plain(x) for x in _parts(name)]
+
+
+def same(name, told):
+    """Is this one of the names told before? The kind, like Variation or Attack, does not count."""
+    core = lambda x: re.sub(r' (variation|defense|attack|gambit|system|opening|game|line)$', '', x)
+    a = core(plain(name))
+    return any(a == core(t) for t in told)
+
+
 def plain(s):
     return re.sub(r"['’]", '', unicodedata.normalize('NFKD', s).encode('ascii', 'ignore').decode().lower())
 

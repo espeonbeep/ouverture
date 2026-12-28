@@ -9,6 +9,9 @@ export const games = e => e.w + e.d + e.l;
 const plain = s => s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f'’]/g, '').replaceAll('-', ' ');
 const sum = (a, f) => a.reduce((n, x) => n + f(x), 0);
 
+const FULL = 12, MOST = 15;       // lines in a chapter before it is divided, chapters of a course
+/** Number of moves that all lines share. */
+const common = ls => { let n = 0; const a = ls[0].uci; while (n < a.length && ls.every(l => l.uci[n] === a[n])) n++; return n; };
 export class Book {
   constructor(rows, list, notes, store) {
     this.rows = rows; this.notes = notes; this.store = store;
@@ -155,17 +158,52 @@ export class Book {
     return out;
   }
 
-  /** Lines grouped by variation, then sub-variation: [[variation, [[sub, lines]]]], most important first. */
-  units(lines) {
-    const groups = new Map();
-    for (const l of lines) {
-      const [fam, v, sub] = l.name ? names.split(l.name) : ['Other lines', '', ''], n = v ? `${fam}: ${v}` : fam;
-      if (!groups.has(n)) groups.set(n, new Map());
-      const g = groups.get(n);
-      g.has(sub) ? g.get(sub).push(l) : g.set(sub, [l]);
+  /** The variations of a course as a way through it: a chapter begins where the opponent chooses.
+      [{title, uci, san, keys, lines, rest, level}]: the moves to where it begins, the last one is the choice. rest: rare moves together, here the position before the choice.
+      The lines get a title and, in at, the ply where they leave the lines before them. */
+  chapters(lines, side, title = '') {
+    if (!lines.length) return [];
+    const by = (ls, n) => { const m = new Map(); for (const l of ls) { const u = l.uci[n] || ''; m.has(u) ? m.get(u).push(l) : m.set(u, [l]); } return m; };
+    const fork = (ls, first) => {       // chapters that begin at the next choice of the opponent
+      const n = common(ls), kids = by(ls, n), ms = new Map(this.moves(n ? ls[0].keys[n - 1] : START).map(e => [e.uci, e])), all = [...ms.values()], tot = sum(all, games), tli = sum(all, e => e.li), few = [], out = [];
+      // how often the opponent goes there; without numbers the size of the branch counts
+      const share = u => { const e = ms.get(u); return e && tot + tli ? (tot ? games(e) / tot : 0) + (tli ? e.li / tli : 0) : kids.get(u).length / ls.length; };
+      for (const [u, k] of [...kids].sort((a, b) => share(b[0]) - share(a[0]))) ((first ? k.length < 3 && share(u) < .2 : k.length < 4) ? few : out).push(k);
+      return few.length < 2 || !out.length ? [...out, ...few].map(k => [k, n + 1, false]) : [...out.map(k => [k, n + 1, false]), [few.flat(), n, true]];
+    };
+    let found = lines.length > 1 ? fork(lines, true) : [[lines, common(lines), false]];
+    for (;;) {
+      const big = found.reduce((a, c, i) => !c[2] && (a < 0 || c[0].length > found[a][0].length) ? i : a, -1);
+      if (big < 0 || found[big][0].length <= (found.length < MOST ? FULL : found.length < 1.6 * MOST ? 2.5 * FULL : 1e9)) break;
+      found.splice(big, 1, ...fork(found[big][0]));
     }
-    const w = ls => sum(ls, x => x.weight), all = g => sum(g[1], s => w(s[1]));
-    return [...groups].map(([n, g]) => [n, [...g].sort((a, b) => w(b[1]) - w(a[1]))]).sort((a, b) => all(b) - all(a));
+    const order = (ls, ply) => ls.length < 2 || ply > 200 ? ls : [...by(ls, ply).values()].sort((a, b) => sum(b, l => l.weight) - sum(a, l => l.weight)).flatMap(k => order(k, ply + 1));
+    const used = names.parts(title).slice(-1);
+    return found.map(([ls, ply, rest]) => {
+      const c = { uci: ls[0].uci.slice(0, ply), san: ls[0].san.slice(0, ply), keys: ls[0].keys.slice(0, ply), lines: order(ls, ply), rest, level: Math.min(...ls.map(l => l.level)) }, told = this.entitle(c, side, used);
+      c.lines.forEach((l, i) => {
+        l.at = Math.min(i ? Math.max(...c.lines.slice(0, i).map(x => common([l, x]))) : ply, l.uci.length - 1);
+        const own = names.special(l.name);
+        if (own && !names.same(own, told)) { l.title = own; told.push(names.plain(own)); }
+        else l.title = !i && !rest ? 'Main line' : `${l.at % 2 ? 'Black' : 'White'} plays ${names.sanLine(l.san.slice(l.at, l.at + 1), l.at)}`;
+      });
+      return c;
+    });
+  }
+  /** Give the chapter its name. used: names that are taken, those of the chapter are added. Returns the names that its lines need not repeat. */
+  entitle(c, side, used) {
+    const told = [...used], l = c.lines[0], n = c.uci.length; let near = '', own = '';
+    for (let i = 1; i <= common(c.lines); i++) {
+      const nm = this.byKey.get(l.keys[i - 1])?.name, x = nm ? names.special(nm) : '';
+      if (!x || own) continue;
+      if (i < n || c.rest) { if (i > l.start && !names.same(x, used.slice(0, 1))) near = x; told.push(...names.parts(nm)); }     // on the way there
+      else if (!names.same(x, told)) own = x;     // the name of the position, or the first one that all its lines reach
+    }
+    const move = names.sanLine(c.san.slice(-1), n - 1), k = (n >> 1) + 1;
+    if (c.rest) { c.title = `${side === 'w' ? 'Black' : 'White'}’s other ${k}${{ 1: 'st', 2: 'nd', 3: 'rd' }[k] || 'th'} moves`; if (used.includes(names.plain(c.title))) c.title += ` after ${move}`; }
+    else c.title = own || (near ? `${near}, ${move}` : `The ${move} line`);
+    used.push(names.plain(c.title));
+    return [...told, names.plain(c.title)];
   }
 
   /** Ply at which the player was the first to leave the book, or null. */

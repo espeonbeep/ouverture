@@ -1,5 +1,5 @@
 // The coach: puts moves into words, derived from the position, the book and the engine's best reply.
-import { PAWN, KNIGHT, BISHOP, ROOK, QUEEN, KING, sq, file, rank, square, dist, parseSq, same } from './rules.js';
+import { PAWN, KNIGHT, BISHOP, ROOK, QUEEN, KING, sq, file, rank, square, dist, parseSq, same, play, fromUci } from './rules.js';
 import { VAL, see } from './rating.js';
 import * as names from './names.js';
 
@@ -279,6 +279,16 @@ export function comment(b, m, kind = null, pre = null, post = null, detail = 'fu
 export const yours = (b, m, kind, post) => lines(dot(`And your ${names.san(b.san(m))}? ${PRAISE[kind]}` + (BAD.includes(kind) && post.pv.length && !b.push(m).over() ? ' ' + punish(b, m, post.pv) : '')));
 /** The opponent's move, told to the learner. b: before the move */
 export const answered = (b, m, who) => `${who} ${pick(['answers', 'replies', 'goes'], b, m)} ${names.san(b.san(m))}. ${that(b, m)} ${threats(b.push(m))}`.trim();
+/** What a chapter of a course is about, told on its first position. */
+export function chapter(c, side) {
+  const who = side === 'w' ? 'Black' : 'White', n = c.uci.length, b = play(c.uci.slice(0, n - !c.rest));
+  if (c.rest) {
+    const first = [...new Set(c.lines.filter(l => l.san.length > n).map(l => names.sanLine(l.san.slice(n, n + 1), n)))];
+    return lines(`${who} has rarer moves here too: ${join(first.slice(0, 6))}${first.length > 6 ? ' and more' : ''}.`, 'You will see them now and then, so let us find an answer to each.');
+  }
+  const m = fromUci(c.uci.at(-1)), a = b.push(m), u = c.lines[0].uci[n];
+  return lines(`${who} plays ${names.sanLine(c.san.slice(-1), n - 1)}. ${that(b, m)}`, u && `You answer ${names.sanLine(c.lines[0].san.slice(n, n + 1), n)}. With it you ${does(a, fromUci(u))}`);
+}
 /** A question about the plan for the position on the board. */
 export function nextStep(b, me) { const pl = b.over() ? [] : plan(b, me); return pl.length ? [['What do I do next?', pl.map(x => x[1]).join(' '), pl[0][0]]] : []; }
 

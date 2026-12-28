@@ -229,7 +229,7 @@ class BookTest(unittest.TestCase):
             c = next(c for c in content.COURSES if c['id'] == cid)
             lines = self.b.course(c['line'].split(), side, level=c['level'], via=c['via'])
             self.assertGreaterEqual(min(l.level for l in lines), 400)
-            self.assertGreater(len(self.b.units(lines)), 2)
+            self.assertGreater(len(self.b.chapters(lines, 'w')), 2)
             self.assertGreater(len(lines), 20)
             choice = {}
             for l in lines:
@@ -316,6 +316,23 @@ class Quick(unittest.TestCase):
         self.assertIsNone(s.cached('x a'))
 
 
+class Chapters(unittest.TestCase):
+    """Every course leads through all of its lines, in chapters with names of their own."""
+    def test_all(self):
+        b = Book(st.Store(':memory:'), BOOK)
+        for c in content.COURSES[::4]:
+            lines = b.course(c['line'].split(), c['side'], level=c['level'], via=c['via'])
+            cs = b.chapters(lines, c['side'], c['title'])
+            self.assertEqual(sorted(l.id for x in cs for l in x.lines), sorted(l.id for l in lines))
+            self.assertLessEqual(len(cs), 32, c['title'])
+            for x in cs:
+                self.assertTrue(x.title and all(l.title for l in x.lines))
+                self.assertNotEqual(x.title, c['title'])
+                self.assertTrue(all(l.uci[:len(x.uci)] == x.uci for l in x.lines), x.title)
+                if x.uci:               # it begins with a move of the opponent, the rare ones before it
+                    self.assertEqual(len(x.uci) % 2 == 0, (c['side'] == 'w') != x.rest, x.title)
+
+
 class Window(unittest.TestCase):
     """The whole app without a screen."""
     @classmethod
@@ -364,6 +381,47 @@ class Window(unittest.TestCase):
         g.result.buttons[1].click()         # play again
         self.assertIsNone(g.result)
         self.assertFalse(g.over)
+
+    def test_course(self):
+        """From the page of a course through a whole chapter, and the tour."""
+        w, c = self.w, next(c for c in content.COURSES if c['id'] == 'jerome')
+        w.store.drop_course('jerome')
+        w.open_course('jerome', c['title'], 'w')
+        page = w.extra['Course']
+        self.assertEqual(page.opened, {0})
+        page.pick(('open', 1))
+        self.assertEqual(page.opened, {0, 1})
+        page.next()
+        g, seen = w.extra['Lesson'], []
+        self.assertEqual(g.phase, 'intro')
+        for _ in range(20):
+            for _ in range(400):
+                if g.phase == 'end':
+                    break
+                if g.phase == 'intro':
+                    g.go()
+                elif g.phase == 'ask':
+                    g.on_move(chess.Move.from_uci(g.step.uci))
+                else:
+                    g.advance()
+            self.assertEqual(g.phase, 'end')
+            seen.append(g.next.text())
+            if g.next.text() == 'Done':
+                break
+            g.go()
+        self.qt.processEvents()
+        self.assertEqual(seen.count('Next variation'), len(page.chapters) - 1)
+        self.assertEqual(g.result.accessibleName(), 'Opening complete!')
+        self.assertEqual(len(w.store.lessons('jerome')), len(page.lines))
+        w.open_course('jerome', c['title'], 'w')
+        self.assertEqual(page.go_btn.text(), 'Practise again')
+        page.tour()
+        t = w.extra['Tour']
+        t.go()
+        self.assertEqual(t.at, 1)
+        self.assertEqual(self.here(), 'Openings')
+        t.leave()
+        self.assertIs(w.stack.currentWidget(), page)
 
     def test_where_a_screen_belongs(self):
         self.w.endgame('Two rooks', 'Endgame')

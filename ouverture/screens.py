@@ -8,12 +8,14 @@ from PyQt6.QtGui import QKeySequence, QShortcut
 from PyQt6.QtWidgets import QHBoxLayout, QTextBrowser, QTreeWidgetItem
 
 from . import board, coach, levels, names, principles, rating, sound
-from .book import SRC_USER, games, key
+from .book import SRC_USER, common, games, key
+from .content import COURSES
 from .engine import terminal
 from .rating import KINDS, fmt
 from .style import T
-from .widgets import Mood, praise, Tree, BoardScreen, CoachPanel, MoveList, WdlDelegate, button, label, open_url, row
+from .widgets import Mood, praise, Tree, BoardScreen, CoachPanel, Dots, MoveList, WdlDelegate, button, label, open_url, row, tick
 
+BY_ID = {c['id']: c for c in COURSES}
 BLUE, GREEN = '#3b73b5', '#5f9440'
 MISSING = 'Stockfish was not found. Open Settings, Engine and data to download it, or install the package.'
 SIDE = {True: 'White', False: 'Black'}
@@ -49,8 +51,8 @@ class LessonScreen(BoardScreen):
         self.next = button('Continue', self.go, 'primary')
         self.adopt = button('', self.take_over, 'link')
         self.hint = button('Show the move', self.give_up)
-        self.info = label('', 'h3')
-        for w in (self.info, self.opening, self.verdict, self.adopt):
+        self.info, self.dots = label('', 'h3'), Dots()
+        for w in (self.info, self.dots, self.opening, self.verdict, self.adopt):
             self.side.addWidget(w)
         self.side.addWidget(self.list, 1)
         self.side.addStretch()
@@ -62,11 +64,11 @@ class LessonScreen(BoardScreen):
         self.on_go = None
 
     # --- set-up
-    def start_lesson(self, course, side, line, title, back):
-        """course: id, line: book.Line"""
+    def start_lesson(self, course, side, line, title, back, chapters):
+        """course: id, line: book.Line. Known moves are skipped up to shortly before the first new one."""
         me = 0 if side == 'w' else 1
-        store, steps, quiz = self.app.store, [], []
-        begun = bool(store.lessons(course))         # the first moves are explained once per course, later only asked
+        store, steps, done = self.app.store, [], self.app.store.lessons(course)
+        begun = bool(done)                          # the first moves are explained once per course, later only asked
         b = chess.Board()
         for i, u in enumerate(line.uci):
             if i % 2 == me:
@@ -74,16 +76,40 @@ class LessonScreen(BoardScreen):
                 c = store.card(key(b), side)
                 known = begun if lead else bool(c and c[0] == u and c[4] > 0)
                 steps.append(Step(line.uci[:i], u, not known, line.id, lead=lead))
-                if not (lead and known):
-                    quiz.append(Step(line.uci[:i], u, False, line.id, lead=lead))
             b.push_uci(u)
-        if any(s.teach for s in steps):
-            steps += quiz
-        self.course, self.line = course, line
-        self.info.setText(f'Level {levels.show(line.level)}' if line.level else '')
-        self.info.setToolTip('The level at which this line is worth learning')
-        self.info.setVisible(bool(line.level))
+        new = [i for i, s in enumerate(steps) if s.teach]
+        if new:                                     # first shown, then asked
+            steps = steps[max(0, new[0] - 2):] + [Step(s.before, s.uci, False, s.line, lead=s.lead) for s in steps if s.teach]
+        self.course, self.line, self.chapters = course, line, chapters
+        self.chapter = c = next(c for c in chapters if line in c.lines)
+        self.info.setText(c.title if len(chapters) > 1 else 'All variations')
+        self.info.show()
+        self.dots.show_states([1 if l.id in done else 2 if l is line else 0 for l in c.lines])
+        if line.id in done:
+            self.dots.show_states([2 if l is line else l.id in done for l in c.lines])
+        # where the opponent leaves what is known already
+        old = max((l for x in chapters for l in x.lines if l.id in done and l is not line), key=lambda l: common([l, line]), default=None)
+        n = common([old, line]) if old else 0
+        self.fork = (n, old.san[n]) if old and n % 2 != me and line.start <= n < len(old.san) else None
         self.begin(steps, side, title, back)
+        if not any(l.id in done for l in c.lines) and any(s.teach for s in self.steps):
+            self.introduce(begun)
+
+    def introduce(self, begun):
+        """The first lesson of a chapter begins with a look at it."""
+        self.timer.stop()
+        self.phase, c, side = 'intro', self.chapter, self.sides[0]
+        text, info = coach.chapter(c, side), BY_ID.get(self.course) if not begun else None
+        if info:
+            text = coach.lines(names.moves_in(info['idea'])) + text
+        n = self.chapters.index(c) + 1
+        self.board = push_all(c.uci)
+        self.view.show_board(self.board, self.board.peek() if self.board.move_stack else None)
+        self.refresh()
+        self.verdict.show_lesson(None, f'Variation {n} of {len(self.chapters)}: {c.title}' if len(self.chapters) > 1 else self.title.text(), text + coach.lines(f'It has {len(c.lines)} lines. I will show you one after the other.' if len(c.lines) > 1 else ''))
+        self.on_go = self.enter
+        self.next.setText('Show me the moves'); self.next.show(); self.next.setFocus()
+
 
     def start_review(self, cards, back):
         steps = []
@@ -96,8 +122,8 @@ class LessonScreen(BoardScreen):
                 before.append(u)
             if key(b) == k:
                 steps.append((side, Step(before, uci, False, line)))
-        self.course = self.line = None
-        self.info.hide()
+        self.course = self.line = self.fork = None
+        self.info.hide(); self.dots.hide()
         self.begin([s for _, s in steps], None, 'Review', back, [x for x, _ in steps])
 
     def begin(self, steps, side, title, back, sides=None):
@@ -178,6 +204,9 @@ class LessonScreen(BoardScreen):
             text, asks = coach.comment(self.board, m, detail=self.detail, side=self.me == 'w', reply=reply and chess.Move.from_uci(reply.uci), others=[chess.Move.from_uci(e.uci) for e in alt])
             if com:
                 text.insert(1, ('', com, None))
+            if self.fork and len(self.step.before) == self.fork[0] + 1:
+                n, old = self.fork
+                text.insert(0, ('', f'This is new: {SIDE[n % 2 == 0]} plays {names.san_line(self.line.san[n:n + 1], n)} instead of {names.san(old)}.', None))
             text += coach.lines(coach.pick(('Now you: follow the arrow.', 'Go on, play it.', 'Try it on the board.'), self.board, m))
             self.verdict.show_lesson(None, f'New move: {names.san(self.board.san(m))}', text, asks)
             self.view.set_arrows([(m.from_square, m.to_square, BLUE)])
@@ -319,24 +348,116 @@ class LessonScreen(BoardScreen):
         self.verdict.run.show()
         sound.play('finish')
         self.verdict.avatar.act('win')
-        self.on_go, more = self.leave, None
+        self.on_go, more, done = self.leave, None, None
         if self.line:
             cid, title, side, root = self.app.last_course
-            units = self.app.course(cid, root, side)[1]
-            more = self.app.next_line(units, self.app.store.lessons(cid), self.line.id)
+            lessons, c = self.app.store.lessons(cid), self.chapter
+            more = self.app.next_line(self.chapters, lessons, self.line.id)
+            course = lambda: self.app.open_course(cid, title, side, root)
+            self.dots.show_states([int(l.id in lessons) for l in c.lines])
             if more:
                 back = self.back_to
-                self.on_go = lambda: self.app.lesson(cid, title, side, root, more, back)
+                self.on_go = go = lambda: self.app.lesson(cid, title, side, root, more, back)
+                nxt = next(x for x in self.chapters if more in x.lines)
+                if nxt is c:
+                    self.verdict.add('', f'Next: {more.title}.' if ' plays ' not in more.title else f'Next: what if {more.title}?', None)
+                else:
+                    left = sum(l.id not in lessons for l in c.lines)
+                    done = dict(head='Variation complete!', text=c.title, accuracy=acc if n else None, points=xp, buttons=(('Next variation', go), ('See the course', course)),
+                                note=f'Next comes: {nxt.title}.' + (f' {left} harder line{"" if left == 1 else "s"} of this one can wait until later.' if left else ''))
             else:
                 self.verdict.show_kind(None, 'Opening complete', f'You have learned every line of “{title}”. I am proud of you!')
                 self.verdict.run.setText(f'+{xp} points')
                 self.verdict.run.show()
-                self.show_result(500, head='Opening complete!', text=f'You have learned every line of “{title}”.', accuracy=acc if n else None, note='I am proud of you! I will ask you about it again from time to time.', points=xp,
-                                 buttons=(('Done', self.leave), ('See the course', lambda: self.app.open_course(cid, title, side, root))))
-        self.next.setText('Next line' if more else 'Done')
+                done = dict(head='Opening complete!', text=f'You have learned every line of “{title}”.', accuracy=acc if n else None, note='I am proud of you! I will ask you about it again from time to time.', points=xp, buttons=(('Done', self.leave), ('See the course', course)))
+        self.next.setText('Done' if not more else 'Next variation' if done else 'Next line')
         self.quit.setVisible(bool(more))
         self.next.show()
         self.next.setFocus()
+        if done:
+            self.show_result(500, **done)
+
+    def leave(self):
+        self.timer.stop()
+        super().leave()
+
+
+# ---------------------------------------------------------------- tour
+
+class TourScreen(BoardScreen):
+    """A walk through the variations of a course: the coach plays the first moves of each and says what it is about."""
+    def __init__(self, app):
+        super().__init__(app)
+        self.verdict = CoachPanel(app)
+        self.list = Tree(['', 'Variation', 'Lines'], (34, 0, 48), stretch=1)
+        self.list.setHeaderHidden(True); self.list.setRootIsDecorated(False)
+        self.list.itemClicked.connect(lambda it: self.show_chapter(self.list.indexOfTopLevelItem(it)))
+        self.prev, self.next = button('Back one', lambda: self.show_chapter(self.at - 1)), button('Next variation', self.go, 'primary')
+        self.learn = button('Learn this one', self.start_line)
+        self.side.addWidget(self.verdict)
+        self.side.addLayout(row(self.next, self.prev, self.learn))
+        self.side.addWidget(self.list, 1)
+        self.timer = QTimer(self, singleShot=True)
+        self.timer.timeout.connect(self.play)
+        for k, fn in (('Space', self.go), ('Right', self.go), ('Left', lambda: self.show_chapter(self.at - 1))):
+            QShortcut(QKeySequence(k), self, activated=fn)
+
+    def start(self, course, side, title, chapters, at=0):
+        self.course, self.white, self.chapters, self.back_to, self.board = course, side == 'w', chapters, 'Course', None
+        self.set_title(title)
+        self.apply_settings()
+        self.bar.hide()
+        self.set_flip(side == 'b')
+        self.view.free = False
+        self.view.set_arrows([])
+        done = self.app.store.lessons(course)
+        self.list.clear()
+        for i, c in enumerate(chapters, 1):
+            it = QTreeWidgetItem([str(i), c.title, str(len(c.lines))])
+            it.setToolTip(1, names.san_line(c.san))
+            it.setIcon(1, tick(sum(l.id in done for l in c.lines), len(c.lines)))
+            it.setTextAlignment(2, Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+            self.list.addTopLevelItem(it)
+        self.show_chapter(at)
+
+    def show_chapter(self, i):
+        if not 0 <= i < len(self.chapters):
+            return
+        self.at, c = i, self.chapters[i]
+        self.progress.set((i + 1) / len(self.chapters))
+        self.list.setCurrentItem(self.list.topLevelItem(i))
+        text, info = coach.chapter(c, 'w' if self.white else 'b'), BY_ID.get(self.course)
+        if i == 0 and info:
+            text = coach.lines(names.moves_in(info['idea'])) + text
+        self.verdict.show_lesson(None, c.title, text)
+        self.prev.setEnabled(i > 0)
+        self.next.setText('Next variation' if i + 1 < len(self.chapters) else 'Start learning')
+        # from the position that this one shares with what is on the board, then on with the first moves of its main line
+        goal = c.uci if c.rest else c.lines[0].uci[:len(c.uci) + 3]
+        now = [m.uci() for m in self.board.move_stack] if self.board else goal[:c.lines[0].start]
+        n = 0
+        while n < min(len(now), len(goal), max(0, len(c.uci) - 1)) and now[n] == goal[n]:
+            n += 1
+        self.board, self.pending = push_all(goal[:n]), goal[n:]
+        self.view.show_board(self.board, self.board.peek() if self.board.move_stack else None)
+        self.timer.start(450)
+
+    def play(self):
+        if self.pending:
+            m = chess.Move.from_uci(self.pending.pop(0))
+            self.board.push(m)
+            self.view.show_board(self.board, m)
+            k = len(self.board.move_stack)
+            self.timer.start(self.view.speed + (1100 if k >= len(self.chapters[self.at].uci) else 260))
+
+    def go(self):
+        self.show_chapter(self.at + 1) if self.at + 1 < len(self.chapters) else self.start_line(0)
+
+    def start_line(self, i=None):
+        cid, title, side, root = self.app.last_course
+        c, done = self.chapters[self.at if i is None or i is False else i], self.app.store.lessons(cid)
+        self.timer.stop()
+        self.app.lesson(cid, title, side, root, self.app.next_line([c], done) or c.lines[0])
 
     def leave(self):
         self.timer.stop()

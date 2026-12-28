@@ -67,7 +67,7 @@ export function dashboard(app) {
   const path = line ? play(line.uci).path() : [new Pos()]; let i = 0; demo.show(path[i]);
   if (conf.speed && !conf.light && s.get('motion') && !matchMedia('(prefers-reduced-motion: reduce)').matches && line) app.every(1500, () => { i = i + 1 < path.length ? i + 1 : 0; demo.show(path[i]); });
   const hero = h('div', { class: 'hero' }, h('div', { class: 'demo' }, demo.el), h('div', null, h('p', null, dn ? 'Go on here' : 'Start here'), h('h2', { class: 'big' }, top.title),
-    h('p', null, line ? (line.name && names.split(line.name)[1] || `Your moves as ${SIDE[top.side]}`) : 'Every line learned.'), h('p', { class: 'mono' }, line ? names.sanLine(line.san.slice(0, 10)) : ''),
+    h('p', null, line ? app.course(top).chapters.find(x => x.lines.includes(line)).title : 'Every line learned.'), h('p', { class: 'mono' }, line ? names.sanLine(line.san.slice(0, 10)) : ''),
     row(button(dn ? 'Continue' : 'Start lesson', () => app.nextLesson(top), 'primary'), button('See the course', () => app.openCourse(top)))));
   const xp = s.xpOn(day()), goal = s.get('goal'), st = s.streak(), week = [...Array(7).keys()].map(k => shift(k - 6)), max = Math.max(goal, ...week.map(d => s.xpOn(day(d)))), pr = app.principles[Math.floor(Date.now() / 864e5) % app.principles.length];
   const mark = h('i', { class: 'logo' }); mark.innerHTML = LOGO;
@@ -185,26 +185,38 @@ function own(app) {
 }
 
 const STATES = ['', 'learned', 'solid', 'mastered'];
+/** The lines of a chapter as dots. states: for each line 0 open, 1 learned, 2 now */
+export const dots = states => h('span', { class: 'dots', role: 'img', 'aria-label': `${states.filter(x => x === 1).length} of ${states.length} lines learned` }, states.map(x => h('i', { class: ['', 'ok', 'now'][x] })));
+const unfolded = new Map();          // course -> the chapters that are open
 export function course(app, c) {
-  const { lines, units } = app.course(c), done = app.store.lessons(c.id), elo = app.elo, info = app.byId[c.id], m = names.movesIn, next = app.nextLine(c) || lines.reduce((a, l) => !a || (done[l.id]?.n || 0) < (done[a.id]?.n || 0) ? l : a, null);
-  const start = lines[0]?.start || 0, first = lines[0] ? names.sanLine(lines[0].san.slice(0, start)) : '', prefix = lines[0] ? lines[0].uci.slice(0, start) : [];
-  const count = ls => `${ls.filter(l => done[l.id]).length} / ${ls.length}`, mark = (t, ls) => ticked(t, ls.filter(l => done[l.id]).length, ls.length), low = ls => names.show(Math.min(...ls.map(l => l.level)));
-  const rowsOf = (ls, sub) => { let prev = null; return ls.map(l => {
-    let at = 0; while (prev && at < Math.min(l.uci.length, prev.uci.length) - 1 && l.uci[at] === prev.uci[at]) at++;
-    prev = l; const n = l.san.filter((_, i) => (i % 2 === 0) === (c.side === 'w')).length;
-    return item('ln', [ticked((sub ? sub + ':  ' : '') + (at ? '… ' : '') + names.sanLine(l.san.slice(at), at), done[l.id] ? 1 : 0), names.show(l.level), `${n} move${n === 1 ? '' : 's'}`, STATES[done[l.id]?.n || 0]], () => app.lesson(c, l, 'course'), !names.fits(l.level, elo));
-  }); };
-  const unit = ([name, subs]) => { const ls = subs.flatMap(x => x[1]); return fold([mark(name, ls), low(ls), count(ls)], () => [
-    row(button('Learn this variation', () => app.lesson(c, ls.find(l => !done[l.id]) || ls.reduce((a, l) => done[l.id].n < done[a.id].n ? l : a), 'course')), button('Open on the board', () => { let n = Math.min(...ls.map(l => l.uci.length)); while (ls.some(l => l.uci.slice(0, n).join() !== ls[0].uci.slice(0, n).join())) n--; app.explore(ls[0].uci.slice(0, n), c.title, c.side === 'b', 'course'); })),
-    ...subs.flatMap(([sub, x]) => sub && subs.length > 1 && x.length > 1 ? [fold([mark(sub, x), low(x), count(x)], () => rowsOf(x))] : rowsOf(x, sub))], ls.includes(next)); };
-  const games = h('p'), block = (t, xs) => xs?.length ? [h2(t), xs.length > 1 ? h('ul', { class: 'links' }, xs.map(x => h('li', null, x))) : h('p', null, xs)] : [];
-  if (prefix.length) app.masterGames().then(gs => { const line = prefix.join(' ') + ' ', n = gs.filter(g => (g[5] + ' ').startsWith(line)).length; if (n) games.append(link(`${num(n)} game${n === 1 ? '' : 's'} in this opening`, () => app.showGames(line, c.title))); }).catch(() => {});
-  return h('section', { class: 'page' }, link('‹ All openings', () => app.go('openings')), h('h1', null, c.title), p([SIDE[c.side], info && names.show(info.level), first, `${lines.length} lines`].filter(Boolean).join('  ·  ')),
-    row(button(Object.keys(done).length ? 'Continue' : 'Start course', () => next && app.lesson(c, next, 'course'), 'primary', { disabled: !next }), button('Open on the board', () => app.explore(prefix, c.title, c.side === 'b', 'course')),
-      Object.keys(done).length > 0 && link('Reset course', async () => { if (await confirmBox('Reset course', `Delete your progress in “${c.title}”? Your review positions are kept.`, 'Reset')) { app.store.dropCourse(c.id); app.go('openings'); } })),
-    h('div', { class: 'cols course' }, h('div', { class: 'units' }, units.map(unit), lines.some(l => !names.fits(l.level, elo)) && p(`Grey lines are above your level (${names.show(elo)}). They come last, but you can start them at any time.`)),
-      h('div', null, info && [h('p', null, m(info.idea)), block('Plans', info.plans.map(m)), block('Watch out', [m(info.watch)]), block('Books', info.books.length ? info.books : app.content.generalBooks.slice(0, 2)), info.videos.length > 0 && [h2('Videos'), h('ul', { class: 'links' }, info.videos.map(([t, u]) => h('li', null, out(t, u))))]],
-        h('p', null, out('Search YouTube for more', 'https://www.youtube.com/results?search_query=' + encodeURIComponent('chess opening ' + c.title))), games)));
+  const { lines, chapters } = app.course(c), done = app.store.lessons(c.id), elo = app.elo, info = app.byId[c.id], m = names.movesIn, open = app.nextLine(c), next = open || lines.reduce((a, l) => !a || (done[l.id]?.n || 0) < (done[a.id]?.n || 0) ? l : a, null);
+  const start = lines[0]?.start || 0, first = lines[0] ? lines[0].san.slice(0, start) : [], prefix = lines[0] ? lines[0].uci.slice(0, start) : [], here = open ? chapters.findIndex(x => x.lines.includes(open)) : -1, who = c.side === 'w' ? 'Black' : 'White';
+  const known = lines.filter(l => done[l.id]).length, ready = chapters.filter(x => x.lines.every(l => done[l.id])).length, seen = unfolded.get(c.id) || { here: -1, set: new Set() };
+  if (seen.here !== here) { seen.set.delete(seen.here); seen.set.add(here); seen.here = here; unfolded.set(c.id, seen); }     // the chapter where it goes on is open
+  const row1 = (l, now) => h('button', { type: 'button', class: 'step' + (now ? ' now' : '') + (names.fits(l.level, elo) ? '' : ' far'), title: names.sanLine(l.san), 'aria-current': now ? 'step' : null, onclick: () => app.lesson(c, l, 'course') },
+    h('i', { class: 'spot' + (done[l.id] ? ' ok' : '') }), h('span', null, h('b', null, l.title), h('small', null, names.sanLine(l.san.slice(l.at), l.at))), h('small', null, done[l.id] ? STATES[done[l.id].n].replace(/^./, x => x.toUpperCase()) : names.show(l.level)));
+  const stop = (x, i) => {
+    const n = x.lines.filter(l => done[l.id]).length, all = x.lines.length, k = x.uci.length, now = i === here, pic = h('i', { class: 'board mini', 'aria-hidden': true }), box = h('div', { class: 'steps-in', id: 'way' + i });
+    pic.draw = () => mini(play(x.uci), c.side === 'b'); drawer.observe(pic);
+    const fill = () => box.childElementCount || box.append(...x.lines.map(l => row1(l, l === open)), row(button('Learn this variation', () => app.lesson(c, app.nextLine(c, null, [x]) || x.lines.reduce((a, l) => done[l.id].n < done[a.id].n ? l : a), 'course'), 'primary'), button('Open on the board', () => app.explore(x.uci, `${c.title}: ${x.title}`, c.side === 'b', 'course'))));
+    const flip = on => { on ? seen.set.add(i) : seen.set.delete(i); if (on) fill(); box.hidden = !on; head.setAttribute('aria-expanded', String(on)); };
+    const text = k ? `${x.rest ? 'After' : `${who} plays`} ${names.sanLine(x.san.slice(-1), k - 1)}` + (k - 1 > start ? `  ·  ${names.sanLine(x.san.slice(start), start)}` : '') : 'From the first move';
+    const head = h('button', { type: 'button', class: 'open ex', 'aria-controls': 'way' + i, onclick: () => flip(box.hidden) }, pic, h('span', { class: 'what' }, h('b', null, x.title), h('span', { class: 'line' }, text),
+      h('span', { class: 'foot' }, h('span', { class: 'lvl' + (names.fits(x.level, elo) ? '' : ' far') }, names.show(x.level)), dots(x.lines.map(l => done[l.id] ? 1 : l === open ? 2 : 0)), h('span', null, n ? `${n} / ${all}` : `${all} line${all === 1 ? '' : 's'}`))));
+    flip(seen.set.has(i));
+    return h('li', { class: n === all ? 'ok' : now ? 'now' : '' }, h('i', { class: 'num', style: `--part:${n / all}turn`, 'aria-hidden': true }, h('span', null, n === all ? '' : String(i + 1))), head, box);
+  };
+  const games = h('p'), block = (t, xs) => xs?.length ? [h2(t), xs.length > 1 ? h('ul', { class: 'links' }, xs.map(x => h('li', null, x))) : h('p', null, xs)] : [], far = lines.filter(l => !names.fits(l.level, elo) && !done[l.id]).length;
+  if (prefix.length) app.masterGames().then(gs => { const line = prefix.join(' ') + ' ', n = gs.filter(g => (g[5] + ' ').startsWith(line)).length; if (n) games.append(link(`${num(n)} master game${n === 1 ? '' : 's'} in this opening`, () => app.showGames(line, c.title))); }).catch(() => {});
+  const demo = h('i', { class: 'board mini', role: 'img', 'aria-label': names.sanLine(first) }, mini(play(prefix), c.side === 'b'));
+  const again = known > 0 && link('Reset course', async () => { if (await confirmBox('Reset course', `Delete your progress in “${c.title}”? Your review positions are kept.`, 'Reset')) { app.store.dropCourse(c.id); app.go('openings'); } });
+  return h('section', { class: 'page' }, h('div', { class: 'ends' }, link('‹ All openings', () => app.go('openings')), again),
+    h('section', { class: 'card about' }, demo, h('div', null, h('h1', null, c.title), p([SIDE[c.side], info && names.show(info.level), names.sanLine(first)].filter(Boolean).join('  ·  ')), info && h('p', null, m(info.idea)), bar(lines.length ? known / lines.length : 0), p(`${known} of ${lines.length} lines  ·  ${ready} of ${chapters.length} variations`),
+      h('p', { class: 'ahead' }, open ? `Next: ${chapters[here].title}` + (open.title === 'Main line' ? '' : `, ${open.title}`) : 'You know every line of this course.'),
+      row(button(open ? known ? 'Continue' : 'Start course' : 'Practise again', () => next && app.lesson(c, next, 'course'), 'primary', { disabled: !next }), chapters.length > 1 && button('Tour of the variations', () => app.tour(c)), button('Open on the board', () => app.explore(prefix, c.title, c.side === 'b', 'course'))))),
+    h('div', { class: 'cols course' }, h('div', null, h2('The variations'), h('ol', { class: 'way' }, chapters.map(stop)), far > 0 && p(`${far} line${far === 1 ? ' is' : 's are'} above your level (${names.show(elo)}). They come at the end, but you can start them at any time.`)),
+      h('section', { class: 'card' }, info && [block('Plans', info.plans.map(m)), block('Watch out', [m(info.watch)]), block('Books', info.books.length ? info.books : app.content.generalBooks.slice(0, 2))],
+        h2('Videos'), h('ul', { class: 'links' }, [...(info?.videos || []).map(([t, u]) => out(t, u)), out('Search YouTube for more', 'https://www.youtube.com/results?search_query=' + encodeURIComponent('chess opening ' + c.title))].map(x => h('li', null, x))), games)));
 }
 
 // ---------------------------------------------------------------- practice
