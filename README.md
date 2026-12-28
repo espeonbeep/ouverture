@@ -1,6 +1,6 @@
 # Ouverture
 
-A chess trainer for Linux and Windows. You learn openings in short lessons, train the middlegame and the endgame, and a coach tells you why every move is played.
+A chess trainer for Linux, Windows, iPhone and iPad. You learn openings in short lessons, train the middlegame and the endgame, and a coach tells you why every move is played.
 It works offline and needs no account.
 
 > **Note:** This app has a new name. An older installation updates itself, and your progress and settings stay.
@@ -31,6 +31,17 @@ Stockfish is in the AUR (`yay -S stockfish`).
 
 Download [OuvertureSetup.exe](https://raw.githubusercontent.com/espeonbeep/ouverture/dist/OuvertureSetup.exe) (36 MB) and open it. It needs no administrator and brings everything along; Stockfish is fetched from its project page at the first start (65 MB).
 The installer is not signed, so Windows may warn about an unknown publisher: “More info”, then “Run anyway”.
+
+### iPhone and iPad
+
+[Ouverture.ipa](https://raw.githubusercontent.com/espeonbeep/ouverture/ios/Ouverture.ipa) runs on iOS 15.4 and newer and works offline. It is not in the App Store and not signed, so a computer signs it with your own Apple ID (a free one will do):
+
+1. Install [iLoader](https://github.com/nab138/iloader) on the computer (Linux, Windows or macOS; Linux also needs `usbmuxd`) and connect the iPhone with a cable.
+2. In iLoader, sign in and install SideStore on the iPhone. If the iPhone refuses to open it, trust your Apple ID under Settings, General, VPN & Device Management, and switch on Developer Mode under Settings, Privacy & Security (iOS 16 and newer).
+3. In SideStore, add the source `https://raw.githubusercontent.com/espeonbeep/ouverture/ios/altstore.json` and install Ouverture. New versions appear there as updates.
+
+With a free Apple ID an app runs for seven days, then SideStore has to refresh it. Your progress stays.
+To build it yourself on a Mac: `brew install xcodegen`, then `cd ios && xcodegen && open Ouverture.xcodeproj`.
 
 ### Ubuntu, Debian, Mint, Fedora, openSUSE and others
 
