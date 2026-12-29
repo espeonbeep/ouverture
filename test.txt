@@ -1,0 +1,2 @@
+    iPhone SE (3rd generation) (719BA7E6-D62E-4C2E-9DF3-5BDDC81415B9) (Booted) 
+SELFTEST page true, headings 1, book 107385, storage 1, sound 20026, wasm a1a8

@@ -1,0 +1,31 @@
+{
+ "name": "Ouverture",
+ "identifier": "io.github.espeonbeep.ouverture.source",
+ "apps": [
+  {
+   "name": "Ouverture",
+   "bundleIdentifier": "io.github.espeonbeep.ouverture",
+   "developerName": "espeonbeep",
+   "subtitle": "Learn chess openings one move at a time",
+   "localizedDescription": "Openings, puzzles, endgames and Stockfish, with a coach. Works offline.",
+   "iconURL": "https://raw.githubusercontent.com/espeonbeep/ouverture/main/ios/Ouverture/Assets.xcassets/AppIcon.appiconset/icon.png",
+   "tintColor": "26507f",
+   "versions": [
+    {
+     "version": "1.17",
+     "buildVersion": "6",
+     "date": "2026-12-29T16:11:46Z",
+     "localizedDescription": "The newest Ouverture.",
+     "downloadURL": "https://raw.githubusercontent.com/espeonbeep/ouverture/ios/Ouverture.ipa",
+     "size": 17589301,
+     "minOSVersion": "15.4"
+    }
+   ],
+   "appPermissions": {
+    "entitlements": [],
+    "privacy": {}
+   }
+  }
+ ],
+ "news": []
+}
