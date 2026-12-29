@@ -12,11 +12,10 @@ from .book import SRC_USER, common, games, key
 from .content import COURSES
 from .engine import terminal
 from .rating import KINDS, fmt
-from .style import T
+from .style import HINT, MARK, T
 from .widgets import Mood, Tool, arrows, praise, Tree, BoardScreen, CoachPanel, Dots, MoveList, WdlDelegate, button, label, open_url, tick
 
 BY_ID = {c['id']: c for c in COURSES}
-BLUE, GREEN = '#3b73b5', '#5f9440'
 MISSING = 'Stockfish was not found. Open Settings, Engine and data to download it, or install the package.'
 SIDE = {True: 'White', False: 'Black'}
 
@@ -62,6 +61,7 @@ class LessonScreen(BoardScreen):
         self.timer = QTimer(self, singleShot=True)
         self.timer.timeout.connect(self.advance)
         self.on_go = None
+        self.walk()
 
     # --- set-up
     def start_lesson(self, course, side, line, title, back, chapters):
@@ -180,11 +180,7 @@ class LessonScreen(BoardScreen):
             self.enter()
 
     def refresh(self):
-        b, sans = chess.Board(), []
-        for m in self.board.move_stack:
-            sans.append(b.san(m))
-            b.push(m)
-        self.list.show_moves(sans, cur=len(sans))
+        self.trail(self.board)
         n = self.app.book.name_for(self.board)
         self.opening.setText(f'{n[0]}  {names.pretty(n[1])}' if n else 'Starting position')
 
@@ -209,7 +205,7 @@ class LessonScreen(BoardScreen):
                 text.insert(0, ('', f'This is new: {SIDE[n % 2 == 0]} plays {names.san_line(self.line.san[n:n + 1], n)} instead of {names.san(old)}.', None))
             text += coach.lines(coach.pick(('Now you! Just follow the arrow.', 'Go on, play it.', 'Your turn, try it on the board.'), self.board, m))
             self.verdict.show_lesson(None, f'New move: {names.san(self.board.san(m))}', text, asks)
-            self.view.set_arrows([(m.from_square, m.to_square, BLUE)])
+            self.view.set_arrows([(m.from_square, m.to_square, MARK)])
         else:
             self.verdict.show_kind(None, 'Your move', coach.pick(('What did I show you here?', 'What comes next?', 'You know this one. What do you play?', 'Do you remember?'), self.board, m) if not self.step.retry else 'We had this position before. Do you have it now?')
             self.hint.show()
@@ -290,7 +286,7 @@ class LessonScreen(BoardScreen):
                 if self.phase != 'wrong' or self.step is not st or pre[0] is None:
                     return
                 kind, _ = rating.classify(before, move, pre[0], info.cp, pre[1])
-                self.view.set_badge(move.to_square, kind)
+                self.stamp(move.to_square, kind)
                 self.verdict.show_lesson(kind, head, coach.yours(before, move, kind, info) + why, asks)
             if cp is None:                  # position known only from an imported book
                 self.engine.ask(before, lambda i: pre.__setitem__(slice(None), [i.cp, i.best]), 0.3, 1, self)
@@ -309,11 +305,12 @@ class LessonScreen(BoardScreen):
         self.phase = 'ask'
         m = chess.Move.from_uci(self.step.uci)
         self.view.show_board(self.board, self.board.peek() if self.board.move_stack else None)
-        self.view.set_arrows([(m.from_square, m.to_square, GREEN)])
+        self.view.set_arrows([(m.from_square, m.to_square, MARK)])
         self.view.free = True
 
     def give_up(self):
         if self.phase == 'ask':
+            self.look(None)
             cp, best = self.app.book.pos(key(self.board))
             self.miss(self.board.copy(), None, cp, best)
 
@@ -475,9 +472,12 @@ class PuzzleScreen(BoardScreen):
         self.solve = Tool('Solution', 'eye', self.show_solution)
         self.next = button('Next puzzle', self.load, 'primary')
         self.stats = label('', 'muted')
+        self.list = MoveList()
         for w in (self.verdict, self.info, self.stats):
             self.side.addWidget(w)
+        self.side.addWidget(self.list, 1)
         self.side.addStretch()
+        self.walk()
         self.buttons(self.next, [self.hint, self.solve])
         self.timer = QTimer(self, singleShot=True)
         self.timer.timeout.connect(self.reply)
@@ -507,6 +507,7 @@ class PuzzleScreen(BoardScreen):
         self.view.show_board(self.board)
         self.view.free = False
         self.view.side = self.me
+        self.trail(self.board)
         self.next.hide(); self.hint.show(); self.solve.show()
         self.info.setText(f"Puzzle: {levels.show(self.p['rating'])}  ·  you: {levels.show(r)}")
         self.verdict.show_kind(None, f'{SIDE[self.me]} to move', coach.pick(('Something is hiding here. Can you find it?', 'One move is much better than all the others. Which one?', 'Look at checks and captures first. What do you see?'), self.board, self.moves[self.i]))
@@ -524,6 +525,7 @@ class PuzzleScreen(BoardScreen):
         self.i += 1
         self.view.show_board(self.board, m)
         self.view.free = not self.over
+        self.trail(self.board)
 
     def on_move(self, move):
         want = self.moves[self.i]
@@ -544,6 +546,7 @@ class PuzzleScreen(BoardScreen):
         self.i += 1
         self.view.set_arrows([])
         self.view.show_board(self.board, move)
+        self.trail(self.board)
         kind = 'brilliant' if rating.is_sacrifice(before, move) else 'best'
         self.view.set_badge(move.to_square, kind)
         Mood.judge(True)
@@ -581,13 +584,11 @@ class PuzzleScreen(BoardScreen):
         if not self.view.free:
             return
         m = self.moves[self.i]
-        if not self.hinted:                 # first a hint in words, then the square
-            self.hinted = True
-            self.score(False)
-            sound.play('hint')
-            self.verdict.show_kind(None, 'Hint', coach.hint(self.board, m))
-            return
-        self.view.set_arrows([(m.from_square, m.from_square, BLUE)])
+        self.hinted = True                  # the move itself is behind “Solution”
+        self.score(False)
+        sound.play('hint')
+        self.verdict.show_kind(None, 'Hint', coach.hint(self.board, m))
+        self.view.set_arrows([(m.from_square, m.from_square, HINT)])
 
     def show_solution(self):
         if self.over or not self.view.free:
@@ -598,7 +599,7 @@ class PuzzleScreen(BoardScreen):
             sans.append(b.san(m))
             b.push(m)
         m = self.moves[self.i]
-        self.view.set_arrows([(m.from_square, m.to_square, GREEN)])
+        self.view.set_arrows([(m.from_square, m.to_square, MARK)])
         self.verdict.show_lesson(None, 'Solution', coach.lines(f'It goes {names.san_line(sans, self.board.ply())}.', coach.own(coach.that(self.board, m))), coach.comment(self.board, m, detail=self.detail)[1])
         self.end()
 
@@ -839,6 +840,9 @@ class PlayScreen(BoardScreen):
         if not 0 <= i <= self.n() or i == self.at:
             return
         self.at, b = i, self.origin.copy()
+        self.view.set_arrows([])
+        if not self.over:
+            self.no_hint()
         for m in self.board.move_stack[len(self.origin.move_stack):][:i]:
             b.push(m)
         live = i == self.n()
@@ -1046,7 +1050,7 @@ class ExplorerScreen(BoardScreen):
         self.view.set_badge(m.to_square, k)
         pre, post = self.infos.get(self.cur - 1), self.infos.get(self.cur)
         if k in coach.BAD and pre and pre.best:
-            self.view.set_arrows([(pre.best.from_square, pre.best.to_square, GREEN)])
+            self.view.set_arrows([(pre.best.from_square, pre.best.to_square, MARK)])
         text, asks = coach.comment(b, m, k, pre, post, self.detail, mine=False)
         self.verdict.show_lesson(k, f'{names.san(b.san(m))}: {KINDS[k][0]}', text, asks)
         self.verdict.show()
@@ -1105,8 +1109,11 @@ class GuessScreen(BoardScreen):
         self.info = label('', 'muted')
         self.verdict = CoachPanel(app)
         self.next = button('Continue', self.advance, 'primary')
+        self.list = MoveList()
         for w in (self.verdict, self.info):
             self.side.addWidget(w)
+        self.side.addWidget(self.list, 1)
+        self.walk()
         self.hint = Tool('Hint', 'Principles', lambda: self.view.free and self.give_hint(self.round, self.board, self.moves[self.at]))
         self.buttons(self.next, [self.hint])
         self.side.addStretch()
@@ -1142,6 +1149,7 @@ class GuessScreen(BoardScreen):
         self.view.set_arrows([])
         self.view.show_board(self.board, self.board.peek())
         self.view.free = True
+        self.trail(self.board)
         self.verdict.show_kind(None, 'Which move was played?', f'{SIDE[self.me]} won this game, so put yourself in the winner’s place. What would you play? This is position {self.round + 1} of {self.ROUNDS}.')
         cur = self.round
         self.engine.ask(self.board, lambda i: cur == self.round and (setattr(self, 'pre', i), self.bar.set(i.cp, self.view.flip)), self.app.store.get('think'), 2, self)
@@ -1155,7 +1163,7 @@ class GuessScreen(BoardScreen):
         self.view.show_board(after, move)
         hit = move == real
         self.hint.hide()
-        self.hits += hit and not (self.hinted and self.hinted[1] == 3)      # a move that was shown does not count
+        self.hits += hit and not (self.hinted and self.hinted[1] == 2)      # a move that was shown does not count
         if hit:
             sound.right(Mood.streak + 1)
         head = 'Exactly what was played' if hit else f'The game went {names.san(before.san(real))}'
@@ -1164,14 +1172,14 @@ class GuessScreen(BoardScreen):
         self.verdict.show_lesson(None, head, why, asks)
         self.next.show()
         if not hit:
-            self.view.set_arrows([(real.from_square, real.to_square, BLUE)])
+            self.view.set_arrows([(real.from_square, real.to_square, MARK)])
 
         def rate(post):
             if not self.pre:
                 return
             k, loss = rating.classify(before, move, self.pre.cp, post.cp, self.pre.best, self.pre.second)
             self.losses.append(loss)
-            self.view.set_badge(move.to_square, k)
+            self.stamp(move.to_square, k)
             Mood.rate(k)
             self.verdict.show_lesson(k, head, why + ([] if hit else coach.yours(before, move, k, post)), asks)
         self.engine.ask(after, rate, self.app.store.get('think'), 1, self)
@@ -1193,6 +1201,7 @@ class GuessScreen(BoardScreen):
         self.app.store.add_xp(xp)
         self.view.set_arrows([])
         self.view.show_board(self.board, self.board.peek())
+        self.trail(self.board)
         self.verdict.show_kind(None, 'Finished', f'You found {self.hits} of {self.ROUNDS} master moves.' + (f'\nAccuracy {acc} %' if acc else '') + f'\n+{xp} points')
         sound.play('finish')
         self.verdict.avatar.act('win')
@@ -1279,6 +1288,7 @@ class PrincipleScreen(BoardScreen):
             return
         self.cur = n
         b = self.path[n]
+        self.no_hint()
         self.view.set_arrows([])
         self.view.show_board(b, self.moves[n - 1] if n else None)
         if n and self.path[n - 1].turn == self.me:
@@ -1338,7 +1348,7 @@ class PrincipleScreen(BoardScreen):
     def back_again(self):
         b, m = self.path[self.at], self.moves[self.at]
         self.view.show_board(b, self.moves[self.at - 1] if self.at else None)
-        self.view.set_arrows([(m.from_square, m.to_square, GREEN)] if self.misses > 1 else [])
+        self.view.set_arrows([(m.from_square, m.to_square, MARK)] if self.misses > 1 else [])
         self.view.free = True
 
     def advance(self):

@@ -1,7 +1,7 @@
 /* The model is a printed score sheet: paper grey, thin rules, one ink colour. */
 @font-face { font-family: Schibsted; src: url(../fonts/schibsted-grotesk-latin-wght-normal.woff2) format('woff2'); font-weight: 400 900; font-display: swap; }
 
-:root { --good: #47793a; --bg: #eff1f0; --surface: #fafbfa; --ink: #1c2120; --muted: #5a6360; --line: #d3d8d5; --edge: #868f8b; --hover: #e5e9e7; --on: #fff; --accent: #26507f; --soft: #dde6ef; --band: #26507f; --sq-l: #e6e4da; --sq-d: #8a9ea9; --mark: #c9b458; --speed: 190ms; --well: var(--bg); --frame: 2.6rem; color-scheme: light; }
+:root { --good: #47793a; --bg: #eff1f0; --surface: #fafbfa; --ink: #1c2120; --muted: #5a6360; --line: #d3d8d5; --edge: #868f8b; --hover: #e5e9e7; --on: #fff; --accent: #26507f; --soft: #dde6ef; --band: #26507f; --sq-l: #e6e4da; --sq-d: #8a9ea9; --mark: #f28c1b; --speed: 190ms; --well: var(--bg); --frame: 2.6rem; color-scheme: light; }
 [data-look=dark], [data-look=black], [data-look=glassdark], [data-look=linux], [data-look=club] { --good: #8fbf7c; }
 [data-look=dark], [data-look=black] { --bg: #16191a; --surface: #1e2223; --ink: #e3e6e4; --muted: #9ba5a1; --line: #31373a; --edge: #6b7579; --hover: #282d2f; --on: #10161c; --accent: #8db4dc; --soft: #26333f; --band: #26333f; color-scheme: dark; }
 [data-look=black] { --bg: #000; --surface: #0d0f10; --line: #25292b; --hover: #1a1d1f; }
@@ -278,8 +278,9 @@ details > .row { padding: .3rem .5rem .8rem; }
 .board:focus-visible { outline-offset: 3px; }
 .layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .cell { position: absolute; left: 0; top: 0; width: 12.5%; height: 12.5%; }
-.hl { background: var(--tint, var(--mark)); opacity: .55; }
-.sel { background: var(--accent); opacity: .5; }
+.hl { background: var(--mark); opacity: .72; }
+.sel { background: var(--mark); opacity: .88; }
+.tip { background: #2487f5; box-shadow: inset 0 0 0 .7cqw #0f4f9c; animation: arrow .2s ease-out; }
 .chk { background: radial-gradient(#d3382bd9 20%, transparent 72%); }
 .man { transition: transform var(--speed) cubic-bezier(.3, .1, .2, 1); will-change: transform; }
 .man img, .promo img { width: 100%; height: 100%; display: block; }
@@ -430,7 +431,7 @@ details > .row { padding: .3rem .5rem .8rem; }
 .moves:empty { display: none; }
 .mr { display: grid; grid-template-columns: 2.6rem 1fr 1fr; align-items: center; padding: .1rem .9rem; } .mr:nth-child(even) { background: var(--well); }
 .moves .no { color: var(--muted); font-size: .875rem; }
-.moves .mv { min-height: 1.9rem; border: 0; background: none; padding: 0 .5rem; border-radius: 5px; font-weight: 650; display: flex; align-items: center; gap: .4rem; justify-self: start; }
+.moves .mv { min-height: 1.9rem; border: 0; background: none; padding: 0 .5rem; border-radius: 5px; font-weight: 650; display: flex; align-items: center; gap: .4rem; }
 .moves button:hover { background: var(--hover); }
 .moves .on, .moves button.on:hover { background: var(--soft); box-shadow: inset 0 -2px var(--accent); }
 .moves .glyph { width: 1.15rem; height: 1.15rem; font-size: .6rem; font-style: normal; }

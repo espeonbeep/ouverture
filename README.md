@@ -81,10 +81,10 @@ With PyQt6 (including QtSvg) on the system this is enough:
   Ouverture offers what suits your level first and greys out the rest.
 - **Coach**: explains the idea of a move, the principle behind it, what goes wrong with a mistake, what was better, and the plan.
   Its 28 principles can be opened from any comment, each with an example you play yourself, move by move, with the reason for each move.
-- **The board first**: it takes the full height of the window, with one panel beside it for the coach, the moves and the buttons. In a game you see what each side has captured and who is ahead, and a rated move colours its squares.
+- **The board first**: it takes the full height of the window, with one panel beside it for the coach, the moves and the buttons. In a game you see what each side has captured and who is ahead. Click any move in the list to go back to it.
 - **Move ratings**: Brilliant, Great, Best, Excellent, Good, Book, Forced, Inaccuracy, Miss, Mistake, Blunder.
 - **Puzzles**: 60,000 puzzles by theme (tactics, checkmates, endgames) that get harder as you improve.
-- **Middlegame**: 16 typical structures against the engine, guess the master's move, with hints in three steps.
+- **Middlegame**: 16 typical structures against the engine, guess the master's move, with hints that mark the piece, then show the move.
 - **Endgame**: 27 theoretical positions to win or hold.
 - **Explorer**: how often masters and Lichess players choose a move, whether it was played in historical games, how it scores, and its evaluation. Any position can become a course.
 - **Games**: replay 18,553 master games of today from the Lichess broadcasts and 662 historical games from 1475 to 2020, among them the decided games of the world championship matches, fetch your own from Lichess or chess.com and see where you leave theory.

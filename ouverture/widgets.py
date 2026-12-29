@@ -578,7 +578,8 @@ class MoveList(QTextBrowser):
     def __init__(self):
         super().__init__()
         self.setOpenLinks(False)
-        self.anchorClicked.connect(lambda u: self.jump.emit(int(u.fragment())))
+        self.count = self.odd = 0
+        self.viewport().setCursor(Qt.CursorShape.PointingHandCursor)
         self.setAccessibleName('Moves')
         self.document().documentLayout().documentSizeChanged.connect(lambda _: self.hug())
 
@@ -590,6 +591,7 @@ class MoveList(QTextBrowser):
     def show_moves(self, sans, marks=None, cur=0, start=0):
         """cur = number of moves played, start = ply of the first move."""
         marks = marks or {}
+        self.count, self.odd = len(sans), start % 2
         rows, no = [], f"width='34' style='color:{T['muted']}'"
         for i, s in enumerate(sans):
             ply, k, g, on = start + i, marks.get(i), '', i + 1 == cur
@@ -605,6 +607,19 @@ class MoveList(QTextBrowser):
         self.hug()
         self.cur = cur
         self.follow()
+
+    def mouseReleaseEvent(self, e):
+        """The whole cell counts, not only its letters."""
+        c = self.cursorForPosition(e.position().toPoint())
+        t = c.currentTable()
+        if t and e.button() == Qt.MouseButton.LeftButton:
+            cell = t.cellAt(c)
+            i = 2 * cell.row() + cell.column() - self.odd
+            if cell.column() and 0 < i <= self.count:
+                self.jump.emit(i)
+
+    def mouseMoveEvent(self, _):
+        pass                    # keeps the hand, selects nothing
 
     def follow(self):
         """Keep the move that is on the board in sight."""
@@ -1112,13 +1127,15 @@ class BoardScreen(QWidget):
         for keys, d in (('Ctrl++', 10), ('Ctrl+=', 10), ('Ctrl+-', -10)):
             QShortcut(QKeySequence(keys), self, activated=lambda d=d: self.desk.grow(d))
         self.view.moved.connect(self.on_move)
-        self.result = None
+        self.result = self.past = None
+        self.ret = button('Back to your move', lambda: self.look(None), 'primary')
+        self.ret.hide()
         for keys, fn in (('F', self.turn_board), ('Escape', self.escape)):
             QShortcut(QKeySequence(keys), self, activated=fn)
 
     def buttons(self, main, *rows):
         """The buttons at the foot of the panel: the next step, and under it rows of tools."""
-        for r in ([[main]] if main else []) + list(rows):
+        for r in ([[main, self.ret]] if main else []) + list(rows):
             for b in r:
                 b.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
                 b.installEventFilter(self)
@@ -1128,6 +1145,55 @@ class BoardScreen(QWidget):
         if e.type() in (QEvent.Type.ShowToParent, QEvent.Type.HideToParent):        # no foot without buttons
             self.deck.setHidden(all(b.isHidden() for b in self.deck.findChildren(QPushButton)))
         return False
+
+    # --- the moves so far
+    def trail(self, board):
+        """List the moves of a board. A click on one shows the position after it, the last one leads back."""
+        self.past, self.now, b = None, board.copy(), board.root()
+        self.ret.hide()
+        self.sans, self.first = [], b.ply()
+        for m in self.now.move_stack:
+            self.sans.append(b.san(m))
+            b.push(m)
+        self.cur = len(self.sans)
+        self.list.show_moves(self.sans, cur=self.cur, start=self.first)
+
+    def look(self, i):
+        """Show the position after i moves; None: back to where the learner is."""
+        v, n = self.view, len(self.sans)
+        i = n if i is None else i
+        if not 0 <= i <= n or i == self.cur or not (self.past or v.free or not self.next.isHidden()):       # not while the pieces are moving
+            return
+        self.cur = i
+        if i == n:
+            (b, last, badge, arrows, free, more), self.past = self.past, None
+            v.show_board(b, last)
+            v.set_badge(*badge or (0, None)); v.set_arrows(arrows)
+            v.free = free
+            self.ret.hide(); self.next.setVisible(more)
+        else:
+            self.past = self.past or (v.board, v.last, v.badge, v.arrows, v.free, not self.next.isHidden())
+            b = self.now.root()
+            for m in self.now.move_stack[:i]:
+                b.push(m)
+            v.free = False
+            v.set_arrows([])
+            v.show_board(b, b.peek() if i else None)
+            self.next.hide(); self.ret.show()
+        self.list.show_moves(self.sans, cur=i, start=self.first)
+
+    def stamp(self, sq, kind):
+        """A rating that arrives while the learner looks at an earlier position waits for their return."""
+        if self.past:
+            self.past = (*self.past[:2], (sq, kind), *self.past[3:])
+        else:
+            self.view.set_badge(sq, kind)
+
+    def walk(self):
+        """The list of moves and the arrow keys lead through the moves so far."""
+        self.list.jump.connect(self.look)
+        for k, d in (('Left', -1), ('Right', 1)):
+            QShortcut(QKeySequence(k), self, activated=lambda d=d: self.look(self.cur + d))
 
     @property
     def engine(self):
@@ -1173,16 +1239,16 @@ class BoardScreen(QWidget):
         Mood.enter(self.place)
 
     def give_hint(self, at, board, move):
-        """Help in three steps: in words, the piece, the move. at: tells one position from the next"""
+        """Help in two steps: words and the piece, then the move. at: tells one position from the next"""
         from . import coach
         step = self.hinted[1] + 1 if self.hinted and self.hinted[0] == at else 1
         self.hinted = at, step
         sound.play('hint')
         if step == 1:
             self.verdict.show_kind(None, 'Hint', coach.hint(board, move))
-        self.view.set_arrows([] if step == 1 else [(move.from_square, move.from_square if step == 2 else move.to_square, '#3b73b5')])
-        self.hint.setText('Show the piece' if step == 1 else 'Show the move')
-        self.hint.setEnabled(step < 3)
+        self.view.set_arrows([(move.from_square, move.from_square if step == 1 else move.to_square, style.HINT)])
+        self.hint.setText('Show the move')
+        self.hint.setEnabled(step < 2)
 
     def no_hint(self):
         self.hinted = None

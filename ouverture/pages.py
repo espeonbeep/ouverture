@@ -1113,7 +1113,7 @@ class Settings(Page):
             for x in range(4):
                 for y in range(2):
                     p.fillRect(QRectF(x * w, y * w, w, w), QColor(b[1 + (x + y) % 2]))
-            p.setOpacity(.6); p.fillRect(QRectF(w, 0, w, w), QColor(b[3]))
+            p.setOpacity(.6); p.fillRect(QRectF(w, 0, w, w), QColor(style.MARK))
 
         def pick(k, opts, *a):
             x = Picker(opts, s.get(k), *a)

@@ -8,6 +8,8 @@ const L = ' PNBRQK', NAMES = ['', 'pawn', 'knight', 'bishop', 'rook', 'queen', '
 export const code = p => (p < 8 ? 'w' : 'b') + L[p & 7];
 /** Milliseconds a brilliant move shines */
 export const SHINE = 1150;
+/** What is highlighted on a board: moves and arrows (the same colour as --mark), and what the coach gives away as a hint. */
+export const MARK = '#f28c1b', HINT = '#2487f5';
 export const conf = { url: c => c, speed: 190, motion: true, light: false, dots: true, coords: true };
 
 /** Small picture of a position. */
@@ -80,18 +82,18 @@ export class Board {
     if (!this.pos) return;
     const m = this.last ? [this.cell('hl', this.last.from), this.cell('hl', this.last.to)] : [];
     if (this.pos.check()) m.push(this.cell('chk', this.pos.king(this.pos.white)));
+    for (const [a, b] of this.arr || []) if (a === b) m.push(this.cell('tip', a));
     if (this.sel != null) m.push(this.cell('sel', this.sel));
     this.marks.replaceChildren(...m);
     this.dots.replaceChildren(...(this.sel != null && conf.dots ? [...new Set(this.targets(this.sel).map(x => x.to))].map(t => this.cell(this.pos.b[t] ? 'dot cap' : 'dot', t)) : []));
   }
   arrows(list) {
-    this.arr = list; this.svg.replaceChildren();
+    this.arr = list; this.svg.replaceChildren(); this.paintMarks();       // the same square twice marks the piece on it
     for (const [a, b, color] of list) {
-      const [x1, y1] = this.xy(a).map(v => v + .5), [x2, y2] = this.xy(b).map(v => v + .5), n = Math.hypot(x2 - x1, y2 - y1), el = document.createElementNS('http://www.w3.org/2000/svg', n ? 'path' : 'circle');
-      if (n) {
-        const ux = (x2 - x1) / n, uy = (y2 - y1) / n, P = (d, w) => `${x1 + ux * d - uy * w} ${y1 + uy * d + ux * w}`, e = n - .12;
-        el.setAttribute('d', `M${P(.3, .09)}L${P(e - .36, .09)}L${P(e - .36, .24)}L${P(e, 0)}L${P(e - .36, -.24)}L${P(e - .36, -.09)}L${P(.3, -.09)}Z`); el.setAttribute('fill', color);
-      } else { for (const [k, v] of Object.entries({ cx: x1, cy: y1, r: .44, fill: 'none', stroke: color, 'stroke-width': .09 })) el.setAttribute(k, v); }
+      if (a === b) continue;
+      const [x1, y1] = this.xy(a).map(v => v + .5), [x2, y2] = this.xy(b).map(v => v + .5), n = Math.hypot(x2 - x1, y2 - y1), el = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      const ux = (x2 - x1) / n, uy = (y2 - y1) / n, P = (d, w) => `${x1 + ux * d - uy * w} ${y1 + uy * d + ux * w}`, e = n - .12;
+      el.setAttribute('d', `M${P(.3, .09)}L${P(e - .36, .09)}L${P(e - .36, .24)}L${P(e, 0)}L${P(e - .36, -.24)}L${P(e - .36, -.09)}L${P(.3, -.09)}Z`); el.setAttribute('fill', color);
       el.setAttribute('opacity', .8); this.svg.append(el);
     }
   }
@@ -107,9 +109,8 @@ export class Board {
     this.dark = setTimeout(() => this.dim(), SHINE + conf.speed);
   }
   badge(s, kind) {
-    const was = this.shown; this.shown = kind ? s + kind : '';
+    this.mark = [s, kind]; const was = this.shown; this.shown = kind ? s + kind : '';
     if (kind === 'brilliant' && was !== this.shown) this.shine(s);
-    if (kind && s === this.last?.to) this.marks.style.setProperty('--tint', KINDS[kind][2]); else this.marks.style.removeProperty('--tint');      // the move takes the colour of its rating
     this.top.replaceChildren(...(kind ? [this.cell(['inaccuracy', 'miss', 'mistake', 'blunder'].includes(kind) ? 'bdg bad' : kind === 'brilliant' && this.lit === s ? 'bdg star' : 'bdg', s, h('b', { style: `background:${KINDS[kind][2]}` }, KINDS[kind][1]))] : []));
   }
 

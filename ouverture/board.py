@@ -58,7 +58,7 @@ def mini(position, size, flip=False, ratio=1.0, last=None):
             r = QRectF((7 - x if flip else x) * s, (7 - y if flip else y) * s, s, s)
             p.fillRect(r, QColor(T['sq_d' if (x + y) % 2 else 'sq_l']))
             if last and sq in (last.from_square, last.to_square):
-                c = QColor(T['mark']); c.setAlphaF(.55)
+                c = QColor(T['mark']); c.setAlphaF(.72)
                 p.fillRect(r, c)
             piece = position.piece_at(sq)
             if piece:
@@ -157,7 +157,7 @@ class Board(QWidget):
         self.side = None            # only this color (None = both)
         self.speed, self.coords, self.dots, self.loud = 190, True, True, True
         self.last = None
-        self.arrows = []            # (from, to, color)
+        self.arrows = []            # (from, to, color); the same square twice marks the piece on it
         self.badge = None           # (square, kind)
         self.seen = lambda board: None      # told about every position
         self.sel = self.drag = self.press = None
@@ -335,11 +335,14 @@ class Board(QWidget):
                 p.setPen(Qt.PenStyle.NoPen); p.setBrush(c); p.setRenderHint(QPainter.RenderHint.Antialiasing, False)
                 p.drawRects([QRectF(x0 + (2 * i + 1 - j % 2) * s, y0 + j * s, s, s) for j in range(8) for i in range(4)])
                 p.setRenderHint(QPainter.RenderHint.Antialiasing)
-        if self.badge and self.last and self.badge[0] == self.last.to_square:
-            mark = QColor(KINDS[self.badge[1]][2])      # the move takes the colour of its rating
         for sq in {self.sel, *((self.last.from_square, self.last.to_square) if self.last else ())} - {None}:
-            m = QColor(mark); m.setAlpha(130 if sq != self.sel else 180)
+            m = QColor(mark); m.setAlpha(185 if sq != self.sel else 225)
             p.fillRect(self.rect_of(sq), m)
+        for a, b, c in self.arrows:
+            if a == b:                              # a marked piece: the whole square, with a frame
+                r, e = self.rect_of(a), s * .06
+                p.setOpacity(self.arrow_t); p.fillRect(r, QColor(c))
+                p.setPen(QPen(QColor(c).darker(145), e)); p.setBrush(Qt.BrushStyle.NoBrush); p.drawRect(r.adjusted(e / 2, e / 2, -e / 2, -e / 2)); p.setOpacity(1)
         if self.board.is_check():
             c = QColor(T['bad']); c.setAlpha(140)
             p.fillRect(self.rect_of(self.board.king(self.board.turn)), c)
@@ -379,7 +382,8 @@ class Board(QWidget):
                         p.setBrush(dot); p.drawEllipse(r.center(), s * .14 * k, s * .14 * k)
         p.setOpacity(self.arrow_t)
         for a in self.arrows:
-            self._arrow(p, *a, s)
+            if a[0] != a[1]:
+                self._arrow(p, *a, s)
         p.setOpacity(1)
         if self.t < 1:
             for sq, src in self.slides.items():
@@ -418,10 +422,6 @@ class Board(QWidget):
         c = QColor(color); c.setAlpha(200)
         d = B - A
         n = math.hypot(d.x(), d.y())
-        if n < 1:
-            p.setPen(QPen(c, s * .06)); p.setBrush(Qt.BrushStyle.NoBrush)
-            p.drawEllipse(A, s * .43, s * .43)
-            return
         u, v = d / n, QPointF(-d.y() / n, d.x() / n)
         w, h, st = s * .085, s * .32, A + u * s * .3
         nk = B - u * h

@@ -80,7 +80,7 @@ class App {
     root.classList.toggle('dk', dark); root.classList.toggle('solid', !/glass|linux|terminal/.test(t));
     const light = g('power') === 'low' || g('power') === 'auto' && weak();
     root.classList.toggle('still', !g('motion')); root.classList.toggle('light', light); this.engine.light = light;
-    for (const [k, v] of [['accent', a[dark ? 3 : 1]], ['soft', a[dark ? 4 : 2]], ['band', dark ? a[4] : a[1]], ['sq-l', b[1]], ['sq-d', b[2]], ['mark', b[3]], ['speed', g('speed') + 'ms']]) root.style.setProperty('--' + k, v);
+    for (const [k, v] of [['accent', a[dark ? 3 : 1]], ['soft', a[dark ? 4 : 2]], ['band', dark ? a[4] : a[1]], ['sq-l', b[1]], ['sq-d', b[2]], ['speed', g('speed') + 'ms']]) root.style.setProperty('--' + k, v);
     root.style.fontSize = 100 * g('scale') + '%';
     names.setNotation(g('notation')); sound.setup(g('sound'), g('volume'), g('coachsound'));
     Object.assign(conf, { light, url: this.pieceUrl.bind(this), speed: g('speed'), motion: g('motion') && !matchMedia('(prefers-reduced-motion: reduce)').matches, dots: g('dots'), coords: g('coords') });

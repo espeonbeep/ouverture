@@ -52,24 +52,25 @@ ACCENTS = {
     'phosphor': ('Phosphor', '#1f6b2d', '#d9ecd9', '#5df075', '#153a1d'),
 }
 #          key: name, light squares, dark squares, last-move colour
+MARK, HINT = '#f28c1b', '#2487f5'     # what is highlighted on a board: moves and arrows; what the coach gives away as a hint
 BOARDS = {
-    'slate': ('Slate', '#e6e4da', '#8a9ea9', '#c9b458'),
-    'walnut': ('Walnut', '#ecd9b9', '#ae8463', '#cdc04e'),
-    'green': ('Green', '#ebecd3', '#7a9a5b', '#e8d94a'),
-    'blue': ('Blue', '#dfe6ec', '#7592b3', '#9fc05a'),
-    'olive': ('Olive', '#e3dfc4', '#96905f', '#7fa6b8'),
-    'rose': ('Rose', '#f1e2df', '#b98a8b', '#d0b04a'),
-    'mono': ('Paper', '#f4f4f2', '#b9bcba', '#e0cb62'),
-    'night': ('Night', '#8b98a1', '#4a5963', '#b59f45'),
-    'frost': ('Frost', '#eaf2fa', '#8db0d3', '#ffd45e'),
-    'dusk': ('Dusk', '#b7b1d2', '#6a628c', '#86d49b'),
-    'club': ('Club', '#ebecd0', '#739552', '#f2ea55'),
-    'parchment': ('Parchment', '#f0e0bf', '#b98d5f', '#d8b13c'),
-    'petal': ('Petal', '#fdeff3', '#d993ab', '#b9d17a'),
-    'sea': ('Sea', '#d3e4ea', '#4e87a0', '#f0c75a'),
-    'moss': ('Moss', '#e2e6cf', '#5f8160', '#e0c14f'),
-    'dune': ('Dune', '#f6dfcd', '#b9737c', '#f2c45c'),
-    'crt': ('Phosphor', '#9cc7a2', '#3f7a4c', '#e3e86b'),
+    'slate': ('Slate', '#e6e4da', '#8a9ea9'),
+    'walnut': ('Walnut', '#ecd9b9', '#ae8463'),
+    'green': ('Green', '#ebecd3', '#7a9a5b'),
+    'blue': ('Blue', '#dfe6ec', '#7592b3'),
+    'olive': ('Olive', '#e3dfc4', '#96905f'),
+    'rose': ('Rose', '#f1e2df', '#b98a8b'),
+    'mono': ('Paper', '#f4f4f2', '#b9bcba'),
+    'night': ('Night', '#8b98a1', '#4a5963'),
+    'frost': ('Frost', '#eaf2fa', '#8db0d3'),
+    'dusk': ('Dusk', '#b7b1d2', '#6a628c'),
+    'club': ('Club', '#ebecd0', '#739552'),
+    'parchment': ('Parchment', '#f0e0bf', '#b98d5f'),
+    'petal': ('Petal', '#fdeff3', '#d993ab'),
+    'sea': ('Sea', '#d3e4ea', '#4e87a0'),
+    'moss': ('Moss', '#e2e6cf', '#5f8160'),
+    'dune': ('Dune', '#f6dfcd', '#b9737c'),
+    'crt': ('Phosphor', '#9cc7a2', '#3f7a4c'),
 }
 T = {}
 SCALE = 1.0
@@ -96,7 +97,7 @@ def colours(theme, accent=None, board=None):
     d = dark(theme)
     a, b = ACCENTS.get(accent or own[0], ACCENTS['ink']), BOARDS.get(board or own[1], BOARDS['slate'])
     c = dict(LOOKS.get(theme) or (DARK if d else LIGHT))
-    c.update(accent=a[3 if d else 1], soft=a[4 if d else 2], sq_l=b[1], sq_d=b[2], mark=b[3])
+    c.update(accent=a[3 if d else 1], soft=a[4 if d else 2], sq_l=b[1], sq_d=b[2], mark=MARK)
     glassy = len(c['surface']) == 9         # translucent
     for k, v in (('well', c['surface'] if glassy else c['bg']), ('pane', 'transparent' if theme.startswith('glass') else c['surface']), ('base', c['bg']), ('sep', c['bg']), ('pop', c['surface']), ('r', '4')):
         c.setdefault(k, v)

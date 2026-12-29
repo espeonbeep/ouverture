@@ -3,14 +3,14 @@ import { Pos, play, playSan, fromUci, uci, same, QUEEN } from './rules.js';
 import { KINDS, classify, expected, accuracy, fmt, isSacrifice } from './rating.js';
 import { terminal } from './engine.js';
 import { games, USER } from './book.js';
-import { Board, conf, code } from './board.js';
+import { Board, HINT, MARK, conf, code } from './board.js';
 import { h, button, link, out, tool, arrows, Coach, Moves, mood, praise, result } from './ui.js';
 import * as names from './names.js';
 import { dots, strength } from './pages.js';
 import * as coach from './coach.js';
 import * as sound from './sound.js';
 
-const BLUE = '#3b73b5', GREEN = '#5f9440', NOENGINE = 'The engine could not start in this browser. Moves are not rated.';
+const NOENGINE = 'The engine could not start in this browser. Moves are not rated.';
 const VALUES = [1, 3, 3, 5, 9];      // pawn to queen
 const short = n => !n ? '–' : n < 10000 ? String(n) : `${Math.floor(n / 1000)}k`;
 const loss = (white, a, b) => { const s = white ? 1 : -1; return Math.max(0, expected(s * a.cp) - expected(s * b.cp)); };
@@ -21,13 +21,13 @@ export class Screen {
     this.app = app; this.back = back; this.store = app.store; this.engine = app.engine; this.book = app.book; this.token = {};
     this.view = new Board(m => this.onMove(m)); this.coach = new Coach(app); this.detail = app.store.get('coach');
     this.side = h('div', { class: 'flow' }); this.deck = h('div', { class: 'deck' }); this.meter = h('div', { class: 'meter', hidden: true }, h('i'), h('span'));
-    this.bar = h('div', { class: 'bar thin', hidden: true }, h('i'));
+    this.bar = h('div', { class: 'bar thin', hidden: true }, h('i')); this.ret = button('Back to your move', () => this.look(), 'primary'); this.ret.hidden = true;
     const out = tool('', 'back', () => this.leave()); out.title = 'Back'; out.setAttribute('aria-label', 'Back');
     this.stand = h('div', { class: 'stand' }, h('div', { class: 'boardbox' }, this.meter, this.view.el, this.grip()));
     this.el = h('section', { class: 'play table' }, this.stand, h('div', { class: 'side' }, h('header', null, out, h('h1', null, title), h('span', { class: 'steps' }, button('−', () => this.grow(-10), '', { 'aria-label': 'Smaller board', title: 'Smaller board' }), button('+', () => this.grow(10), '', { 'aria-label': 'Larger board', title: 'Larger board' }))), this.bar, this.side, this.deck));
   }
   /** The buttons at the foot of the panel: the next step, and under it a row for each list of tools. */
-  buttons(main, ...rows) { this.deck.append(...(main ? [h('div', { class: 'main' }, main)] : []), ...rows.map(r => Array.isArray(r) ? h('div', { class: 'tools' }, r) : r)); }
+  buttons(main, ...rows) { this.deck.append(...(main ? [h('div', { class: 'main' }, main, this.ret)] : []), ...rows.map(r => Array.isArray(r) ? h('div', { class: 'tools' }, r) : r)); }
   /** A strip for each player, over and under the board: name, what has been captured, and the lead in material. people: [name, small text] for White and Black */
   players(people) {
     this.el.classList.add('duel'); this.strips?.forEach(s => s.remove());
@@ -81,14 +81,36 @@ export class Screen {
   unclose() { clearTimeout(this.closing); this.closed?.close(); this.closed = null; }
   ask(pos, sec, multi, fn) { return this.engine.ask(pos, sec, multi, this).then(r => r && fn(r)); }
   get think() { return this.store.get('think'); }
-  /** Help in three steps: in words, the piece, the move. at: tells one position from the next */
+  /** Help in two steps: words and the piece, then the move. at: tells one position from the next */
   giveHint(at, pos, m) {
     const step = this.hinted?.[0] === at ? this.hinted[1] + 1 : 1; this.hinted = [at, step];
     sound.play('hint');
     if (step === 1) this.coach.say(null, 'Hint', coach.hint(pos, m));
-    else this.view.arrows([[m.from, step === 2 ? m.from : m.to, BLUE]]);
-    this.hint.textContent = step === 1 ? 'Show the piece' : 'Show the move'; this.hint.disabled = step > 2;
+    this.view.arrows([[m.from, step === 1 ? m.from : m.to, HINT]]);
+    this.hint.textContent = 'Show the move'; this.hint.disabled = step > 1;
   }
+  /** List the moves of a position. A click on one shows the board after it, the last one leads back. */
+  trail(pos) {
+    this.past = null; this.ret.hidden = true; this.now = pos.path(); this.sans = pos.sans(); this.cur = this.sans.length;
+    this.list.show(this.sans, {}, this.cur, this.now[0].ply);
+  }
+  look(i = this.sans?.length) {
+    const v = this.view, n = this.sans?.length;
+    if (!(i >= 0 && i <= n) || i === this.cur || !(this.past || v.free || !this.next.hidden)) return;      // not while the pieces are moving
+    this.cur = i;
+    if (i === n) {
+      const p = this.past; this.past = null;
+      v.show(p.pos, p.last); v.badge(...p.mark); v.arrows(p.arr); v.free = p.free; this.ret.hidden = true; this.next.hidden = !p.more;
+    } else {
+      this.past ||= { pos: v.pos, last: v.last, mark: v.mark, arr: v.arr || [], free: v.free, more: !this.next.hidden };
+      v.free = false; v.arrows([]); v.show(this.now[i], i ? this.now[i].last : null); this.next.hidden = true; this.ret.hidden = false;
+    }
+    this.list.show(this.sans, {}, i, this.now[0].ply);
+  }
+  /** A rating that arrives while the learner looks at an earlier position waits for their return. */
+  stamp(s, kind) { if (this.past) this.past.mark = [s, kind]; else this.view.badge(s, kind); }
+  /** The arrow keys lead through the moves so far. */
+  walk(k) { const d = { ArrowLeft: -1, ArrowRight: 1 }[k]; if (d) this.look(this.cur + d); return !!d; }
   noHint() { this.hinted = null; this.hint.textContent = 'Hint'; this.hint.disabled = false; }
 }
 
@@ -99,7 +121,7 @@ export class Lesson extends Screen {
   constructor(app, title, steps, back, course = null, line = null) {
     super(app, title, back);
     Object.assign(this, { steps, course, line, i: 0, right: 0, wrong: 0, pos: null });
-    this.name = h('p', { class: 'muted' }); this.list = new Moves();
+    this.name = h('p', { class: 'muted' }); this.list = new Moves(i => this.look(i));
     this.next = button('Continue', () => this.go(), 'primary'); this.hint = tool('Show the move', 'eye', () => this.giveUp()); this.adopt = h('p');
     this.top = h('div', { class: 'chapter' }); this.side.append(this.coach.el, this.adopt, this.top, this.name, this.list.el); this.buttons(this.next, [this.hint]);
     if (line) this.map(); this.enter();
@@ -161,7 +183,7 @@ export class Lesson extends Screen {
     this.pos = this.pos.push(this.pending.shift()); this.view.show(this.pos); this.refresh();
     this.after(this.pending.length < 3 ? this.store.get('speed') + 230 : 160, () => this.advance());
   }
-  refresh() { this.list.show(this.pos.sans()); const n = this.book.nameFor(this.pos); this.name.textContent = n ? `${n.eco}  ${names.pretty(n.name)}` : 'Starting position'; }
+  refresh() { this.trail(this.pos); const n = this.book.nameFor(this.pos); this.name.textContent = n ? `${n.eco}  ${names.pretty(n.name)}` : 'Starting position'; }
   prompt() {
     this.phase = 'ask'; this.refresh(); this.view.side = this.white; this.view.free = true;
     const m = fromUci(this.step.uci), ms = this.book.moves(this.pos.key);
@@ -172,7 +194,7 @@ export class Lesson extends Screen {
       if (com) rows.splice(1, 0, ['', com, null]);
       if (this.fork && this.step.before.length === this.fork[0] + 1) { const [n, old] = this.fork; rows.unshift(['', `This is new: ${coach.side(n % 2 === 0)} plays ${names.sanLine(this.line.san.slice(n, n + 1), n)} instead of ${names.san(old)}.`, null]); }
       rows.push(...coach.lines(coach.pick(['Now you! Just follow the arrow.', 'Go on, play it.', 'Your turn, try it on the board.'], this.pos, m)));
-      this.coach.lesson(null, `New move: ${names.san(this.pos.san(m))}`, rows, asks); this.view.arrows([[m.from, m.to, BLUE]]);
+      this.coach.lesson(null, `New move: ${names.san(this.pos.san(m))}`, rows, asks); this.view.arrows([[m.from, m.to, MARK]]);
     } else { this.coach.say(null, 'Your move', this.step.retry ? 'We had this position before. Do you have it now?' : coach.pick(['What did I show you here?', 'What comes next?', 'You know this one. What do you play?', 'Do you remember?'], this.pos, m)); this.hint.hidden = false; }
   }
   onMove(m) {
@@ -215,17 +237,17 @@ export class Lesson extends Screen {
     if (!m) return;
     const after = before.push(m);
     this.view.show(after);
-    let pre = cp == null ? await this.engine.ask(before, .3, 1, this) : { cp, pv: b ? [b] : [] };
+    let pre = cp == null ? await this.engine.ask(before, .3, 1, this) : { cp, pv: best ? [best] : [] };
     const post = await this.engine.ask(after, .3, 1, this);
     if (!pre || !post || this.phase !== 'wrong' || this.step !== st) return;
     const [kind] = classify(before, m, pre.cp, post.cp, pre.pv[0]);
-    this.view.badge(m.to, kind);
+    this.stamp(m.to, kind);
     this.coach.lesson(kind, head, [...coach.yours(before, m, kind, post), ...why], asks);
   }
   setNext(text, fn) { this.next.textContent = text; this.next.hidden = false; this.onGo = fn; this.next.focus({ preventScroll: true }); }
   go() { const f = this.onGo; this.onGo = null; f?.(); }
-  again() { this.engine.cancel(this); this.next.hidden = true; this.phase = 'ask'; const m = fromUci(this.step.uci); this.view.show(this.pos); this.view.arrows([[m.from, m.to, GREEN]]); this.view.free = true; }
-  giveUp() { if (this.phase === 'ask') this.miss(this.pos, null); }
+  again() { this.engine.cancel(this); this.next.hidden = true; this.phase = 'ask'; const m = fromUci(this.step.uci); this.view.show(this.pos); this.view.arrows([[m.from, m.to, MARK]]); this.view.free = true; }
+  giveUp() { this.look(); if (this.phase === 'ask') this.miss(this.pos, null); }
   resume() { if (this.phase === 'feed' || this.phase === 'right') this.after(300, () => this.advance()); }
   finish() {
     this.phase = 'end';
@@ -248,7 +270,7 @@ export class Lesson extends Screen {
     const left = x.lines.filter(l => !done[l.id]).length;
     this.close(500, { mood: 'win', head: 'Variation complete!', text: x.title, accuracy: acc, points: xp, note: `Next comes: ${next.title}.` + (left ? ` ${left} harder line${left === 1 ? '' : 's'} of this one can wait until later.` : ''), buttons: [['Next variation', go], seeAll] });
   }
-  key(k) { if (k === ' ' && !this.next.hidden) this.go(); }
+  key(k) { if (k === ' ' && !this.next.hidden) this.go(); return this.walk(k); }
 }
 
 // ---------------------------------------------------------------- tour
@@ -292,9 +314,9 @@ export class Tour extends Screen {
 export class Puzzle extends Screen {
   constructor(app, theme, title, back) {
     super(app, title, back);
-    this.theme = theme; this.info = h('p', { class: 'muted' }); this.stats = h('p', { class: 'muted' });
+    this.theme = theme; this.info = h('p', { class: 'muted' }); this.stats = h('p', { class: 'muted' }); this.list = new Moves(i => this.look(i));
     this.hint = tool('Hint', 'principles', () => this.showHint()); this.solve = tool('Solution', 'eye', () => this.solution()); this.next = button('Next puzzle', () => this.load(), 'primary');
-    this.side.append(this.coach.el, this.info, this.stats); this.buttons(this.next, [this.hint, this.solve]);
+    this.side.append(this.coach.el, this.info, this.stats, this.list.el); this.buttons(this.next, [this.hint, this.solve]);
     this.load();
   }
   async load() {
@@ -306,7 +328,7 @@ export class Puzzle extends Screen {
     if (!p) return this.coach.say(null, 'No puzzles left', 'You have solved everything on this theme.');
     this.p = p; this.pos = new Pos(p.fen); this.moves = p.moves.split(' ').map(fromUci);
     Object.assign(this, { i: 0, failed: false, hinted: false, over: false, white: !this.pos.white });
-    this.view.setFlip(!this.white); this.view.side = this.white; this.view.arrows([]); this.view.show(this.pos, null);
+    this.view.setFlip(!this.white); this.view.side = this.white; this.view.arrows([]); this.view.show(this.pos, null); this.trail(this.pos);
     this.hint.hidden = this.solve.hidden = false;
     this.info.textContent = `Puzzle: ${names.show(p.rating)}  ·  you: ${names.show(rating)}`;
     this.coach.say(null, `${coach.side(this.white)} to move`, coach.pick(['Something is hiding here. Can you find it?', 'One move is much better than all the others. Which one?', 'Look at checks and captures first. What do you see?'], this.pos, this.moves[this.i]));
@@ -314,7 +336,7 @@ export class Puzzle extends Screen {
     this.after(500, () => this.reply());
   }
   resume() { if (!this.over && this.pos.white !== this.white) this.after(300, () => this.reply()); }
-  reply() { this.pos = this.pos.push(this.moves[this.i++]); this.view.show(this.pos); this.view.free = !this.over; }
+  reply() { this.pos = this.pos.push(this.moves[this.i++]); this.view.show(this.pos); this.view.free = !this.over; this.trail(this.pos); }
   onMove(m) {
     const before = this.pos, t = before.push(m), p = this.p;
     if (!same(m, this.moves[this.i]) && !t.mate()) {
@@ -322,7 +344,7 @@ export class Puzzle extends Screen {
       this.coach.say('mistake', 'That is not it', coach.grumble(mood.level, before, m) + ' Try again, or let me show you the solution.');
       return this.after(800, () => { if (p === this.p && !this.over) { this.view.show(before); this.view.free = true; } });
     }
-    this.pos = t; this.i++; this.view.arrows([]); this.view.show(t); this.view.free = false;
+    this.pos = t; this.i++; this.view.arrows([]); this.view.show(t); this.view.free = false; this.trail(t);
     const kind = isSacrifice(before, m) ? 'brilliant' : 'best'; mood.judge(true);
     this.view.badge(m.to, kind);
     const [text, asks] = coach.comment(before, m, kind, null, null, this.detail);
@@ -343,17 +365,17 @@ export class Puzzle extends Screen {
   showHint() {
     if (!this.view.free) return;
     const m = this.moves[this.i];
-    if (this.hinted) return this.view.arrows([[m.from, m.from, BLUE]]);
+    this.view.arrows([[m.from, m.from, HINT]]);       // the move itself is behind “Solution”
     this.hinted = true; this.result(false); sound.play('hint'); this.coach.say(null, 'Hint', coach.hint(this.pos, m));
   }
   solution() {
     if (this.over || !this.view.free) return;
     this.result(false);
     const rest = this.moves.slice(this.i), sans = play(rest, this.pos).sans().slice(-rest.length), m = rest[0];
-    this.view.arrows([[m.from, m.to, GREEN]]);
+    this.view.arrows([[m.from, m.to, MARK]]);
     this.coach.lesson(null, 'Solution', coach.lines(`It goes ${names.sanLine(sans, this.pos.ply)}.`, coach.thatYours(this.pos, m)), coach.comment(this.pos, m, null, null, null, this.detail)[1]); this.end();
   }
-  key(k) { if (k === ' ' && !this.next.hidden) this.load(); }
+  key(k) { if (k === ' ' && !this.next.hidden) this.load(); return this.walk(k); }
 }
 
 // ---------------------------------------------------------------- game
@@ -461,6 +483,7 @@ export class Game extends Screen {
   }
   peek(i) {
     if (i === this.at) return;
+    this.view.arrows([]); if (!this.over) this.noHint();
     this.at = i; const p = this.pos.path()[this.origin.line().length + i], live = i === this.n;
     this.view.show(p); this.view.free = live && !this.over && this.pos.white === this.white;
     if (this.marks[i - 1]) this.view.badge(p.last.to, this.marks[i - 1]);
@@ -543,7 +566,7 @@ export class Explorer extends Screen {
     if (!k) return;
     const m = this.moves[this.cur - 1], p = this.at(this.cur - 1), pre = this.infos[this.cur - 1], post = this.infos[this.cur];
     this.view.badge(m.to, k);
-    if (coach.BAD.includes(k) && pre?.pv[0]) this.view.arrows([[pre.pv[0].from, pre.pv[0].to, GREEN]]);
+    if (coach.BAD.includes(k) && pre?.pv[0]) this.view.arrows([[pre.pv[0].from, pre.pv[0].to, MARK]]);
     this.coach.lesson(k, `${names.san(p.san(m))}: ${KINDS[k][0]}`, ...coach.comment(p, m, k, pre, post, this.detail, { mine: false }));
   }
   async rateAll() {
@@ -567,9 +590,9 @@ export class Explorer extends Screen {
 export class Guess extends Screen {
   constructor(app, back) {
     super(app, 'Guess the move', back);
-    this.info = h('p', { class: 'muted' }); this.next = button('Continue', () => this.advance(), 'primary'); this.next.hidden = true;
+    this.info = h('p', { class: 'muted' }); this.list = new Moves(i => this.look(i)); this.next = button('Continue', () => this.advance(), 'primary'); this.next.hidden = true;
     this.hint = tool('Hint', 'principles', () => this.view.free && this.giveHint(this.round, this.pos, this.moves[this.at])); this.hint.hidden = true;
-    this.side.append(this.coach.el, this.info); this.buttons(this.next, [this.hint]); this.ROUNDS = 8; this.begin();
+    this.side.append(this.coach.el, this.info, this.list.el); this.buttons(this.next, [this.hint]); this.ROUNDS = 8; this.begin();
   }
   async begin() {
     this.coach.say(null, 'Fetching a game …');
@@ -583,21 +606,21 @@ export class Guess extends Screen {
   }
   async ask_() {
     const r = this.round;
-    this.pre = null; this.progress(r / this.ROUNDS); this.next.hidden = true; this.hint.hidden = false; this.noHint(); this.view.arrows([]); this.view.show(this.pos); this.view.free = true;
+    this.pre = null; this.progress(r / this.ROUNDS); this.next.hidden = true; this.hint.hidden = false; this.noHint(); this.view.arrows([]); this.view.show(this.pos); this.view.free = true; this.trail(this.pos);
     this.coach.say(null, 'Which move was played?', `${coach.side(this.white)} won this game, so put yourself in the winner’s place. What would you play? This is position ${r + 1} of ${this.ROUNDS}.`);
     this.wait = this.engine.ask(this.pos, this.think, 2, this);
     const i = await this.wait; if (i && r === this.round) this.score(i.cp);
   }
   async onMove(m) {
     const real = this.moves[this.at], before = this.pos, after = before.push(m), hit = same(m, real), r = this.round, [text, asks] = coach.comment(before, real, null, null, null, this.detail);
-    this.view.free = false; this.view.show(after); this.hint.hidden = true; this.hits += hit && this.hinted?.[1] !== 3; if (hit) { sound.right(mood.streak + 1); }
+    this.view.free = false; this.view.show(after); this.hint.hidden = true; this.hits += hit && this.hinted?.[1] !== 2; if (hit) { sound.right(mood.streak + 1); }
     const head = hit ? 'Exactly what was played' : `The game went ${names.san(before.san(real))}`, why = [...coach.lines(hit ? 'You think like a master! You ' + coach.does(before, real) : `The master chose ${names.san(before.san(real))}. ${coach.that(before, real)}`), ...text.slice(1)];
     this.coach.lesson(null, head, why, asks); this.next.hidden = false;
-    if (!hit) this.view.arrows([[real.from, real.to, BLUE]]);
+    if (!hit) this.view.arrows([[real.from, real.to, MARK]]);
     const pre = await this.wait, post = await this.engine.ask(after, this.think, 1, this);
     if (!pre || !post || r !== this.round) return;
     const [k, l] = classify(before, m, pre.cp, post.cp, pre.pv[0], pre.second);
-    this.losses.push(l); this.view.badge(m.to, k); mood.rate(k);
+    this.losses.push(l); this.stamp(m.to, k); mood.rate(k);
     this.coach.lesson(k, head, [...why, ...(hit ? [] : coach.yours(before, m, k, post))], asks);
   }
   advance() {
@@ -606,10 +629,10 @@ export class Guess extends Screen {
     if (this.round < this.ROUNDS && this.at < this.moves.length) return this.ask_();
     this.round = this.ROUNDS; this.progress(1);
     const acc = accuracy(this.losses), xp = 10 + this.hits;
-    this.store.addXp(xp); this.view.arrows([]); this.view.show(this.pos); this.view.free = false; sound.play('finish'); setTimeout(() => this.coach.horse.act('win'));
+    this.store.addXp(xp); this.view.arrows([]); this.view.show(this.pos); this.view.free = false; this.trail(this.pos); sound.play('finish'); setTimeout(() => this.coach.horse.act('win'));
     this.coach.lesson(null, 'Finished', [`You found ${this.hits} of ${this.ROUNDS} master moves.`, acc ? `Accuracy ${acc} %` : '', `+${xp} points`].map(t => ['', t, null])); this.next.textContent = 'Done';
   }
-  key(k) { if (k === ' ' && !this.next.hidden) this.advance(); }
+  key(k) { if (k === ' ' && !this.next.hidden) this.advance(); return this.walk(k); }
 }
 
 // ---------------------------------------------------------------- principles
@@ -637,7 +660,7 @@ export class Principle extends Screen {
     n = Math.max(0, Math.min(this.at, n));
     if (n === this.cur) return;
     this.cur = n; const m = n ? this.path[n].last : null, own = n && this.path[n - 1].white === this.white;
-    this.view.arrows([]); this.view.show(this.path[n], m); this.view.badge(own ? m.to : 0, own ? 'best' : null);
+    this.noHint(); this.view.arrows([]); this.view.show(this.path[n], m); this.view.badge(own ? m.to : 0, own ? 'best' : null);
     this.view.free = n === this.at && this.mine;
     this.list.show(this.sans.slice(0, this.at), {}, n, this.first.ply); this.progress(this.at / this.end);
     this.hint.hidden = this.skip.hidden = this.ended; this.other.hidden = !this.ended; this.train.hidden = !this.ended || !this.target; this.again.hidden = !this.at; this.hint.disabled = !this.view.free;
@@ -662,7 +685,7 @@ export class Principle extends Screen {
   }
   backAgain() {
     const m = this.path[this.at + 1].last;
-    this.view.show(this.path[this.at], this.at ? this.path[this.at].last : null); this.view.arrows(this.misses > 1 ? [[m.from, m.to, GREEN]] : []); this.view.free = true;
+    this.view.show(this.path[this.at], this.at ? this.path[this.at].last : null); this.view.arrows(this.misses > 1 ? [[m.from, m.to, MARK]] : []); this.view.free = true;
   }
   advance() {
     this.at++; this.misses = 0; this.noHint(); this.goto(this.at);
