@@ -56,4 +56,8 @@ jobs:
           P
           git init -qb ios; git add -A
           git -c user.name=espeonbeep -c user.email=323300016+espeonbeep@users.noreply.github.com commit -qm "Ouverture $ver for iOS (${{ job.status }})"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git" ios
+          for i in 1 2 3 4; do
+            git -c http.postBuffer=100000000 push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git" ios 2> push.log && exit 0
+            echo "::warning::push $i: $(tail -3 push.log | tr '\n' ' ')"; sleep $((i * 10))
+          done
+          exit 1
