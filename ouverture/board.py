@@ -159,6 +159,7 @@ class Board(QWidget):
         self.last = None
         self.arrows = []            # (from, to, color)
         self.badge = None           # (square, kind)
+        self.seen = lambda board: None      # told about every position
         self.sel = self.drag = self.press = None
         self.promo = None
         self.anim = self.pop = None
@@ -193,6 +194,7 @@ class Board(QWidget):
         if self.speed and animate is not False and self.isVisible():
             self._diff(old, board)
         self.dropped = None
+        self.seen(board)
         if self.slides or self.fades:
             self.t = 0.0
             self.anim = self._animation(self.speed, self._tick, QEasingCurve.Type.InOutCubic)
@@ -333,6 +335,8 @@ class Board(QWidget):
                 p.setPen(Qt.PenStyle.NoPen); p.setBrush(c); p.setRenderHint(QPainter.RenderHint.Antialiasing, False)
                 p.drawRects([QRectF(x0 + (2 * i + 1 - j % 2) * s, y0 + j * s, s, s) for j in range(8) for i in range(4)])
                 p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        if self.badge and self.last and self.badge[0] == self.last.to_square:
+            mark = QColor(KINDS[self.badge[1]][2])      # the move takes the colour of its rating
         for sq in {self.sel, *((self.last.from_square, self.last.to_square) if self.last else ())} - {None}:
             m = QColor(mark); m.setAlpha(130 if sq != self.sel else 180)
             p.fillRect(self.rect_of(sq), m)

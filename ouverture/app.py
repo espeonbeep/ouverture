@@ -275,7 +275,7 @@ class Main(QMainWindow):
         self.marker.show_on(not t.startswith('glass'))
         self.nav.button(0).setIcon(QIcon(widgets.logo(30, self.devicePixelRatioF())))
         for i, (name, _) in enumerate(NAV[1:], 1):
-            self.nav.button(i).setIcon(widgets.nav_icon(name, self.devicePixelRatioF())); self.nav.button(i).setIconSize(QSize(20, 20))
+            self.nav.button(i).setIcon(widgets.nav_icon(name, self.devicePixelRatioF())); self.nav.button(i).setIconSize(QSize(22, 22))
         self.root.clear = clear
         if self.isVisible():
             glass.blur_behind(int(self.winId()), clear and not widgets.MOTION['light'])

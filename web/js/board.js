@@ -73,7 +73,7 @@ export class Board {
     }
     for (const [, m] of gone) { m.el.classList.add('out'); setTimeout(() => m.el.remove(), conf.speed); }
     this.dropped = null;
-    this.badge(); this.paintMarks();
+    this.badge(); this.paintMarks(); this.seen?.(pos);
     if (this.loud && last && pos.prev && old && old.key === pos.prev.key) { sound.play(sound.forMove(pos.prev, last, pos, this.side === null || this.side === pos.prev.white)); this.live.textContent = pos.prev.san(last); }
   }
   paintMarks() {
@@ -109,6 +109,7 @@ export class Board {
   badge(s, kind) {
     const was = this.shown; this.shown = kind ? s + kind : '';
     if (kind === 'brilliant' && was !== this.shown) this.shine(s);
+    if (kind && s === this.last?.to) this.marks.style.setProperty('--tint', KINDS[kind][2]); else this.marks.style.removeProperty('--tint');      // the move takes the colour of its rating
     this.top.replaceChildren(...(kind ? [this.cell(['inaccuracy', 'miss', 'mistake', 'blunder'].includes(kind) ? 'bdg bad' : kind === 'brilliant' && this.lit === s ? 'bdg star' : 'bdg', s, h('b', { style: `background:${KINDS[kind][2]}` }, KINDS[kind][1]))] : []));
   }
 

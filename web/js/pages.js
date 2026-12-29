@@ -1,7 +1,7 @@
 // Pages without a running board: dashboard, openings, course, principles, middlegame, endgame, play, games, options, welcome.
 import { LOGO } from './logo.js';
 import { play, playSan, uci, Pos } from './rules.js';
-import { h, button, link, out, row, bar, select, check, toast, confirmBox } from './ui.js';
+import { h, icon, button, link, out, row, bar, select, check, toast, confirmBox } from './ui.js';
 import { day, shift } from './store.js';
 import { Board, conf, mini } from './board.js';
 import * as names from './names.js';
@@ -54,7 +54,7 @@ const card = (title, ...rows) => h('section', { class: 'card' }, title && h2(tit
 /** Card for an exercise: title, a few words, level or note, a tick when done, and a position if there is one. */
 function exercise(o) {
   const lvl = o.level && h('span', { class: 'lvl' + (o.near === false ? ' far' : '') }, o.level), tick = o.done && h('i', { class: 'tick all', role: 'img', 'aria-label': 'Done' });
-  if (!o.pos) return h('button', { type: 'button', class: 'tile', onclick: o.fn }, h('b', null, o.title), tick || o.note && h('small', null, o.note), o.text && h('span', null, o.text));
+  if (!o.pos) return h('button', { type: 'button', class: o.icon ? 'tile big' : 'tile', onclick: o.fn }, o.icon && icon(o.icon), h('b', null, o.title), tick || o.note && h('small', null, o.note), o.text && h('span', null, o.text));
   const pic = h('i', { class: 'board mini', 'aria-hidden': true }); pic.draw = () => mini(o.pos(), o.flip); drawer.observe(pic);
   return h('button', { type: 'button', class: 'open ex' + (o.done ? ' done' : ''), title: o.text, onclick: o.fn }, pic, h('span', { class: 'what' }, h('b', null, o.title), h('span', { class: 'line' }, o.text), h('span', { class: 'foot' }, lvl, h('span', null, o.note))));
 }
@@ -74,10 +74,10 @@ export function dashboard(app) {
   const aim = card('Daily goal', p(`${xp} of ${goal} points${xp >= goal ? ', done' : ''}`), bar(Math.min(1, xp / goal)),
     h('div', { class: 'week', role: 'img', 'aria-label': 'Points in the last seven days: ' + week.map(d => s.xpOn(day(d))).join(', ') }, week.map(d => { const v = s.xpOn(day(d)); return h('div', null, h('b', null, v || ''), h('i', { class: v >= goal ? 'full' : '', style: `height:${Math.round(64 * v / max) + 2}px` }), h('span', null, d.toLocaleDateString('en', { weekday: 'short' }))); })));
   const tiles = shelf('Practise', [
-    exercise({ title: 'Review', text: due ? `${due} position${due === 1 ? '' : 's'} to repeat` : 'Nothing is due', fn: () => due ? app.review() : app.go('openings') }),
-    exercise({ title: 'Puzzles', text: `Your level: ${names.show(s.get('puzzle_rating'))}`, fn: () => app.puzzle('', 'Mixed puzzles') }),
-    exercise({ title: 'Guess the move', text: 'Think like a master', fn: () => app.guess() }),
-    exercise({ title: 'Play', text: `Stockfish: ${strength(s.get('level'))}`, fn: () => app.go('play') })], 'four');
+    exercise({ icon: 'review', title: 'Review', text: due ? `${due} position${due === 1 ? '' : 's'} to repeat` : 'Nothing is due', fn: () => due ? app.review() : app.go('openings') }),
+    exercise({ icon: 'puzzles', title: 'Puzzles', text: `Your level: ${names.show(s.get('puzzle_rating'))}`, fn: () => app.puzzle('', 'Mixed puzzles') }),
+    exercise({ icon: 'middlegame', title: 'Guess the move', text: 'Think like a master', fn: () => app.guess() }),
+    exercise({ icon: 'play', title: 'Play', text: `Stockfish: ${strength(s.get('level'))}`, fn: () => app.go('play') })], 'four');
   const courses = card(!mine.length ? 'Also for you' : mine.length > 1 ? 'Your other courses' : 'More courses', !mine.length && p(`These suit your level: ${names.show(app.elo)}.`),
     list.filter(c => c !== top).map(c => { const [d, n] = app.progressOf(c), b = bar(n ? d / n : 0); return h('div', { class: 'mine' }, h('div', null, link(c.title, () => app.openCourse(c)), h('span', { class: 'muted' }, `${SIDE[c.side]}, ${d} of ${n} lines`), b), button(d ? 'Continue' : 'Start', () => app.nextLesson(c), '', { 'aria-label': `${d ? 'Continue' : 'Start'} ${c.title}` })); }),
     link('All openings', () => app.go('openings')));
@@ -234,7 +234,8 @@ export function endgame(app) {
   const done = app.store.d.endgames, all = app.content.endgames, n = all.filter(e => done[e[1]]).length;
   return page('Endgame', p('Win or hold these positions against Stockfish at full strength.' + (n ? `  ·  ${n} of ${all.length} done` : '')), h('div', { class: 'shelves' }, [...new Set(all.map(e => e[0]))].map(g => shelf(g, all.filter(e => e[0] === g).map(e => exercise({ title: e[1], text: names.movesIn(e[5]), pos: () => new Pos(e[3]), flip: !new Pos(e[3]).white, level: names.show(e[2]), near: names.fits(e[2], app.elo), note: `Goal: ${e[4] === 'win' ? 'win' : 'draw'}`, done: !!done[e[1]], fn: () => app.endgame(e[1], 'endgame') }))))));
 }
-const FULL = 'Full strength', strength = v => v >= 3000 ? FULL : names.show(v);
+const FULL = 'Full strength';
+export const strength = v => v >= 3000 ? FULL : names.show(v);
 const field = (id, text, ...x) => h('div', { class: 'field' }, h('label', { for: id }, text), h('div', null, x));
 /** One of a few, as a row of buttons. */
 const choice = (id, name, opts, value, fn) => { const bs = opts.map(([t, v]) => h('button', { type: 'button', class: 'chip', 'aria-pressed': String(v === value), onclick: () => { el.set(v); fn(v); } }, t)), el = h('div', { class: 'chips', id, role: 'group', 'aria-label': name }, bs); el.set = v => bs.forEach((b, i) => b.setAttribute('aria-pressed', String(opts[i][1] === v))); return el; };

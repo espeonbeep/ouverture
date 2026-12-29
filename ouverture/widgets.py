@@ -13,7 +13,7 @@ from PyQt6.QtWidgets import (QFrame, QGraphicsOpacityEffect, QGridLayout, QHBoxL
                              QStyle, QStyledItemDelegate, QStyleOptionButton, QStylePainter, QTextBrowser, QTreeWidget, QVBoxLayout, QWidget)
 
 from . import horse, names, sound, style
-from .board import Board, EvalBar, later, mark_pixmap, mini
+from .board import Board, EvalBar, later, mark_pixmap, mini, piece_renderer
 from .rating import KINDS
 from .coach import SORRY, THANKS, loosen
 from .style import T
@@ -77,6 +77,20 @@ class Soft(QPushButton):
         p.drawControl(QStyle.ControlElement.CE_PushButton, o)
 
 
+class Title(QLabel):
+    """One line that is shortened with dots where there is no room."""
+    def __init__(self):
+        super().__init__()
+        self.setProperty('role', 'h2')
+        self.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+
+    def paintEvent(self, _):
+        p, m = QPainter(self), self.fontMetrics()
+        p.setPen(QColor(T['ink']))
+        p.drawText(self.rect(), Qt.AlignmentFlag.AlignVCenter, m.elidedText(self.text(), Qt.TextElideMode.ElideRight, self.width()))
+        self.setToolTip(self.text() if m.horizontalAdvance(self.text()) > self.width() else '')
+
+
 class Link(Soft):
     """Text button that is shortened with dots where there is no room."""
     def __init__(self, text=''):
@@ -133,6 +147,10 @@ class Tab(Soft):
 
 
 ICONS = {           # line drawings for the navigation, 24 units wide; the website has the same
+    'first': 'M17 6l-6 6 6 6M7 6v12', 'prev': 'M15 6l-6 6 6 6', 'next': 'M9 6l6 6-6 6', 'last': 'M7 6l6 6-6 6M17 6v12', 'back': 'M15 5l-7 7 7 7',
+    'undo': 'M9 6 4 11l5 5M4 11h10a5.500 5.500 0 0 1 0 8h-3', 'again': 'M19 12a7 7 0 1 1-2.200-5.100M19 3v4.500h-4.500', 'flip': 'M8 4v15M8 4 4.500 7.500M8 4l3.500 3.500M16 20V5M16 20l-3.500-3.500M16 20l3.500-3.500',
+    'eye': 'M2.500 12C5 7.500 8.500 5.500 12 5.500s7 2 9.500 6.500c-2.500 4.500-6 6.500-9.500 6.500S5 16.500 2.500 12zM12 9.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5', 'star': 'M12 4l2.400 5.100 5.600.700-4.100 3.800 1.100 5.500-5-2.800-5 2.800 1.100-5.500L4 9.800l5.600-.700z',
+    'review': 'M4 7.500h11v12H4zM8 7.500v-3h12v12h-5M7 13.500l2 2 3.500-4',
     'Dashboard': 'M4 11 12 4l8 7v9h-5v-6H9v6H4z',
     'Openings': 'M12 6C9 4 6 4 3 5v13c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v13',
     'Principles': 'M9 18h6M10 21h4M8.500 15C6 13 5.500 11 5.500 9.500a6.500 6.500 0 0 1 13 0C18.500 11 18 13 15.500 15z',
@@ -146,18 +164,107 @@ ICONS = {           # line drawings for the navigation, 24 units wide; the websi
 
 
 def nav_icon(name, ratio=1.0):
-    """Quiet by itself, in the accent colour for the page that is open."""
-    out = QIcon()
+    """In its own colour; quiet in the themes that have one colour only."""
+    out, plain = QIcon(), style.THEME in ('linux', 'terminal')
     for state, c in ((QIcon.State.Off, T['muted']), (QIcon.State.On, T['accent'])):
-        pm = QPixmap(QSize(20, 20) * ratio)
-        pm.setDevicePixelRatio(ratio)
-        pm.fill(Qt.GlobalColor.transparent)
-        p = QPainter(pm)
-        p.setRenderHint(QPainter.RenderHint.Antialiasing)
-        QSvgRenderer(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="{ICONS[name]}" fill="none" stroke="{QColor(c).name()}" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"/></svg>'.encode()).render(p, QRectF(0, 0, 20, 20))
-        p.end()
-        out.addPixmap(pm, QIcon.Mode.Normal, state)
+        own = None if plain else COLOURS.get(name)
+        out.addPixmap(drawing(ICONS[name], own or c, 22, ratio, fill=.26 if own else 0), QIcon.Mode.Normal, state)
     return out
+
+
+COLOURS = {         # every kind of training has a colour of its own
+    'Openings': '#4d86c6', 'Principles': '#c98f1e', 'Puzzles': '#cf6a3f', 'Middlegame': '#b65578', 'Endgame': '#8468c2', 'Play': '#5f9440', 'Games': '#3f9690', 'review': '#4d86c6'}
+
+
+def drawing(path, colour, size, ratio=1.0, width=1.8, fill=0.0, gap=0):
+    """gap: room on the right, towards the text"""
+    pm = QPixmap(QSize(size + gap, size) * ratio)
+    pm.setDevicePixelRatio(ratio)
+    pm.fill(Qt.GlobalColor.transparent)
+    p = QPainter(pm)
+    p.setRenderHint(QPainter.RenderHint.Antialiasing)
+    c = QColor(colour).name()
+    QSvgRenderer(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="{path}" fill="{c if fill else "none"}" fill-opacity="{fill}" stroke="{c}" stroke-width="{width}" stroke-linecap="round" stroke-linejoin="round"/></svg>'.encode()).render(p, QRectF(0, 0, size, size))
+    p.end()
+    return pm
+
+
+class Tool(Soft):
+    """Button with a small drawing in front of its text."""
+    def __init__(self, text, ico, fn, tip=None):
+        super().__init__(text)
+        self.ico, self.ink = ico, None
+        self.clicked.connect(lambda _=False: fn())
+        if tip:
+            self.setToolTip(tip); self.setAccessibleName(tip)
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        self.setMinimumWidth(30)
+
+    def paintEvent(self, e):
+        ink = T['ink' if self.isEnabled() else 'muted']
+        if ink != self.ink:                 # the colours of the theme have changed
+            self.ink, n = ink, 18 if self.text() else 20
+            gap = 5 if self.text() else 0
+            self.setIcon(QIcon(drawing(ICONS[self.ico], ink, n, self.devicePixelRatioF(), 2.2, gap=gap))); self.setIconSize(QSize(n + gap, n))
+        super().paintEvent(e)
+
+
+def arrows(go, now, last):
+    """The four arrows that lead through a game."""
+    return [Tool('', i, fn, tip) for i, tip, fn in (('first', 'Start', lambda: go(0)), ('prev', 'Previous move', lambda: now() and go(now() - 1)),
+                                                   ('next', 'Next move', lambda: now() < last() and go(now() + 1)), ('last', 'End', lambda: go(last())))]
+
+
+class Strip(QWidget):
+    """A player over or under the board: name, what has been captured, and the lead in material."""
+    HIGH = 40
+
+    def __init__(self, parent, white, name, note):
+        super().__init__(parent)
+        self.white, self.name, self.note, self.loot, self.lead, self.turn = white, name, note, [], 0, False
+        self.setAccessibleName(name)
+
+    def look(self, board):
+        first, foe, worth = board.root(), not self.white, (1, 3, 3, 5, 9)
+        n = lambda b, k, c: len(b.pieces(k, c))
+        lost = [n(first, k, foe) - n(board, k, foe) for k in range(1, 6)]
+        lost[0] += sum(min(0, x) for x in lost[1:])         # a promoted pawn was not captured
+        value = lambda c: sum(v * n(board, k, c) for k, v in enumerate(worth, 1))
+        self.loot = [(k, x) for k, x in enumerate(lost, 1) if x > 0]
+        self.lead, self.turn = value(self.white) - value(foe), board.turn == self.white and not board.is_game_over()
+        self.update()
+
+    def paintEvent(self, _):
+        p, h = QPainter(self), self.height()
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        box = QRectF(2, 4, h - 8, h - 8)
+        p.setPen(QPen(QColor(T['accent']), 2) if self.turn else QPen(QColor(T['line']), 1))
+        p.setBrush(QColor(T['sq_d' if self.white else 'sq_l']))
+        p.drawRoundedRect(box, 5, 5)
+        piece_renderer('K' if self.white else 'k').render(p, box.adjusted(1, 1, -1, -1))
+        right, A = float(self.width()), Qt.AlignmentFlag
+        small, bold = QFont(self.font()), QFont(self.font())
+        small.setPixelSize(round(12 * style.SCALE)); bold.setPixelSize(round(15 * style.SCALE)); bold.setWeight(QFont.Weight.Bold)
+        if self.lead > 0:
+            f = QFont(small); f.setWeight(QFont.Weight.Bold)
+            p.setFont(f); p.setPen(QColor(T['muted']))
+            w = p.fontMetrics().horizontalAdvance(f'+{self.lead}') + 6
+            p.drawText(QRectF(right - w, 0, w, h), A.AlignRight | A.AlignVCenter, f'+{self.lead}')
+            right -= w
+        size, step = 21, 10
+        for k, n in reversed(self.loot):
+            right -= size + (n - 1) * step
+            for i in range(n):
+                piece_renderer('.PNBRQ'[k] if not self.white else '.pnbrq'[k]).render(p, QRectF(right + i * step, (h - size) / 2, size, size))
+            right -= 1
+        x = box.right() + 9
+        p.setFont(bold); p.setPen(QColor(T['ink']))
+        name = p.fontMetrics().elidedText(self.name, Qt.TextElideMode.ElideRight, max(20, int(right - x - 8)))
+        w = p.fontMetrics().horizontalAdvance(name)
+        p.drawText(QRectF(x, 0, w + 4, h), A.AlignLeft | A.AlignVCenter, name)
+        p.setFont(small); p.setPen(QColor(T['muted']))
+        if x + w + 10 + p.fontMetrics().horizontalAdvance(self.note) < right:
+            p.drawText(QRectF(x + w + 9, 1, right - x - w - 9, h), A.AlignLeft | A.AlignVCenter, self.note)
 
 
 def label(text='', role=None, wrap=True):
@@ -466,6 +573,7 @@ class WdlDelegate(QStyledItemDelegate):
 class MoveList(QTextBrowser):
     """Moves with rating marks; a click jumps to the position."""
     jump = pyqtSignal(int)
+    cur = 0
 
     def __init__(self):
         super().__init__()
@@ -482,25 +590,30 @@ class MoveList(QTextBrowser):
     def show_moves(self, sans, marks=None, cur=0, start=0):
         """cur = number of moves played, start = ply of the first move."""
         marks = marks or {}
-        out = []
+        rows, no = [], f"width='34' style='color:{T['muted']}'"
         for i, s in enumerate(sans):
-            ply = start + i
-            if ply % 2 == 0:
-                out.append(f"<span style='color:{T['muted']}'>{ply // 2 + 1}.</span>")
-            elif i == 0:
-                out.append(f"<span style='color:{T['muted']}'>{ply // 2 + 1}…</span>")
-            st = f"color:{T['ink']};text-decoration:none;"
-            if i + 1 == cur:
-                st += f"background-color:{T['soft']};font-weight:600;"
-            k = marks.get(i)
-            g = ''
+            ply, k, g, on = start + i, marks.get(i), '', i + 1 == cur
             if k and k not in ('book', 'forced', 'good', 'excellent'):
-                g = f"<span style='color:{KINDS[k][2]};font-weight:600'>{KINDS[k][1]}</span>"
-            out.append(f"<a href='#{i + 1}' style='{st}'>{names.san(s)}</a>{g}")
-        self.setHtml("<div style='line-height:150%'>" + ' '.join(out) + '</div>' if out else '')
+                g = f"&nbsp;<span style='color:{KINDS[k][2]};font-weight:700'>{KINDS[k][1]}</span>"
+            if ply % 2 == 0 or not i:
+                rows.append([f"<td {no}>{ply // 2 + 1}.</td>"] + ["<td width='45%'>…</td>"] * (ply % 2))
+            ground = f" bgcolor='{style.solid(T['soft'])}'" if on else ''
+            rows[-1].append(f"<td width='45%'{ground}><a name='m{i + 1}' href='#{i + 1}' style='color:{T['ink']};text-decoration:none;font-weight:{700 if on else 600}'>{names.san(s)}{g}</a></td>")
+        band = f" bgcolor='{style.solid(T['well'])}'"
+        body = ''.join(f"<tr{band if n % 2 else ''}>{''.join(r)}{'<td></td>' if len(r) < 3 else ''}</tr>" for n, r in enumerate(rows))
+        self.setHtml(f"<table width='100%' cellspacing='0' cellpadding='4'>{body}</table>" if rows else '')
         self.hug()
-        if cur:
-            self.scrollToAnchor(str(cur))
+        self.cur = cur
+        self.follow()
+
+    def follow(self):
+        """Keep the move that is on the board in sight."""
+        if self.cur:
+            self.scrollToAnchor(f'm{self.cur}')
+
+    def resizeEvent(self, e):
+        super().resizeEvent(e)
+        self.follow()
 
 
 class Mood:
@@ -675,7 +788,7 @@ class Bubble(QFrame):
         shape = body.united(tip)
         edge = QColor(T.get('rim', T['line']))
         p.setPen(QPen(QColor(KINDS[self.kind][2]) if self.kind else edge, 1.4 if self.kind else 1))
-        p.setBrush(QColor(T['surface']))
+        p.setBrush(QColor(T['well']))
         p.drawPath(shape)
         if self.kind:                   # a stripe in the colour of the rating on the side away from the horse
             p.setClipPath(shape)
@@ -882,13 +995,14 @@ class Grip(QWidget):
 class Table(QWidget):
     """Evaluation bar, board and column side by side in the middle of the window. The learner sets the size of the board."""
     STRIP, LEAST = 24, 320
+    full = False            # the panel takes the whole height of the window, not that of the board
 
     def __init__(self, app, bar, view, column):
         super().__init__()
         self.app, self.bar, self.view, self.column, self.size = app, bar, view, column, app.store.get('boardsize')
         for w in (bar, view, column):
             w.setParent(self)
-        self.grip = Grip(self)
+        self.grip, self.strips = Grip(self), []
 
     def minimumSizeHint(self):
         return QSize(self.LEAST * 2 + 60, max(self.LEAST, self.column.minimumSizeHint().height()))
@@ -910,17 +1024,38 @@ class Table(QWidget):
         """Left edge, width of the bar, side of the board, width of the column."""
         W, e = self.width(), 0 if self.bar.isHidden() else self.bar.width() + 8
         room = W - e - self.STRIP
-        most = max(self.LEAST, min(self.height(), room - (392 if room - 392 >= self.LEAST else self.LEAST)))
+        most = max(self.LEAST, min(self.height() - self.extra(), room - max(self.LEAST, min(round(392 * max(1, style.SCALE)), room - self.LEAST))))
         s = max(self.LEAST, round(most * size / 100)) // 8 * 8
         c = min(520, room - s)
         return (room - s - c) // 2, e, s, c
 
+    def extra(self):
+        return round(Strip.HIGH * max(1, style.SCALE)) * 2 if self.strips else 0
+
+    def players(self, white, black):
+        """A strip for each player, over and under the board. white, black: (name, small text)"""
+        for s in self.strips:
+            s.hide(); s.deleteLater()
+        low = not self.view.flip            # who sits at the lower edge: White unless the board is turned
+        self.strips = [Strip(self, w, *(white if w else black)) for w in (not low, low)]
+        for s in self.strips:
+            s.show()
+        self.view.seen = lambda b: [s.look(b) for s in self.strips]
+        self.place()
+
+    def turned(self):
+        self.strips.reverse()
+        self.place()
+
     def place(self):
         x, e, s, c = self.measure(self.size)
-        self.bar.setGeometry(x, 0, self.bar.width(), s)
-        self.view.setGeometry(x + e, 0, s, s)
-        self.grip.setGeometry(x + e + s, 0, self.STRIP, s)
-        self.column.setGeometry(x + e + s + self.STRIP, 0, c, self.height())
+        d = self.extra() // 2
+        for w, y in zip(self.strips, (0, d + s)):
+            w.setGeometry(x, y, e + s, d)
+        self.bar.setGeometry(x, d, self.bar.width(), s)
+        self.view.setGeometry(x + e, d, s, s)
+        self.grip.setGeometry(x + e + s, d, self.STRIP, s)
+        self.column.setGeometry(x + e + s + self.STRIP, 0, c, self.height() if self.full else min(self.height(), max(s + 2 * d, 620)))
 
     def drag(self, at):
         """The size with which the grip comes closest to the pointer."""
@@ -945,18 +1080,29 @@ class BoardScreen(QWidget):
         self.app = app
         self.back_to = None
         v = QVBoxLayout(self)
-        v.setContentsMargins(24, 16, 24, 20)
-        v.setSpacing(12)
-        self.title = label('', 'h2', wrap=False)
-        self.head = row(button('Back', self.leave, 'link'), self.title, spacing=16)
-        v.addLayout(self.head)
+        v.setContentsMargins(20, 16, 20, 16)
+        v.setSpacing(0)
+        self.title = Title()
+        out = Tool('', 'back', self.leave, 'Back')
+        out.setProperty('role', 'step'); out.setFixedSize(34, 30)
+        self.head = row(out, spacing=8, stretch=False)
+        self.head.addWidget(self.title, 1)
         self.progress = Progress(8)
-        v.addWidget(self.progress)
-        self.bar, self.view, self.column = EvalBar(), Board(), QWidget()
+        self.bar, self.view, self.column = EvalBar(), Board(), QFrame(objectName='pane')
         self.bar.ref = self.view
-        self.side = QVBoxLayout(self.column)
-        self.side.setContentsMargins(0, 0, 0, 0)
-        self.side.setSpacing(10)
+        c = QVBoxLayout(self.column)        # the panel: title, what the coach says and the moves, buttons
+        c.setContentsMargins(1, 1, 1, 1); c.setSpacing(0)
+        top, body, self.deck = QVBoxLayout(), QWidget(objectName='plain'), QFrame(objectName='deck')
+        top.setContentsMargins(12, 10, 12, 8); top.setSpacing(10)
+        top.addLayout(self.head); top.addWidget(self.progress)
+        area = scroll(body)              # scrolls only where the window is too low for everything
+        area.setObjectName('plain'); area.viewport().setObjectName('plain'); area.setMinimumHeight(150); area.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        c.addLayout(top); c.addWidget(area, 1); c.addWidget(self.deck)
+        self.side = QVBoxLayout(body)
+        self.side.setContentsMargins(12, 4, 12, 12)
+        self.side.setSpacing(9)
+        self.keys = QVBoxLayout(self.deck)
+        self.keys.setContentsMargins(12, 11, 12, 12); self.keys.setSpacing(8)
         self.desk = Table(app, self.bar, self.view, self.column)
         v.addWidget(self.desk, 1)
         for text, step, tip in (('−', -10, 'Smaller board (Ctrl and −)'), ('+', 10, 'Larger board (Ctrl and +)')):
@@ -969,6 +1115,19 @@ class BoardScreen(QWidget):
         self.result = None
         for keys, fn in (('F', self.turn_board), ('Escape', self.escape)):
             QShortcut(QKeySequence(keys), self, activated=fn)
+
+    def buttons(self, main, *rows):
+        """The buttons at the foot of the panel: the next step, and under it rows of tools."""
+        for r in ([[main]] if main else []) + list(rows):
+            for b in r:
+                b.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+                b.installEventFilter(self)
+            self.keys.addLayout(row(*r, stretch=False))
+
+    def eventFilter(self, o, e):
+        if e.type() in (QEvent.Type.ShowToParent, QEvent.Type.HideToParent):        # no foot without buttons
+            self.deck.setHidden(all(b.isHidden() for b in self.deck.findChildren(QPushButton)))
+        return False
 
     @property
     def engine(self):
@@ -1032,6 +1191,7 @@ class BoardScreen(QWidget):
     def turn_board(self):
         self.view.flip = not self.view.flip
         self.bar.flip = self.view.flip
+        self.desk.turned()
         self.view.update()
         self.bar.update()
 
@@ -1521,6 +1681,11 @@ class Shelf(Gallery):
         A, small = Qt.AlignmentFlag, self.size_of(12.5)
         r = self.paint_box(p, r, i)
         x, right = r.x() + 14, r.right() - 12
+        if c.get('icon'):
+            n = round(34 * style.SCALE)
+            plain = style.THEME in ('linux', 'terminal')
+            p.drawPixmap(QPointF(x, r.center().y() - n / 2), drawing(ICONS[c['icon']], T['muted'] if plain else COLOURS[c['icon']], n, self.devicePixelRatioF(), fill=0 if plain else .26))
+            x += n + 12
         if self.pic:
             x = self.paint_picture(p, r, c).right() + 12
         t = QRectF(x, r.y() + 10, right - x, r.height() - 20)

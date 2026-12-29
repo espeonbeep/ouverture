@@ -3,14 +3,15 @@ import { Pos, play, playSan, fromUci, uci, same, QUEEN } from './rules.js';
 import { KINDS, classify, expected, accuracy, fmt, isSacrifice } from './rating.js';
 import { terminal } from './engine.js';
 import { games, USER } from './book.js';
-import { Board, conf } from './board.js';
-import { h, button, link, out, row, Coach, Moves, mood, praise, result } from './ui.js';
+import { Board, conf, code } from './board.js';
+import { h, button, link, out, tool, arrows, Coach, Moves, mood, praise, result } from './ui.js';
 import * as names from './names.js';
-import { dots } from './pages.js';
+import { dots, strength } from './pages.js';
 import * as coach from './coach.js';
 import * as sound from './sound.js';
 
 const BLUE = '#3b73b5', GREEN = '#5f9440', NOENGINE = 'The engine could not start in this browser. Moves are not rated.';
+const VALUES = [1, 3, 3, 5, 9];      // pawn to queen
 const short = n => !n ? '–' : n < 10000 ? String(n) : `${Math.floor(n / 1000)}k`;
 const loss = (white, a, b) => { const s = white ? 1 : -1; return Math.max(0, expected(s * a.cp) - expected(s * b.cp)); };
 
@@ -19,10 +20,28 @@ export class Screen {
     mood.enter(this.place = `${this.constructor.name} ${title}`);
     this.app = app; this.back = back; this.store = app.store; this.engine = app.engine; this.book = app.book; this.token = {};
     this.view = new Board(m => this.onMove(m)); this.coach = new Coach(app); this.detail = app.store.get('coach');
-    this.side = h('div', { class: 'side' }); this.meter = h('div', { class: 'meter', hidden: true }, h('i'), h('span'));
+    this.side = h('div', { class: 'flow' }); this.deck = h('div', { class: 'deck' }); this.meter = h('div', { class: 'meter', hidden: true }, h('i'), h('span'));
     this.bar = h('div', { class: 'bar thin', hidden: true }, h('i'));
-    this.el = h('section', { class: 'play' }, h('header', null, link('‹ Back', () => this.leave()), h('h1', null, title), h('span', { class: 'steps' }, button('−', () => this.grow(-10), '', { 'aria-label': 'Smaller board', title: 'Smaller board' }), button('+', () => this.grow(10), '', { 'aria-label': 'Larger board', title: 'Larger board' }))), this.bar,
-      h('div', { class: 'table' }, h('div', { class: 'boardbox' }, this.meter, this.view.el, this.grip()), this.side));
+    const out = tool('', 'back', () => this.leave()); out.title = 'Back'; out.setAttribute('aria-label', 'Back');
+    this.stand = h('div', { class: 'stand' }, h('div', { class: 'boardbox' }, this.meter, this.view.el, this.grip()));
+    this.el = h('section', { class: 'play table' }, this.stand, h('div', { class: 'side' }, h('header', null, out, h('h1', null, title), h('span', { class: 'steps' }, button('−', () => this.grow(-10), '', { 'aria-label': 'Smaller board', title: 'Smaller board' }), button('+', () => this.grow(10), '', { 'aria-label': 'Larger board', title: 'Larger board' }))), this.bar, this.side, this.deck));
+  }
+  /** The buttons at the foot of the panel: the next step, and under it a row for each list of tools. */
+  buttons(main, ...rows) { this.deck.append(...(main ? [h('div', { class: 'main' }, main)] : []), ...rows.map(r => Array.isArray(r) ? h('div', { class: 'tools' }, r) : r)); }
+  /** A strip for each player, over and under the board: name, what has been captured, and the lead in material. people: [name, small text] for White and Black */
+  players(people) {
+    this.el.classList.add('duel'); this.strips?.forEach(s => s.remove());
+    const make = w => { const s = h('div', { class: 'strip' }, h('i', { class: w ? 'who w' : 'who b' }, h('img', { src: conf.url(w ? 'wK' : 'bK'), alt: '' })), h('b', null, people[w ? 0 : 1][0]), h('small', null, people[w ? 0 : 1][1]), h('span', { class: 'loot' })); s.white = w; return s; };
+    const low = !this.view.flip; this.strips = [make(!low), make(low)]; this.stand.prepend(this.strips[0]); this.stand.append(this.strips[1]);
+    this.view.seen = pos => {
+      const first = pos.path()[0], n = (p, k, w) => p.pieces(k, w).length, sum = w => VALUES.reduce((a, v, k) => a + v * n(pos, k + 1, w), 0), lead = sum(true) - sum(false);
+      for (const s of this.strips) {
+        const foe = !s.white, lost = VALUES.map((_, k) => n(first, k + 1, foe) - n(pos, k + 1, foe)); lost[0] += lost.slice(1).reduce((a, x) => a + Math.min(0, x), 0);     // a promoted pawn was not captured
+        const more = s.white ? lead : -lead;
+        s.lastChild.replaceChildren(...lost.flatMap((x, k) => x > 0 ? [h('span', null, [...Array(x)].map(() => h('img', { src: conf.url(code(k + 1 + (foe ? 0 : 8))), alt: '' })))] : []), more > 0 ? h('em', null, `+${more}`) : '');
+        s.classList.toggle('turn', pos.white === s.white && !pos.over());
+      }
+    };
   }
   // --- size of the board
   grow(step) { this.resize(Math.round(this.store.get('boardsize') / 10) * 10 + step); }
@@ -81,8 +100,8 @@ export class Lesson extends Screen {
     super(app, title, back);
     Object.assign(this, { steps, course, line, i: 0, right: 0, wrong: 0, pos: null });
     this.name = h('p', { class: 'muted' }); this.list = new Moves();
-    this.next = button('Continue', () => this.go(), 'primary'); this.hint = button('Show the move', () => this.giveUp()); this.adopt = h('p');
-    this.top = h('div', { class: 'chapter' }); this.side.append(this.top, this.name, this.coach.el, this.adopt, row(this.next, this.hint), this.list.el);
+    this.next = button('Continue', () => this.go(), 'primary'); this.hint = tool('Show the move', 'eye', () => this.giveUp()); this.adopt = h('p');
+    this.top = h('div', { class: 'chapter' }); this.side.append(this.coach.el, this.adopt, this.top, this.name, this.list.el); this.buttons(this.next, [this.hint]);
     if (line) this.map(); this.enter();
     if (line && !this.chapter.lines.some(l => this.known[l.id]) && steps.some(s => s.teach)) this.introduce();
   }
@@ -241,9 +260,9 @@ export class Tour extends Screen {
     this.course = course; this.chapters = app.course(course).chapters; this.view.free = false;
     if (course.side === 'b') this.view.setFlip(true);
     const done = app.store.lessons(course.id);
-    this.next = button('Next variation', () => this.go(), 'primary'); this.prev = button('Back one', () => this.open(this.at - 1));
+    this.next = button('Next variation', () => this.go(), 'primary'); this.prev = tool('Back one', 'prev', () => this.open(this.at - 1));
     this.list = h('ol', { class: 'stops' }, this.chapters.map((c, i) => h('li', null, h('button', { type: 'button', class: c.lines.every(l => done[l.id]) ? 'ok' : '', title: names.sanLine(c.san), onclick: () => this.open(i) }, h('span', null, String(i + 1)), h('span', null, c.title), h('small', null, String(c.lines.length))))));
-    this.side.append(this.coach.el, row(this.next, this.prev, button('Learn this one', () => this.learn(this.at))), this.list);
+    this.side.append(this.coach.el, this.list); this.buttons(this.next, [this.prev, tool('Learn this one', 'openings', () => this.learn(this.at))]);
     this.open(at);
   }
   open(i) {
@@ -274,8 +293,8 @@ export class Puzzle extends Screen {
   constructor(app, theme, title, back) {
     super(app, title, back);
     this.theme = theme; this.info = h('p', { class: 'muted' }); this.stats = h('p', { class: 'muted' });
-    this.hint = button('Hint', () => this.showHint()); this.solve = button('Solution', () => this.solution()); this.next = button('Next puzzle', () => this.load(), 'primary');
-    this.side.append(this.info, this.coach.el, row(this.next, this.hint, this.solve), this.stats);
+    this.hint = tool('Hint', 'principles', () => this.showHint()); this.solve = tool('Solution', 'eye', () => this.solution()); this.next = button('Next puzzle', () => this.load(), 'primary');
+    this.side.append(this.coach.el, this.info, this.stats); this.buttons(this.next, [this.hint, this.solve]);
     this.load();
   }
   async load() {
@@ -345,9 +364,10 @@ export class Game extends Screen {
     super(app, o.title, o.back);
     Object.assign(this, { o, origin: o.pos, white: o.side === 'w', goal: o.goal, elo: o.elo });
     this.list = new Moves(i => this.peek(i));
-    this.hint = button('Hint', () => this.showHint()); this.undo = button('Take back', () => this.takeBack()); this.review = button('Review game', () => this.toReview(), 'primary');
-    this.side.append(...(o.text ? [h('p', { class: 'muted task' }, o.text)] : []), this.coach.el, row(this.review, this.hint, this.undo, this.again = button('Restart', () => this.restart())), this.list.el);
+    this.hint = tool('Hint', 'principles', () => this.showHint()); this.undo = tool('Take back', 'undo', () => this.takeBack()); this.review = button('Review game', () => this.toReview(), 'primary');
+    this.side.append(...(o.text ? [h('p', { class: 'muted task' }, o.text)] : []), this.coach.el, this.list.el); this.buttons(this.review, arrows(i => this.peek(i), () => this.at, () => this.n), [this.hint, this.undo, this.again = tool('Restart', 'again', () => this.restart())]);
     this.view.setFlip(!this.white); this.view.side = this.white;
+    const you = ['You', names.show(app.elo)], foe = ['Stockfish', strength(o.elo)]; this.players(this.white ? [you, foe] : [foe, you]);
     this.restart();
   }
   restart() {
@@ -357,7 +377,7 @@ export class Game extends Screen {
     sound.play('start'); this.view.show(this.pos); this.showList(); this.turn();
   }
   get n() { return this.pos.line().length - this.origin.line().length; }
-  showList() { this.sans = this.pos.sans().slice(this.origin.line().length); this.list.show(this.sans, this.marks, this.sans.length, this.origin.ply); }
+  showList() { this.sans = this.pos.sans().slice(this.origin.line().length); this.at = this.sans.length; this.list.show(this.sans, this.marks, this.at, this.origin.ply); }
   async turn() {
     this.view.arrows([]); this.noHint();
     if (this.end_()) return;
@@ -440,11 +460,13 @@ export class Game extends Screen {
     this.view.show(this.pos); this.showList(); sound.play('undo'); this.coach.say(null, 'Taken back'); this.turn();
   }
   peek(i) {
-    const p = this.pos.path()[this.origin.line().length + i], live = i === this.n;
+    if (i === this.at) return;
+    this.at = i; const p = this.pos.path()[this.origin.line().length + i], live = i === this.n;
     this.view.show(p); this.view.free = live && !this.over && this.pos.white === this.white;
     if (this.marks[i - 1]) this.view.badge(p.last.to, this.marks[i - 1]);
     this.list.show(this.sans, this.marks, i, this.origin.ply);
   }
+  key(k) { const to = { ArrowLeft: this.at - 1, ArrowRight: this.at + 1, Home: 0, End: this.n }[k]; if (to >= 0 && to <= this.n) this.peek(to); return to !== undefined; }
   resume() { if (!this.over) this.turn(); }
   toReview() { this.stop(); this.app.explore(this.pos.line().map(uci), this.o.title, !this.white, this.back, { rate: true }); }
 }
@@ -456,11 +478,10 @@ export class Explorer extends Screen {
     super(app, title, back);
     this.name = h('h2'); this.sub = h('p', { class: 'muted' }); this.vars = h('p'); this.note = h('div', { class: 'note' }); this.table = h('div', { class: 'edges' }); this.pvline = h('p', { class: 'muted pv' });
     this.list = new Moves(i => this.goto(i));
-    const nav = (t, label, fn) => button(t, fn, 'nav', { 'aria-label': label, title: label });
-    this.side.append(this.name, this.sub, this.vars, this.coach.el, row(nav('|‹', 'Start', () => this.goto(0)), nav('‹', 'Previous move', () => this.goto(this.cur - 1)), nav('›', 'Next move', () => this.goto(this.cur + 1)), nav('›|', 'End', () => this.goto(this.moves.length)),
-      button('Flip', () => { this.view.setFlip(!this.view.flip); this.meter.classList.toggle('flip'); })), this.list.el, this.table, this.pvline, this.note,
-      row(button('Train as White', () => app.openLine(this.ucis.slice(0, this.cur), 'w')), button('Train as Black', () => app.openLine(this.ucis.slice(0, this.cur), 'b')), button('Rate the game', () => this.rateAll()),
-        button('Play from here', () => app.play({ pos: this.pos, side: this.pos.white ? 'w' : 'b', title: 'From here: ' + this.name.textContent, elo: this.store.get('level'), back }))));
+    this.side.append(this.name, this.sub, this.vars, this.coach.el, this.list.el, this.table, this.pvline, this.note);
+    this.buttons(null, arrows(n => this.goto(n), () => this.cur, () => this.moves.length), [tool('Flip', 'flip', () => { this.view.setFlip(!this.view.flip); this.meter.classList.toggle('flip'); }), tool('Rate the game', 'star', () => this.rateAll())],
+      [button('Train as White', () => app.openLine(this.ucis.slice(0, this.cur), 'w')), button('Train as Black', () => app.openLine(this.ucis.slice(0, this.cur), 'b')),
+        button('Play here', () => app.play({ pos: this.pos, side: this.pos.white ? 'w' : 'b', title: 'From here: ' + this.name.textContent, elo: this.store.get('level'), back }))]);
     this.moves = ucis.map(fromUci); this.infos = {}; this.marks = {};
     this.view.setFlip(flip); this.view.free = true;
     this.cur = o.at ?? this.moves.length;
@@ -547,18 +568,18 @@ export class Guess extends Screen {
   constructor(app, back) {
     super(app, 'Guess the move', back);
     this.info = h('p', { class: 'muted' }); this.next = button('Continue', () => this.advance(), 'primary'); this.next.hidden = true;
-    this.hint = button('Hint', () => this.view.free && this.giveHint(this.round, this.pos, this.moves[this.at])); this.hint.hidden = true;
-    this.side.append(this.info, this.coach.el, row(this.next, this.hint)); this.ROUNDS = 8; this.begin();
+    this.hint = tool('Hint', 'principles', () => this.view.free && this.giveHint(this.round, this.pos, this.moves[this.at])); this.hint.hidden = true;
+    this.side.append(this.coach.el, this.info); this.buttons(this.next, [this.hint]); this.ROUNDS = 8; this.begin();
   }
   async begin() {
     this.coach.say(null, 'Fetching a game …');
     let all; try { all = await this.app.masterGames(); } catch { return this.coach.say(null, 'No connection', 'The games could not be loaded.'); }
-    let g, mv; do { g = all[Math.floor(Math.random() * all.length)]; mv = g[7].split(' '); } while (g[4] === 1 || mv.length < 24 + this.ROUNDS * 2);
-    this.moves = mv.map(fromUci); this.white = g[4] === 0;
+    let g, mv; do { g = all[Math.floor(Math.random() * all.length)]; mv = g[5].split(' '); } while (g[2] === 1 || mv.length < 24 + this.ROUNDS * 2);
+    this.moves = mv.map(fromUci); this.white = g[2] === 0;
     let at = 20 + Math.floor(Math.random() * Math.max(1, Math.min(20, mv.length - 22 - this.ROUNDS * 2)));
     if ((at % 2 === 0) !== this.white) at++;
     Object.assign(this, { at, round: 0, losses: [], hits: 0, pos: play(this.moves.slice(0, at)) });
-    this.info.textContent = `${g[0]} – ${g[1]}, ${g[6]} ${g[5]}`; this.view.setFlip(!this.white); this.view.side = this.white; this.ask_();
+    this.info.textContent = `${g[0]} – ${g[1]}, ${g[4]} ${g[3]}`; this.view.setFlip(!this.white); this.view.side = this.white; this.players([[g[0], 'White'], [g[1], 'Black']]); this.ask_();
   }
   async ask_() {
     const r = this.round;
@@ -602,9 +623,9 @@ export class Principle extends Screen {
     this.first = p[5].includes('/') ? new Pos(p[5]) : playSan(p[5]);
     this.path = playSan(p[6], this.first).path().slice(this.first.path().length - 1); this.end = this.path.length - 1; this.sans = this.path[this.end].sans().slice(-this.end);
     this.list = new Moves(n => this.goto(n));
-    this.hint = button('Hint', () => this.showHint()); this.again = button('Start again', () => { this.stop(); app.swap(new Principle(app, key, back)); });
-    this.other = button('Next principle', () => this.following(), 'primary'); this.train = button('Practise this', () => { this.stop(); app.practise(this.target); }); this.skip = link('Skip to the next principle ›', () => this.following());
-    this.side.append(h('p', { class: 'muted' }, `${p[1]}  ·  ${names.show(p[2])}`), this.coach.el, row(this.other, this.hint, this.train, this.again), this.list.el, row(this.skip));
+    this.hint = tool('Hint', 'principles', () => this.showHint()); this.again = tool('Start again', 'again', () => { this.stop(); app.swap(new Principle(app, key, back)); });
+    this.other = button('Next principle', () => this.following(), 'primary'); this.train = tool('Practise this', 'puzzles', () => { this.stop(); app.practise(this.target); }); this.skip = link('Skip to the next principle ›', () => this.following());
+    this.side.append(this.coach.el, h('p', { class: 'muted' }, `${p[1]}  ·  ${names.show(p[2])}`), this.list.el, this.skip); this.buttons(this.other, [this.hint, this.train, this.again]);
     this.view.setFlip(!this.white); this.view.side = this.white;
     this.at = this.misses = 0; this.cur = -1; this.noHint(); this.goto(0);
     if (!this.mine) this.after(1500, () => this.reply());

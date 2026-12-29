@@ -174,10 +174,10 @@ class Dashboard(Page):
         go = {'review': app.review if due else lambda: app.go('Openings'), 'puzzle': lambda: app.puzzle('', 'Mixed puzzles', 'Dashboard'), 'guess': lambda: app.guess('Dashboard'), 'play': lambda: app.go('Play')}
         tiles.opened.connect(lambda k: go[k]())
         tiles.show_groups([('Practise', [
-            dict(data='review', title='Review', text=f'{due} position{"" if due == 1 else "s"} to repeat' if due else 'Nothing is due', near=bool(due)),
-            dict(data='puzzle', title='Puzzles', text=f'Your level: {levels.show(s.get("puzzle_rating"))}'),
-            dict(data='guess', title='Guess the move', text='Think like a master'),
-            dict(data='play', title='Play', text=f'Stockfish: {strength(s.get("level"))}')])])
+            dict(data='review', icon='review', title='Review', text=f'{due} position{"" if due == 1 else "s"} to repeat' if due else 'Nothing is due', near=bool(due)),
+            dict(data='puzzle', icon='Puzzles', title='Puzzles', text=f'Your level: {levels.show(s.get("puzzle_rating"))}'),
+            dict(data='guess', icon='Middlegame', title='Guess the move', text='Think like a master'),
+            dict(data='play', icon='Play', title='Play', text=f'Stockfish: {strength(s.get("level"))}')])])
 
         # courses and numbers
         rows = [label(f'These suit your level: {levels.show(app.elo())}.', 'muted')] if fresh else []

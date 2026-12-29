@@ -77,7 +77,7 @@ class App {
     const a = pages.LOOKS.accents[g('accent')] || pages.LOOKS.accents.ink, b = pages.LOOKS.boards[g('board')] || pages.LOOKS.boards.slate, look = pages.LOOKS.match[t] || t === 'black' ? t : dark ? 'dark' : 'light';
     if (root.dataset.look !== look) root.dataset.look = look;
     root.style.setProperty('--clear', g('clear') / 100); root.style.setProperty('--size', g('boardsize') / 100);
-    root.classList.toggle('dk', dark);
+    root.classList.toggle('dk', dark); root.classList.toggle('solid', !/glass|linux|terminal/.test(t));
     const light = g('power') === 'low' || g('power') === 'auto' && weak();
     root.classList.toggle('still', !g('motion')); root.classList.toggle('light', light); this.engine.light = light;
     for (const [k, v] of [['accent', a[dark ? 3 : 1]], ['soft', a[dark ? 4 : 2]], ['band', dark ? a[4] : a[1]], ['sq-l', b[1]], ['sq-d', b[2]], ['mark', b[3]], ['speed', g('speed') + 'ms']]) root.style.setProperty('--' + k, v);

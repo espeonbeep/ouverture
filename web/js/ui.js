@@ -21,6 +21,8 @@ export function h(tag, props, ...kids) {
 export const button = (text, fn, cls = '', props = {}) => h('button', { type: 'button', class: cls, onclick: fn, ...props }, text);
 export const link = (text, fn) => button(text, fn, 'link');
 export const out = (text, url) => h('a', { href: url, target: '_blank', rel: 'noopener' }, text);
+/** A button with a small drawing; the text can change without it. */
+export const tool = (text, ico, fn) => button(text, fn, 'tool', { style: `--i:url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='#000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='${ICONS[ico]}'/></svg>`)}")` });
 export const row = (...kids) => h('div', { class: 'row' }, kids);
 export const bar = v => { const i = h('i', { style: `width:${Math.round(100 * v)}%` }); const b = h('div', { class: 'bar' }, i); b.set = x => { i.style.width = `${100 * x}%`; }; return b; };
 export const select = (id, opts, value, fn, name) => h('select', { id, 'aria-label': name, onchange: e => fn(opts[e.target.selectedIndex][1]) }, opts.map(([t, v]) => h('option', { selected: v === value }, t)));
@@ -138,21 +140,25 @@ export class Coach {
 export class Moves {
   constructor(jump) { this.jump = jump; this.el = h('div', { class: 'moves' }); }
   show(sans, marks = {}, cur = sans.length, start = 0) {
-    const kids = [];
+    const rows = [];
     sans.forEach((s, i) => {
-      const p = start + i;
-      const no = p % 2 === 0 ? `${p / 2 + 1}.` : i ? '' : `${(p + 1) / 2}…`;
-      const k = marks[i], g = k && !['book', 'good', 'excellent', 'forced'].includes(k) ? KINDS[k] : null, t = [names.san(s), g && h('span', { style: `color:${g[2]}` }, g[1])];
-      const mv = this.jump ? button(t, () => this.jump(i + 1), i + 1 === cur ? 'on' : '') : h('span', { class: i + 1 === cur ? 'mv on' : 'mv' }, t);
-      kids.push(no ? h('span', { class: 'nw' }, h('span', { class: 'no' }, no), mv) : mv);
+      const p = start + i, k = marks[i], g = k && !['book', 'good', 'excellent', 'forced'].includes(k) ? KINDS[k] : null;
+      const t = [names.san(s), g && h('i', { class: 'glyph', style: `background:${g[2]}`, title: g[0] }, g[1])], cls = 'mv' + (i + 1 === cur ? ' on' : '');
+      if (p % 2 === 0 || !i) rows.push(h('div', { class: 'mr' }, h('span', { class: 'no' }, `${Math.floor(p / 2) + 1}.`), p % 2 ? h('span', { class: 'mv' }, '…') : null));
+      rows.at(-1).append(this.jump ? button(t, () => this.jump(i + 1), cls) : h('span', { class: cls }, t));
     });
-    this.el.replaceChildren(...kids.flatMap(k => [k, ' ']));
+    this.el.replaceChildren(...rows);
     const on = this.el.querySelector('.on');
-    if (on) this.el.scrollTop = Math.max(0, on.offsetTop - this.el.clientHeight / 2);
+    if (on) { this.el.scrollTop = Math.max(0, on.offsetTop - this.el.clientHeight / 2); this.el.scrollLeft = Math.max(0, on.offsetLeft + on.parentNode.offsetLeft * (on.offsetParent !== this.el) - this.el.clientWidth / 2); }
   }
 }
 
-const ICONS = {"dashboard": "M4 11 12 4l8 7v9h-5v-6H9v6H4z",
+/** The four arrows that lead through a game. */
+export const arrows = (go, now, last) => h('div', { class: 'arrows' }, [['first', 'Start', () => 0], ['prev', 'Previous move', () => now() - 1], ['next', 'Next move', () => now() + 1], ['last', 'End', last]].map(([i, t, n]) => { const b = tool('', i, () => go(Math.max(0, Math.min(last(), n())))); b.title = t; b.setAttribute('aria-label', t); return b; }));
+
+const ICONS = {"first": "M17 6l-6 6 6 6M7 6v12", "prev": "M15 6l-6 6 6 6", "next": "M9 6l6 6-6 6", "last": "M7 6l6 6-6 6M17 6v12", "back": "M15 5l-7 7 7 7",
+  "review": "M4 7.500h11v12H4zM8 7.500v-3h12v12h-5M7 13.500l2 2 3.500-4", "undo": "M9 6 4 11l5 5M4 11h10a5.500 5.500 0 0 1 0 8h-3", "again": "M19 12a7 7 0 1 1-2.200-5.100M19 3v4.500h-4.500", "flip": "M8 4v15M8 4 4.500 7.500M8 4l3.500 3.500M16 20V5M16 20l-3.500-3.500M16 20l3.500-3.500",
+  "eye": "M2.500 12C5 7.500 8.500 5.500 12 5.500s7 2 9.500 6.500c-2.500 4.500-6 6.500-9.500 6.500S5 16.500 2.500 12zM12 9.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5", "star": "M12 4l2.400 5.100 5.600.700-4.100 3.800 1.100 5.500-5-2.800-5 2.800 1.100-5.500L4 9.800l5.600-.700z", "dashboard": "M4 11 12 4l8 7v9h-5v-6H9v6H4z",
   "openings": "M12 6C9 4 6 4 3 5v13c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v13",
   "principles": "M9 18h6M10 21h4M8.5 15C6 13 5.5 11 5.5 9.500a6.5 6.5 0 0 1 13 0C18.5 11 18 13 15.5 15z",
   "puzzles": "M4 8h4.500a2.5 2.5 0 1 1 5 0H18v4.500a2.5 2.5 0 1 1 0 5V20H4z",
@@ -162,7 +168,7 @@ const ICONS = {"dashboard": "M4 11 12 4l8 7v9h-5v-6H9v6H4z",
   "games": "M4 5h16v14H4zM4 9.700h16M4 14.300h16M9 5v14",
   "options": "M4 7h9M17 7h3M4 17h3M11 17h9M15 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM9 15a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"};
 /** Line drawing for the navigation. */
-export const icon = k => { const i = h('i', { class: 'ico', 'aria-hidden': true }); i.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${ICONS[k]}"/></svg>`; return i; };
+export const icon = k => { const i = h('i', { class: 'ico i-' + k, 'aria-hidden': true }); i.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${ICONS[k]}"/></svg>`; return i; };
 
 /** The closing screen: the coach, what was reached and what comes next.
     o: {head, text, mood: win, draw or loss, accuracy, counts: [[kind, number]], note, points, buttons: [[text, function]]} */

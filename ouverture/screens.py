@@ -5,7 +5,7 @@ import random
 import chess
 from PyQt6.QtCore import Qt, QTimer
 from PyQt6.QtGui import QKeySequence, QShortcut
-from PyQt6.QtWidgets import QHBoxLayout, QTextBrowser, QTreeWidgetItem
+from PyQt6.QtWidgets import QTextBrowser, QTreeWidgetItem
 
 from . import board, coach, levels, names, principles, rating, sound
 from .book import SRC_USER, common, games, key
@@ -13,7 +13,7 @@ from .content import COURSES
 from .engine import terminal
 from .rating import KINDS, fmt
 from .style import T
-from .widgets import Mood, praise, Tree, BoardScreen, CoachPanel, Dots, MoveList, WdlDelegate, button, label, open_url, row, tick
+from .widgets import Mood, Tool, arrows, praise, Tree, BoardScreen, CoachPanel, Dots, MoveList, WdlDelegate, button, label, open_url, tick
 
 BY_ID = {c['id']: c for c in COURSES}
 BLUE, GREEN = '#3b73b5', '#5f9440'
@@ -50,14 +50,14 @@ class LessonScreen(BoardScreen):
         self.list = MoveList()
         self.next = button('Continue', self.go, 'primary')
         self.adopt = button('', self.take_over, 'link')
-        self.hint = button('Show the move', self.give_up)
+        self.hint = Tool('Show the move', 'eye', self.give_up)
         self.info, self.dots = label('', 'h3'), Dots()
-        for w in (self.info, self.dots, self.opening, self.verdict, self.adopt):
+        for w in (self.verdict, self.adopt, self.info, self.dots, self.opening):
             self.side.addWidget(w)
         self.side.addWidget(self.list, 1)
         self.side.addStretch()
         self.quit = button('Done', self.leave)
-        self.side.addLayout(row(self.next, self.quit, self.hint))
+        self.buttons(self.next, [self.quit, self.hint])
         QShortcut(QKeySequence('Space'), self, activated=lambda: self.next.isEnabled() and self.next.isVisible() and self.go())
         self.timer = QTimer(self, singleShot=True)
         self.timer.timeout.connect(self.advance)
@@ -392,10 +392,10 @@ class TourScreen(BoardScreen):
         self.list = Tree(['', 'Variation', 'Lines'], (34, 0, 48), stretch=1)
         self.list.setHeaderHidden(True); self.list.setRootIsDecorated(False)
         self.list.itemClicked.connect(lambda it: self.show_chapter(self.list.indexOfTopLevelItem(it)))
-        self.prev, self.next = button('Back one', lambda: self.show_chapter(self.at - 1)), button('Next variation', self.go, 'primary')
-        self.learn = button('Learn this one', self.start_line)
+        self.prev, self.next = Tool('Back one', 'prev', lambda: self.show_chapter(self.at - 1)), button('Next variation', self.go, 'primary')
+        self.learn = Tool('Learn this one', 'Openings', self.start_line)
         self.side.addWidget(self.verdict)
-        self.side.addLayout(row(self.next, self.prev, self.learn))
+        self.buttons(self.next, [self.prev, self.learn])
         self.side.addWidget(self.list, 1)
         self.timer = QTimer(self, singleShot=True)
         self.timer.timeout.connect(self.play)
@@ -471,16 +471,14 @@ class PuzzleScreen(BoardScreen):
         super().__init__(app)
         self.info = label('', 'muted')
         self.verdict = CoachPanel(app)
-        self.hint = button('Hint', self.show_hint)
-        self.solve = button('Solution', self.show_solution)
+        self.hint = Tool('Hint', 'Principles', self.show_hint)
+        self.solve = Tool('Solution', 'eye', self.show_solution)
         self.next = button('Next puzzle', self.load, 'primary')
         self.stats = label('', 'muted')
-        for w in (self.info, self.verdict):
+        for w in (self.verdict, self.info, self.stats):
             self.side.addWidget(w)
-        self.side.addLayout(row(self.hint, self.solve))
-        self.side.addWidget(self.next, 0, Qt.AlignmentFlag.AlignLeft)
         self.side.addStretch()
-        self.side.addWidget(self.stats)
+        self.buttons(self.next, [self.hint, self.solve])
         self.timer = QTimer(self, singleShot=True)
         self.timer.timeout.connect(self.reply)
         QShortcut(QKeySequence('Space'), self, activated=lambda: self.next.isVisible() and self.load())
@@ -620,16 +618,18 @@ class PlayScreen(BoardScreen):
         self.verdict = CoachPanel(app)
         self.list = MoveList()
         self.list.jump.connect(self.peek)
-        self.hint = button('Hint', self.show_hint)
-        self.undo = button('Take back', self.take_back)
-        self.again = button('Restart', self.restart, tip='The same game from the start')
+        self.hint = Tool('Hint', 'Principles', self.show_hint)
+        self.undo = Tool('Take back', 'undo', self.take_back)
+        self.again = Tool('Restart', 'again', self.restart)
         self.review = button('Review game', self.to_review, 'primary')
         for w in (self.task, self.verdict):
             self.side.addWidget(w)
         self.side.addWidget(self.list, 1)
         self.side.addStretch()
-        self.side.addLayout(row(self.hint, self.undo, self.again))
-        self.side.addWidget(self.review, 0, Qt.AlignmentFlag.AlignLeft)
+        self.at = 0                 # the position on the board, counted in moves
+        self.buttons(self.review, arrows(self.peek, lambda: self.at, self.n), [self.hint, self.undo, self.again])
+        for k, fn in (('Left', lambda: self.peek(self.at - 1)), ('Right', lambda: self.peek(self.at + 1)), ('Home', lambda: self.peek(0)), ('End', lambda: self.peek(self.n()))):
+            QShortcut(QKeySequence(k), self, activated=fn)
 
     def start(self, board, side, title, text='', goal=None, elo=3200, tag=None, back=None):
         self.args = (board.copy(), side, title, text, goal, elo, tag, back)
@@ -641,6 +641,8 @@ class PlayScreen(BoardScreen):
         self.progress.hide()
         self.set_flip(not self.me)
         self.view.side = self.me
+        you, foe = ('You', levels.show(self.app.elo())), ('Stockfish', 'Full strength' if elo >= 3000 else levels.show(elo))
+        self.desk.players(*((you, foe) if self.me else (foe, you)))
         self.restart()
         sound.play('start')
 
@@ -669,7 +671,7 @@ class PlayScreen(BoardScreen):
         for m in self.board.move_stack[len(self.origin.move_stack):]:
             sans.append(b.san(m))
             b.push(m)
-        self.sans = sans
+        self.sans, self.at = sans, len(sans)
         self.list.show_moves(sans, self.marks, len(sans), self.origin.ply())
 
     def turn(self):
@@ -834,11 +836,13 @@ class PlayScreen(BoardScreen):
 
     def peek(self, i):
         """Look at an earlier position; a click on the last move leads back."""
-        b = self.origin.copy()
+        if not 0 <= i <= self.n() or i == self.at:
+            return
+        self.at, b = i, self.origin.copy()
         for m in self.board.move_stack[len(self.origin.move_stack):][:i]:
             b.push(m)
         live = i == self.n()
-        self.view.show_board(b, b.peek())
+        self.view.show_board(b, b.peek() if b.move_stack else None)
         self.view.free = live and not self.over and self.board.turn == self.me
         if i - 1 in self.marks:
             self.view.set_badge(b.peek().to_square, self.marks[i - 1])
@@ -867,7 +871,7 @@ class ExplorerScreen(BoardScreen):
         self.verdict = CoachPanel(app, 200)
         self.list = MoveList()
         self.list.jump.connect(self.goto)
-        self.list.setMaximumHeight(130); self.list.setMinimumHeight(46)
+        self.list.setMinimumHeight(96)
         self.engine_line = label('', 'muted')
         self.note = QTextBrowser()
         self.note.setMaximumHeight(104); self.note.setMinimumHeight(46)
@@ -875,26 +879,15 @@ class ExplorerScreen(BoardScreen):
         self.note.setOpenLinks(False)
         self.note.anchorClicked.connect(lambda u: open_url(u.toString()))
         self.vars = button('', self.show_variations, 'link')
-        for w in (self.name, self.sub, self.vars, self.note):
+        for w in (self.name, self.sub, self.vars, self.verdict, self.list):
             self.side.addWidget(w)
         self.side.addWidget(self.table, 1)
-        self.side.addWidget(self.engine_line)
-        self.side.addWidget(self.verdict)
-        self.side.addWidget(self.list)
-        nav = QHBoxLayout()
-        nav.setSpacing(6)
-        for t, tip, fn in (('|‹', 'Start', lambda: self.goto(0)), ('‹', 'Previous move', lambda: self.goto(self.cur - 1)),
-                           ('›', 'Next move', lambda: self.goto(self.cur + 1)), ('›|', 'End', lambda: self.goto(len(self.moves)))):
-            b = button(t, fn, tip=tip)
-            b.setAccessibleName(tip)
-            b.setFixedWidth(44)
-            nav.addWidget(b)
-        nav.addWidget(button('Flip', self.turn_board))
-        nav.addStretch()
-        self.side.addLayout(nav)
-        self.rate_btn = button('Rate the game', self.rate_all)
-        self.side.addLayout(row(button('Train as White', lambda: self.train('w')), button('Train as Black', lambda: self.train('b')), spacing=6))
-        self.side.addLayout(row(self.rate_btn, button('Play from here', self.spar), spacing=6))
+        for w in (self.engine_line, self.note):
+            self.side.addWidget(w)
+        self.rate_btn = Tool('Rate the game', 'star', self.rate_all)
+        self.buttons(None, arrows(self.goto, lambda: self.cur, lambda: len(self.moves)), [Tool('Flip', 'flip', self.turn_board), self.rate_btn],
+                     [button('Train White', lambda: self.train('w')), button('Train Black', lambda: self.train('b')), button('Play here', self.spar)])
+        self.desk.full = True
         for k, fn in (('Left', lambda: self.goto(self.cur - 1)), ('Right', lambda: self.goto(self.cur + 1)),
                       ('Home', lambda: self.goto(0)), ('End', lambda: self.goto(len(self.moves)))):
             QShortcut(QKeySequence(k), self, activated=fn)
@@ -1112,10 +1105,10 @@ class GuessScreen(BoardScreen):
         self.info = label('', 'muted')
         self.verdict = CoachPanel(app)
         self.next = button('Continue', self.advance, 'primary')
-        for w in (self.info, self.verdict):
+        for w in (self.verdict, self.info):
             self.side.addWidget(w)
-        self.hint = button('Hint', lambda: self.view.free and self.give_hint(self.round, self.board, self.moves[self.at]))
-        self.side.addLayout(row(self.next, self.hint))
+        self.hint = Tool('Hint', 'Principles', lambda: self.view.free and self.give_hint(self.round, self.board, self.moves[self.at]))
+        self.buttons(self.next, [self.hint])
         self.side.addStretch()
         QShortcut(QKeySequence('Space'), self, activated=lambda: self.next.isVisible() and self.advance())
 
@@ -1139,6 +1132,7 @@ class GuessScreen(BoardScreen):
         self.board = push_all(mv[:self.at])
         self.set_flip(not self.me)
         self.view.side = self.me
+        self.desk.players((g[1], 'White'), (g[2], 'Black'))
         self.ask()
 
     def ask(self):
@@ -1217,15 +1211,14 @@ class PrincipleScreen(BoardScreen):
         self.list = MoveList()
         self.list.setMaximumHeight(110)
         self.list.jump.connect(self.goto)
-        self.hint = button('Hint', self.show_hint)
+        self.hint = Tool('Hint', 'Principles', self.show_hint)
         self.other = button('Next principle', self.following, 'primary')
-        self.again = button('Start again', lambda: self.start(self.key, self.back_to))
-        self.train = button('Practise this', self.practise)
+        self.again = Tool('Start again', 'again', lambda: self.start(self.key, self.back_to))
+        self.train = Tool('Practise this', 'Puzzles', self.practise)
         self.skip = button('Skip to the next principle', self.following, 'link')
-        for w in (self.info, self.verdict):
+        for w in (self.verdict, self.info):
             self.side.addWidget(w)
-        self.side.addLayout(row(self.other, self.hint, self.again))
-        self.side.addLayout(row(self.train))
+        self.buttons(self.other, [self.hint, self.train, self.again])
         self.side.addWidget(self.list)
         self.side.addWidget(self.skip)
         self.side.addStretch()

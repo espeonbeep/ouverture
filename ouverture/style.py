@@ -97,11 +97,17 @@ def colours(theme, accent=None, board=None):
     a, b = ACCENTS.get(accent or own[0], ACCENTS['ink']), BOARDS.get(board or own[1], BOARDS['slate'])
     c = dict(LOOKS.get(theme) or (DARK if d else LIGHT))
     c.update(accent=a[3 if d else 1], soft=a[4 if d else 2], sq_l=b[1], sq_d=b[2], mark=b[3])
-    for k, v in (('base', c['bg']), ('sep', c['bg']), ('pop', c['surface']), ('r', '4')):
+    glassy = len(c['surface']) == 9         # translucent
+    for k, v in (('well', c['surface'] if glassy else c['bg']), ('pane', 'transparent' if theme.startswith('glass') else c['surface']), ('base', c['bg']), ('sep', c['bg']), ('pop', c['surface']), ('r', '4')):
         c.setdefault(k, v)
     c['fill'] = c['edge'] = c['accent']
+    k = {'club': ('#45423e', '#524e49', '#1f1e1b')}.get(theme)
+    c['face'], c['face_on'] = k[:2] if k else (blend(c['surface'], c['ink'], t).name(QColor.NameFormat.HexArgb) for t in (.08, .16))
+    c['under'] = k[2] if k else QColor(blend(c['face'], '#000000', .28)).name(QColor.NameFormat.HexArgb)
+    c['low'], c['fill_on'] = blend(c['accent'], '#000000', .38).name(), blend(c['accent'], '#ffffff', .1).name()
     if theme == 'club':                     # solid buttons that stand out from the page
         c['fill'], c['edge'] = QColor(c['accent']).darker(138).name(), QColor(c['accent']).darker(210).name()
+        c['low'], c['fill_on'], c['on'] = c['edge'], c['accent'], '#ffffff'
     return c
 
 
@@ -130,6 +136,12 @@ def blend(a, b, t):
     """The colour between a and b, also of translucent ones."""
     a, b = QColor(a), QColor(b)
     return QColor(*(round(x + (y - x) * t) for x, y in zip(a.getRgb(), b.getRgb())))
+
+
+def solid(c):
+    """A colour for places that know no translucency."""
+    c = QColor(c)
+    return blend(T['bg'], c.name(), c.alphaF()).name()
 
 
 def wallpaper(p, theme, r, c=None, alpha=1.0):
@@ -193,6 +205,31 @@ QTreeWidget, QListWidget, QTextBrowser, #card { border-color: %(rim)s; }
 SERIF = '''
 QLabel[role="h1"], QLabel[role="h2"], QLabel[role="num"], #nav #home { font-family: "Georgia", "Noto Serif", "Liberation Serif", "DejaVu Serif", serif; }
 '''
+SOLID = '''
+QLabel[role="h3"], QLabel[role="num"] { font-weight: 700; }
+#nav QPushButton { font-weight: 600; font-size: 15px; padding: 10px 18px; color: %(ink)s; border-radius: 0; }
+#nav QPushButton:checked { background: %(hover)s; font-weight: 700; }
+QPushButton { border: 1px solid transparent; border-radius: 7px; font-weight: 600; padding: 7px 14px 10px; background: KEY(%(face)s,%(under)s); }
+QPushButton:hover { background: KEY(%(face_on)s,%(under)s); }
+QPushButton:focus { border-color: %(accent)s; }
+QPushButton:pressed { background: %(face)s; padding-top: 9px; padding-bottom: 8px; }
+QPushButton:disabled { background: %(hover)s; color: %(muted)s; }
+QPushButton[role="primary"] { background: KEY(%(fill)s,%(low)s); border-color: transparent; font-weight: 700; padding: 9px 20px 12px; }
+QPushButton[role="primary"]:hover { background: KEY(%(fill_on)s,%(low)s); }
+QPushButton[role="primary"]:focus { border-color: %(ink)s; }
+QPushButton[role="primary"]:pressed { background: %(fill)s; padding-top: 11px; padding-bottom: 10px; }
+QPushButton[role="primary"]:disabled { background: %(hover)s; color: %(muted)s; border-color: transparent; }
+#deck QPushButton[role="primary"] { padding-top: 11px; padding-bottom: 15px; }
+#deck QPushButton[role="primary"]:pressed { padding-top: 14px; padding-bottom: 12px; }
+QPushButton[role="chip"] { padding: 4px 13px 7px; font-weight: 500; }
+QPushButton[role="chip"]:checked { background: KEY(%(fill)s,%(low)s); color: %(on)s; border-color: transparent; font-weight: 600; }
+QPushButton[role="chip"]:checked:focus { border-color: %(ink)s; }
+QPushButton[role="step"] { padding: 0 0 2px; }
+QPushButton[role="tab"] { background: transparent; border: none; border-bottom: 2px solid transparent; border-radius: 0; padding: 7px 4px; color: %(muted)s; }
+QPushButton[role="tab"]:checked { color: %(ink)s; }
+QPushButton[role="tab"]:focus { color: %(accent)s; }
+QPushButton[role="link"] { background: transparent; border: none; border-radius: 0; padding: 2px 0; color: %(accent)s; }
+'''
 EXTRA = {
     'linux': '''
 * { font-family: "JetBrains Mono", "Fira Code", "Hack", "DejaVu Sans Mono", "Liberation Mono", monospace; }
@@ -223,29 +260,7 @@ QLabel[role="h1"] { font-size: 21px; } QLabel[role="h2"] { font-size: 15px; } QL
 QPushButton { background: transparent; border-color: %(muted)s; }
 ''',
     'club': '''
-QLabel[role="h1"], QLabel[role="h2"], QLabel[role="h3"], QLabel[role="num"] { font-weight: 800; }
 #nav { border: none; }
-#nav QPushButton { font-weight: 600; font-size: 15px; padding: 10px 18px; }
-#nav QPushButton:checked { background: %(hover)s; font-weight: 800; }
-QPushButton { border: 1px solid transparent; border-radius: 6px; font-weight: 600; padding: 7px 15px 9px; color: #ffffff; background: KEY(#45423e,#1f1e1b); }
-QPushButton:hover { background: KEY(#524e49,#1f1e1b); }
-QPushButton:focus { border-color: %(accent)s; }
-QPushButton:pressed { background: KEY(#393633,#393633); }
-QPushButton:disabled { background: #393633; color: #8f8b86; }
-QPushButton[role="primary"] { background: KEY(%(fill)s,%(edge)s); border-color: transparent; font-weight: 800; padding: 9px 22px 11px; }
-QPushButton[role="primary"]:hover { background: KEY(%(accent)s,%(edge)s); }
-QPushButton[role="primary"]:focus { border-color: %(ink)s; }
-QPushButton[role="primary"]:pressed { background: %(edge)s; }
-QPushButton[role="primary"]:disabled { background: #393633; color: #8f8b86; border-color: transparent; }
-QPushButton[role="chip"] { padding: 4px 13px 6px; font-weight: 400; }
-QPushButton[role="chip"]:checked { background: KEY(%(fill)s,%(edge)s); border-color: transparent; font-weight: 600; }
-QPushButton[role="chip"]:checked:focus { border-color: %(ink)s; }
-QPushButton[role="step"] { padding: 0 0 2px; }
-QPushButton[role="tab"] { background: transparent; border: none; border-bottom: 2px solid transparent; border-radius: 0; padding: 7px 4px; color: %(muted)s; }
-QPushButton[role="tab"]:checked { color: %(ink)s; }
-QPushButton[role="tab"]:focus { color: %(accent)s; }
-QPushButton[role="link"] { background: transparent; border: none; border-radius: 0; padding: 2px 0; color: %(accent)s; }
-#nav QPushButton { color: %(ink)s; border-radius: 0; }
 ''',
 }
 
@@ -264,8 +279,8 @@ QMainWindow { background: transparent; }
 QDialog { background: %(bg)s; }
 QMenu { background: %(pop)s; border: 1px solid %(line)s; }
 QLabel { background: transparent; }
-QLabel[role="h1"] { font-size: 25px; font-weight: 600; }
-QLabel[role="h2"] { font-size: 17px; font-weight: 600; }
+QLabel[role="h1"] { font-size: 26px; font-weight: 800; }
+QLabel[role="h2"] { font-size: 17px; font-weight: 700; }
 QLabel[role="h3"] { font-size: 14px; font-weight: 600; }
 QLabel[role="muted"] { color: %(muted)s; }
 QLabel[role="good"] { color: %(good)s; font-weight: 600; }
@@ -345,6 +360,10 @@ QToolTip { background: %(pop)s; color: %(ink)s; border: 1px solid %(line)s; padd
 #bubble { background: transparent; border: none; }
 #bubble QWidget { background: transparent; }
 #card { background: %(surface)s; border: 1px solid %(line)s; border-radius: %(card)spx; }
-#plain { background: transparent; }
+#plain, #said { background: transparent; }
+#pane { background: %(pane)s; border: 1px solid %(line)s; border-radius: 10px; }
+#deck { background: %(well)s; border: none; border-top: 1px solid %(line)s; border-bottom-left-radius: 9px; border-bottom-right-radius: 9px; }
+#deck QPushButton { padding-left: 6px; padding-right: 6px; }
+#deck QPushButton[role="primary"] { font-size: 18px; font-weight: 800; padding-top: 11px; padding-bottom: 14px; }
 #panel, #titlebar { background: transparent; }
-''' + (pane() if THEME.startswith('glass') else re.sub(r'KEY\(([^,]+),([^)]+\)s|[^)]+)\)', key, EXTRA.get(THEME, '')))) % dict(T, icons=icons, tick='light' if T['on'] == '#ffffff' else 'dark', card=max(4, round(int(T['r']) * 1.4))))
+''' + (pane() if THEME.startswith('glass') else re.sub(r'KEY\((%\(\w+\)s),(%\(\w+\)s)\)', key, ('' if THEME in ('linux', 'terminal') else SOLID) + EXTRA.get(THEME, '')))) % dict(T, icons=icons, tick='light' if T['on'] == '#ffffff' else 'dark', card=max(4, round(int(T['r']) * 1.4))))

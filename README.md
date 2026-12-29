@@ -81,6 +81,7 @@ With PyQt6 (including QtSvg) on the system this is enough:
   Ouverture offers what suits your level first and greys out the rest.
 - **Coach**: explains the idea of a move, the principle behind it, what goes wrong with a mistake, what was better, and the plan.
   Its 28 principles can be opened from any comment, each with an example you play yourself, move by move, with the reason for each move.
+- **The board first**: it takes the full height of the window, with one panel beside it for the coach, the moves and the buttons. In a game you see what each side has captured and who is ahead, and a rated move colours its squares.
 - **Move ratings**: Brilliant, Great, Best, Excellent, Good, Book, Forced, Inaccuracy, Miss, Mistake, Blunder.
 - **Puzzles**: 60,000 puzzles by theme (tactics, checkmates, endgames) that get harder as you improve.
 - **Middlegame**: 16 typical structures against the engine, guess the master's move, with hints in three steps.
